@@ -9,7 +9,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -30,6 +29,7 @@ import br.pucminas.eduka.backend.domain.academico.MatriculaTurma;
 import br.pucminas.eduka.backend.domain.academico.StatusMatricula;
 import br.pucminas.eduka.backend.domain.auditoria.EntidadeAuditada;
 import br.pucminas.eduka.backend.domain.auditoria.OperacaoAuditoria;
+import br.pucminas.eduka.backend.domain.comum.TextoComparavel;
 import br.pucminas.eduka.backend.domain.financeiro.Cobranca;
 import br.pucminas.eduka.backend.domain.financeiro.PagamentoCobranca;
 import br.pucminas.eduka.backend.domain.financeiro.StatusCobranca;
@@ -169,8 +169,8 @@ public class CobrancaService {
      *
      * <p>
      * {@code nome} (opcional) e parte do nome do aluno, sem diferenciar
-     * maiusculas. So restringe a pagina: os totais por situacao continuam sem
-     * ele, para as abas mostrarem o tamanho de cada situacao na escola.
+     * maiusculas nem acentos. Restringe a pagina e os totais: cada aba mostra
+     * quantas cobrancas a busca acha na situacao dela.
      * </p>
      *
      * @throws IllegalArgumentException se a pagina ou o tamanho estao fora dos
@@ -188,13 +188,16 @@ public class CobrancaService {
         LocalDate hoje = hoje();
 
         Specification<Cobranca> daPagina = filtro.daEscola(escolaId, hoje);
+        Specification<Cobranca> dosTotais = filtro.daEscolaEmQualquerStatus(escolaId);
         if (nome != null && !nome.isBlank()) {
-            daPagina = daPagina.and(CobrancaFiltro.deAlgumDosAlunos(alunosComNome(nome, escolaId)));
+            Specification<Cobranca> daBusca = CobrancaFiltro.deAlgumDosAlunos(alunosComNome(nome, escolaId));
+            daPagina = daPagina.and(daBusca);
+            dosTotais = dosTotais.and(daBusca);
         }
         Page<Cobranca> resultado = cobrancaRepository.findAll(daPagina, paginacao.comOrdem(ORDEM_DA_LISTAGEM));
         return new PaginaCobrancasResponse(paraRespostas(resultado.getContent(), escolaId, hoje), pagina, tamanho,
                 resultado.getTotalElements(), resultado.getTotalPages(),
-                totaisPorStatus(filtro.daEscolaEmQualquerStatus(escolaId), hoje));
+                totaisPorStatus(dosTotais, hoje));
     }
 
     @Transactional(readOnly = true)
@@ -473,11 +476,10 @@ public class CobrancaService {
      * menos que as cobrancas.
      */
     private Set<UUID> alunosComNome(String nome, UUID escolaId) {
-        String termo = nome.trim().toLowerCase(Locale.ROOT);
         List<Aluno> alunos = alunoRepository.findAllByEscolaId(escolaId);
         Set<UUID> pessoas = pessoaRepository
                 .findAllByIdInAndEscolaId(alunos.stream().map(Aluno::getPessoaId).toList(), escolaId).stream()
-                .filter(pessoa -> pessoa.getNome().toLowerCase(Locale.ROOT).contains(termo))
+                .filter(pessoa -> TextoComparavel.contem(pessoa.getNome(), nome))
                 .map(Pessoa::getId)
                 .collect(Collectors.toSet());
         return alunos.stream()

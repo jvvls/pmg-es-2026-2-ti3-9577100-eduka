@@ -72,7 +72,7 @@ public class CobrancaController {
                     + "fica de fora), situacao (PENDENTE, EM_ATRASO, PAGA, CANCELADA) e intervalo de vencimento "
                     + "(inclusivo), e `nome`, parte do nome do aluno. Ordenado pelo vencimento. `pagina` comeca "
                     + "em 0; `tamanho` vai de 1 a 100. `totaisPorStatus` traz quantidade e valor de cada situacao "
-                    + "com os mesmos filtros, menos os de situacao e de nome.")
+                    + "com os mesmos filtros, menos o de situacao.")
     @ApiResponse(responseCode = "200", description = "A pagina de cobrancas, com os totais por situacao.")
     @ApiResponse(responseCode = "400", description = "Pagina, tamanho ou intervalo de vencimento invalidos.")
     public PaginaCobrancasResponse listarPaginado(@RequestParam(required = false) UUID alunoId,

@@ -9,6 +9,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -179,7 +180,7 @@ class CobrancaSituacaoBancoRealTest extends BancoRealTest {
     }
 
     @Test
-    void buscaPeloNomeDoAlunoRestringeAPaginaMasNaoOsTotais() {
+    void buscaPeloNomeDoAlunoRestringeAPaginaEOsTotais() {
         UUID mariana = dados.aluno(escola, "Mariana Souza");
         UUID daMariana = dados.cobranca(escola, mariana, StatusCobranca.PAGA, LocalDate.now());
         UUID outraEscola = dados.escola();
@@ -190,14 +191,31 @@ class CobrancaSituacaoBancoRealTest extends BancoRealTest {
 
         assertThat(pagina.conteudo()).extracting(CobrancaResponse::id).containsExactly(daMariana);
         assertThat(pagina.totalElementos()).isEqualTo(1);
-        // As abas continuam mostrando a escola inteira: a do setUp (PENDENTE) e a da Mariana (PAGA).
+        // As abas contam so o que a busca acha: a da Mariana (PAGA), sem a do setUp (PENDENTE).
         assertThat(pagina.totaisPorStatus()).extracting(TotalPorStatus::quantidade)
-                .containsExactly(1L, 0L, 1L, 0L);
+                .containsExactly(0L, 0L, 1L, 0L);
+        // A situacao escolhida continua fora dos totais, para as outras abas nao zerarem.
+        assertThat(cobrancaService.listarPaginado(
+                new CobrancaFiltro(null, null, StatusCobranca.PENDENTE, null, null), "mariana", 0, 20)
+                .totaisPorStatus()).isEqualTo(pagina.totaisPorStatus());
 
         PaginaCobrancasResponse ninguem = cobrancaService.listarPaginado(semFiltro, "Zuleica", 0, 20);
 
         assertThat(ninguem.conteudo()).isEmpty();
         assertThat(ninguem.totalElementos()).isZero();
+        assertThat(ninguem.totaisPorStatus()).extracting(TotalPorStatus::quantidade).containsOnly(0L);
+    }
+
+    @Test
+    void buscaPeloNomeIgnoraAcento() {
+        UUID daCecilia = dados.cobranca(escola, dados.aluno(escola, "Cecília Araújo"), StatusCobranca.PAGA,
+                LocalDate.now());
+        CobrancaFiltro semFiltro = new CobrancaFiltro(null, null, null, null, null);
+
+        for (String busca : List.of("cecilia", "CECÍLIA", "araujo")) {
+            assertThat(cobrancaService.listarPaginado(semFiltro, busca, 0, 20).conteudo())
+                    .extracting(CobrancaResponse::id).containsExactly(daCecilia);
+        }
     }
 
     @Test
