@@ -5,6 +5,7 @@ import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../components/ui/Button/Button'
 import { Estado } from '../../../../components/ui/Estado/Estado'
 import { Opcoes } from '../../../../components/ui/Filtros/Filtros'
+import { Rolagem } from '../../../../components/ui/Rolagem/Rolagem'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
 import { useListaPaginada, type PaginaComResumo } from '../../../../hooks/usePaginacao'
@@ -214,12 +215,14 @@ export function Matriculas() {
       {!carregando && !erro && turma && (
         <div className={styles.colunas}>
           <div className={styles.turmas}>
-            <TurmasMatricula
-              turmas={turmas}
-              turmaSelecionadaId={turma.id}
-              ativasPorTurma={ativasPorTurma}
-              onSelecionar={handleSelecionar}
-            />
+            <Rolagem classNameArea={styles.turmasArea}>
+              <TurmasMatricula
+                turmas={turmas}
+                turmaSelecionadaId={turma.id}
+                ativasPorTurma={ativasPorTurma}
+                onSelecionar={handleSelecionar}
+              />
+            </Rolagem>
           </div>
 
           <section className={styles.painel} aria-label={`Turma ${turma.nome}`}>

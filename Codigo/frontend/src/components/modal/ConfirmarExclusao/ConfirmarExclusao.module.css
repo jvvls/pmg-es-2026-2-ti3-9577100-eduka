@@ -1,8 +1,10 @@
+/* Aceita frase solta com <strong> no meio, que segue corrida, ou um ou mais <p>. */
 .texto {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   color: var(--color-text-muted);
+}
+
+.texto > p + p {
+  margin-top: 10px;
 }
 
 .texto strong {

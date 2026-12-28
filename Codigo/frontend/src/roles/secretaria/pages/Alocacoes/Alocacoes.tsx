@@ -5,6 +5,7 @@ import { Medidor } from '../../../../components/layout/Dashboard/Dashboard'
 import { Modal } from '../../../../components/modal/Modal/Modal'
 import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Estado } from '../../../../components/ui/Estado/Estado'
+import { Rolagem } from '../../../../components/ui/Rolagem/Rolagem'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
 import { obterToken } from '../../../../services/acesso/authService'
@@ -213,13 +214,15 @@ export function Alocacoes() {
 
         <div className={styles.colunas}>
           <div className={styles.turmas}>
-            <TurmasAlocacao
-              turmas={turmas}
-              turmaSelecionadaId={turma.id}
-              alocadasPorTurma={alocadasPorTurma}
-              turmasComRascunho={turmasComRascunho}
-              onSelecionar={handleSelecionar}
-            />
+            <Rolagem classNameArea={styles.turmasArea}>
+              <TurmasAlocacao
+                turmas={turmas}
+                turmaSelecionadaId={turma.id}
+                alocadasPorTurma={alocadasPorTurma}
+                turmasComRascunho={turmasComRascunho}
+                onSelecionar={handleSelecionar}
+              />
+            </Rolagem>
           </div>
 
           <div className={styles.grade}>

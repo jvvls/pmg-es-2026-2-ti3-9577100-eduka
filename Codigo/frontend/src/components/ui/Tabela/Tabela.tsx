@@ -1,4 +1,5 @@
 import type { ComponentProps, CSSProperties, ReactNode } from 'react'
+import { Rolagem } from '../Rolagem/Rolagem'
 import styles from './Tabela.module.css'
 
 type TabelaProps = Omit<ComponentProps<'table'>, 'aria-label'> & {
@@ -15,13 +16,15 @@ type TabelaProps = Omit<ComponentProps<'table'>, 'aria-label'> & {
 /**
  * Tabela padrão das listagens, sempre dentro de uma Moldura. As classes das
  * células vêm do módulo: `import t from '…/ui/Tabela/Tabela.module.css'`
- * (principal, subtexto, secundario, numero, semQuebra, acoes, inativa,
- * selecionada, somenteLeitor). Até 640px cada linha vira um bloco: todo `td`
- * que não for principal nem acoes precisa de `data-rotulo`.
+ * (principal, subtexto, secundario, textoLongo, numero, semQuebra, acoes,
+ * inativa, selecionada, somenteLeitor). Sem espaço, ela rola para o lado com a
+ * coluna de ações parada e uma sombra onde há mais colunas. Até 640px cada
+ * linha vira um bloco: todo `td` que não for principal nem acoes precisa de
+ * `data-rotulo`.
  */
 export function Tabela({ rotulo, legenda, larguraMinima = 640, className, style, children, ...tabela }: TabelaProps) {
   return (
-    <div className={styles.rolagem}>
+    <Rolagem className={styles.caixa} classNameArea={styles.rolagem}>
       <table
         {...tabela}
         aria-label={rotulo}
@@ -31,7 +34,7 @@ export function Tabela({ rotulo, legenda, larguraMinima = 640, className, style,
         {legenda && <caption className={styles.somenteLeitor}>{legenda}</caption>}
         {children}
       </table>
-    </div>
+    </Rolagem>
   )
 }
 

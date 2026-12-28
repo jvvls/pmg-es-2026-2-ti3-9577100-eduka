@@ -1,7 +1,6 @@
 /* Os dois botões que abrem as alocações do professor. */
 .alocacao {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -10,4 +9,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .alocacao {
+    flex-wrap: wrap;
+  }
 }

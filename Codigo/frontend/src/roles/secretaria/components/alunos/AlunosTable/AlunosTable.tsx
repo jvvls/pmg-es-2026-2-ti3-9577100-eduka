@@ -142,7 +142,7 @@ export function AlunosTable({
   return (
     <>
       <Moldura ref={topo} aria-label="Alunos cadastrados" aria-busy={atualizando}>
-        <Tabela larguraMinima={colunaEmAberto ? 780 : 620}>
+        <Tabela larguraMinima={colunaEmAberto ? 900 : 720}>
             <thead>
               <tr>
                 <th scope="col">Aluno</th>

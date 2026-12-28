@@ -39,41 +39,43 @@ export function TurmasAlocacao({
             Turmas de {grupo.periodo}
             <span className={styles.quantidade}>{grupo.turmas.length}</span>
           </h2>
-          {grupo.turmas.map((turma) => {
-            const total = turma.disciplinas.length
-            const alocadas = alocadasPorTurma.get(turma.id) ?? 0
-            const completa = total > 0 && alocadas === total
-            const selecionada = turma.id === turmaSelecionadaId
-            return (
-              <button
-                key={turma.id}
-                type="button"
-                className={`${styles.cartao} ${selecionada ? styles.selecionado : ''}`}
-                aria-pressed={selecionada}
-                onClick={() => onSelecionar(turma)}
-              >
-                <span className={styles.info}>
-                  <strong className={styles.nome}>
-                    {turma.nome}
-                    {turmasComRascunho.has(turma.id) && (
-                      <Dica texto="Tem alterações não salvas">
-                        <span className={styles.rascunho} role="img" aria-label="Tem alterações não salvas" />
-                      </Dica>
-                    )}
-                  </strong>
-                  <span className={styles.detalhes}>
-                    {[turma.cursoNome, ROTULOS_TURNO[turma.turno]].filter(Boolean).join(' · ')}
+          <div className={styles.cartoes}>
+            {grupo.turmas.map((turma) => {
+              const total = turma.disciplinas.length
+              const alocadas = alocadasPorTurma.get(turma.id) ?? 0
+              const completa = total > 0 && alocadas === total
+              const selecionada = turma.id === turmaSelecionadaId
+              return (
+                <button
+                  key={turma.id}
+                  type="button"
+                  className={`${styles.cartao} ${selecionada ? styles.selecionado : ''}`}
+                  aria-pressed={selecionada}
+                  onClick={() => onSelecionar(turma)}
+                >
+                  <span className={styles.info}>
+                    <strong className={styles.nome}>
+                      {turma.nome}
+                      {turmasComRascunho.has(turma.id) && (
+                        <Dica texto="Tem alterações não salvas">
+                          <span className={styles.rascunho} role="img" aria-label="Tem alterações não salvas" />
+                        </Dica>
+                      )}
+                    </strong>
+                    <span className={styles.detalhes}>
+                      {[turma.cursoNome, ROTULOS_TURNO[turma.turno]].filter(Boolean).join(' · ')}
+                    </span>
                   </span>
-                </span>
-                <span className={`${styles.contador} ${completa ? styles.completa : ''}`}>
-                  <strong>{alocadas}</strong>/{total}
-                </span>
-                <span className={styles.oculto}>
-                  {alocadas} de {total} disciplinas com professor
-                </span>
-              </button>
-            )
-          })}
+                  <span className={`${styles.contador} ${completa ? styles.completa : ''}`}>
+                    <strong>{alocadas}</strong>/{total}
+                  </span>
+                  <span className={styles.oculto}>
+                    {alocadas} de {total} disciplinas com professor
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         </section>
       ))}
     </div>

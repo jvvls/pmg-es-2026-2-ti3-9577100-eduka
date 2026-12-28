@@ -71,17 +71,18 @@ export function Turmas({ periodos, cursos, disciplinas, onCadastrar, onAtualizar
         rotuloPaginacao="Páginas das turmas"
         carregandoTexto="Carregando as turmas…"
         lista={lista}
+        larguraMinima={1040}
         linha={(t) => (
           <tr key={t.id}>
             <td className={tabela.principal}>
               {t.nome}
               {t.codigo && <span className={tabela.subtexto}>{t.codigo}</span>}
             </td>
-            <td>{t.cursoNome}</td>
+            <td className={styles.cursoDaTurma}>{t.cursoNome}</td>
             <td>{t.periodoLetivoNome}</td>
             <td>{ROTULOS_TURNO[t.turno]}</td>
             <td>{t.vagas}</td>
-            <td className={tabela.secundario}>
+            <td className={`${tabela.secundario} ${tabela.textoLongo}`}>
               {t.disciplinas.length === 0
                 ? 'Sem grade'
                 : t.disciplinas

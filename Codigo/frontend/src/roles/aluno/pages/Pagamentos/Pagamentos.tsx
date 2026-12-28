@@ -216,7 +216,7 @@ export function Pagamentos() {
               ) : (
                 <>
                   <Moldura>
-                    <Tabela larguraMinima={820}>
+                    <Tabela larguraMinima={900}>
                       <thead>
                         <tr>
                           <th scope="col">Descrição</th>

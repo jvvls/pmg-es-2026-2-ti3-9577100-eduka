@@ -67,3 +67,16 @@
   color: var(--color-text-muted);
   font-size: var(--texto-sm);
 }
+
+/* Uma tabela por curso, empilhadas: colunas fixas para ficarem alinhadas entre si. */
+.ocupacao {
+  table-layout: fixed;
+}
+
+.ocupacao thead th {
+  width: 20%;
+}
+
+.ocupacao thead th:first-child {
+  width: 40%;
+}

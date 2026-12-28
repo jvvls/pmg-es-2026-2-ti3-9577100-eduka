@@ -109,3 +109,16 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Lista em cima da turma aberta: as turmas se dividem em colunas, para caber mais à vista. */
+@media (max-width: 1180px) {
+  .cartoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 0 16px;
+  }
+
+  .cartao:last-child {
+    border-bottom: 0;
+  }
+}

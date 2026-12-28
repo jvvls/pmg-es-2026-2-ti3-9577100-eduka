@@ -196,7 +196,7 @@ function OcupacaoDasTurmas({ turmas }: { turmas: OcupacaoTurma[] }) {
                 </span>
               </header>
               <Moldura>
-                <Tabela legenda={`Turmas de ${curso.nome}`} larguraMinima={420}>
+                <Tabela legenda={`Turmas de ${curso.nome}`} larguraMinima={420} className={styles.ocupacao}>
                   <thead>
                     <tr>
                       <th scope="col">Turma</th>

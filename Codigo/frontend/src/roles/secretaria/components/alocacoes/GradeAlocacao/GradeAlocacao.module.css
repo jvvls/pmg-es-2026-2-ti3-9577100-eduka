@@ -1,10 +1,8 @@
-/* Borda própria, sem a Moldura: o overflow dela prenderia o rodapé fixo. */
+/* Sem moldura, como o painel da turma em Matrículas: cabeçalho, divisórias e rodapé. */
 .painel {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  gap: var(--espaco-3);
 }
 
 /* Quem é a turma e quanto da grade já tem professor. */
@@ -14,8 +12,6 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 8px 24px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--color-border);
 }
 
 .identidade {
@@ -48,7 +44,6 @@
 }
 
 .vazio {
-  padding: 24px 16px;
   color: var(--color-text-muted);
 }
 
@@ -64,10 +59,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 290px);
   align-items: center;
   gap: 12px;
-  padding: 10px 16px;
-}
-
-.disciplina + .disciplina {
+  padding: 10px 8px;
   border-top: 1px solid var(--color-border);
 }
 
@@ -134,9 +126,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  padding: 12px 16px;
+  /* Encosta na última disciplina: a linha de cima dele fecha a lista. */
+  margin-top: calc(-1 * var(--espaco-3));
+  padding: 12px 8px;
   border-top: 1px solid var(--color-border);
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
   background: var(--color-surface);
 }
 

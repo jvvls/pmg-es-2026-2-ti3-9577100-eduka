@@ -63,6 +63,8 @@
 
   /* Sombra: só no que abre por cima (modal, menu, calendário, dica, gaveta). */
   --shadow-lg: 0 8px 24px rgba(31, 27, 45, 0.14), 0 1px 3px rgba(31, 27, 45, 0.08);
+  /* Só o sinal de "tem mais para o lado" (Rolagem e coluna de ações da Tabela). */
+  --color-sombra-rolagem: rgba(31, 27, 45, 0.12);
 
   /* Movimento: curto e discreto. As animações ficam em variáveis porque o CSS
      Modules renomeia @keyframes por arquivo; assim os módulos usam a daqui.

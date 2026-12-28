@@ -142,7 +142,7 @@ export function RegistroAtividades() {
 
       <Moldura ref={topo} aria-label="Atividades" aria-busy={carregando || atualizando}>
         {dados && dados.conteudo.length > 0 && (
-          <Tabela legenda="Atividades da escola, da mais recente para a mais antiga" larguraMinima={720}>
+          <Tabela legenda="Atividades da escola, da mais recente para a mais antiga" larguraMinima={800}>
             <thead>
               <tr>
                 <th scope="col">Quando</th>

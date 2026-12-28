@@ -84,9 +84,10 @@ resolve:
 
 | Componente | Para quê |
 |---|---|
-| `PainelLayout` | Casca de toda tela logada: barra lateral com a marca, o menu, "Ajuda" e "Sair" (gaveta abaixo de 900px), e o topo da página com título, subtítulo, voltar e ações. Cada perfil tem um `*Layout` em `roles/<perfil>/layouts/` que só define o contexto e os itens do menu, com `grupo` opcional. |
+| `PainelLayout` | Casca de toda tela logada: barra lateral com a marca, o menu, "Ajuda" e "Sair" (gaveta abaixo de 1080px), e o topo da página com título, subtítulo, voltar e ações. Cada perfil tem um `*Layout` em `roles/<perfil>/layouts/` que só define o contexto e os itens do menu, com `grupo` opcional. |
 | `StatCards` + `StatCard` | Faixa única de números no topo de listagens e dashboards (`alerta` em vermelho, `atencao` em âmbar). |
 | `Tabela` + `Moldura` | Tabela padrão, com as classes de célula (`principal`, `numero`, `acoes`...). No celular cada linha vira um bloco, com o rótulo de `data-rotulo`. |
+| `Rolagem` | Área com rolagem que mostra uma sombra leve no lado que esconde conteúdo. Já vem na `Tabela`; use direto em lista com altura limitada. |
 | `Lista` + `ItemLista` | Linhas de título, detalhe, valor e ação, quando não há colunas a comparar. |
 | `BarraFiltros`, `CampoBusca`, `Opcoes` | Busca e filtros acima de uma tabela ou lista. |
 | `Abas` | Troca de painel dentro da mesma tela. |
@@ -141,10 +142,11 @@ Nenhuma tela chama `fetch` diretamente. Tudo passa por `apiRequest` (`services/a
 * **Plano:** a página se organiza com título de seção, linha divisória e moldura (borda de 1px, para
   tabela, lista, faixa de números e formulário). Sem moldura dentro de moldura, gradiente ou vidro.
   Sombra (`--shadow-lg`) só no que abre por cima: modal, menu, calendário, dica e gaveta.
+  A única outra é o sinal de rolagem da `Rolagem`.
 * **Sem gráficos nem ilustrações:** o dado aparece em tabela, lista ou número. Ícone só no menu e em
   ações.
 * **Roxo é ação ou seleção:** botão principal (um por tela), link, item ativo e foco.
-* **Pontos de quebra:** 1180px (duas colunas viram uma), 899px (a barra lateral vira gaveta) e 640px
+* **Pontos de quebra:** 1180px (duas colunas viram uma), 1079px (a barra lateral vira gaveta) e 640px
   (a tabela vira blocos).
 * **Fonte:** Figtree, nos pesos 400 a 700 (`--font-sans`), do Google Fonts em `index.html`.
 * **Tema:** apenas claro. Não há modo escuro.

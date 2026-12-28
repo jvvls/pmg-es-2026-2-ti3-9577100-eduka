@@ -80,12 +80,16 @@
 .opcoes {
   display: inline-flex;
   flex-wrap: wrap;
-  align-self: center;
+  align-self: flex-start;
   max-width: 100%;
   overflow: hidden;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-surface);
+}
+
+.barra > .opcoes {
+  align-self: center;
 }
 
 /* A borda da direita e a de baixo passam 1px do grupo e são cortadas na ponta:

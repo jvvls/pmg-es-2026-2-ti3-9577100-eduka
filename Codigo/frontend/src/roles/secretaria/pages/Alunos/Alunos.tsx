@@ -399,27 +399,6 @@ export function Alunos() {
                 className={classeDoSeletor(filtros.faixaAtraso !== null)}
               />
             )}
-            <div className={styles.filtros} role="group" aria-label="Mais filtros financeiros">
-              <FiltroMarcavel
-                ativo={filtros.venceEm7Dias}
-                onClick={() => filtrar({ venceEm7Dias: !filtros.venceEm7Dias })}
-                quantidade={resumoFinanceiro?.venceEm7Dias}
-              >
-                Vence nos próximos 7 dias
-              </FiltroMarcavel>
-              <FiltroMarcavel
-                ativo={filtros.semMensalidade}
-                onClick={() => filtrar({ semMensalidade: !filtros.semMensalidade })}
-                quantidade={resumoFinanceiro?.semMensalidadeNoMes}
-              >
-                Sem mensalidade neste mês
-              </FiltroMarcavel>
-            </div>
-            {temFiltro(filtros) && (
-              <button type="button" className={styles.limpar} onClick={limparFiltros}>
-                Limpar filtros
-              </button>
-            )}
           </>
         ) : (
           <Opcoes
@@ -430,6 +409,33 @@ export function Alunos() {
           />
         )}
       </BarraFiltros>
+
+      {/* Numa linha só dela, para "Novo aluno" ficar sempre na primeira, com a busca. */}
+      {veFinanceiro && (
+        <div className={styles.maisFiltros}>
+          <div className={styles.filtros} role="group" aria-label="Mais filtros financeiros">
+            <FiltroMarcavel
+              ativo={filtros.venceEm7Dias}
+              onClick={() => filtrar({ venceEm7Dias: !filtros.venceEm7Dias })}
+              quantidade={resumoFinanceiro?.venceEm7Dias}
+            >
+              Vence nos próximos 7 dias
+            </FiltroMarcavel>
+            <FiltroMarcavel
+              ativo={filtros.semMensalidade}
+              onClick={() => filtrar({ semMensalidade: !filtros.semMensalidade })}
+              quantidade={resumoFinanceiro?.semMensalidadeNoMes}
+            >
+              Sem mensalidade neste mês
+            </FiltroMarcavel>
+          </div>
+          {temFiltro(filtros) && (
+            <button type="button" className={styles.limpar} onClick={limparFiltros}>
+              Limpar filtros
+            </button>
+          )}
+        </div>
+      )}
 
       {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
 

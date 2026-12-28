@@ -214,7 +214,7 @@ export function Usuarios() {
 
       <Moldura ref={topo} aria-label="Usuários" aria-busy={carregando || atualizando}>
         {dados && dados.conteudo.length > 0 && (
-          <Tabela legenda="Logins da plataforma, em ordem de login" larguraMinima={780}>
+          <Tabela legenda="Logins da plataforma, em ordem de login" larguraMinima={860}>
             <thead>
               <tr>
                 <th scope="col">Login</th>

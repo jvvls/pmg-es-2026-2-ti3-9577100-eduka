@@ -250,6 +250,7 @@ export function AlocacoesDoProfessor({ professorId, professorAtivo }: AlocacoesD
                     opcoes={livres.map((d) => ({ valor: String(d.id), rotulo: d.nome }))}
                     valor={disciplinaId}
                     placeholder={!turmaId ? 'Escolha a turma' : 'Selecione'}
+                    textoVazio={!turmaId ? 'Escolha a turma primeiro' : 'Nenhuma disciplina sem professor'}
                     onChange={setDisciplinaId}
                   />
                 )}

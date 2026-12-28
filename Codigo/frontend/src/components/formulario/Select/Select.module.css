@@ -89,6 +89,12 @@
   background: var(--color-neutral-bg);
 }
 
+.vazio {
+  padding: 7px 10px;
+  color: var(--color-text-muted);
+  font-size: var(--texto-md);
+}
+
 @media (pointer: coarse) {
   .opcao {
     min-height: 44px;

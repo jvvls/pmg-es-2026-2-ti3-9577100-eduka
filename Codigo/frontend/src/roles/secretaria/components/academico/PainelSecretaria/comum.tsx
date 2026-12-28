@@ -42,6 +42,8 @@ type TabelaProps = {
   reiniciarCom?: string | number
   /** Classe extra do card, para quem precisa ajustar a tabela (ex.: sem largura mínima). */
   className?: string
+  /** Largura (px) abaixo da qual a tabela rola; aumente quando há muitas colunas. */
+  larguraMinima?: number
 }
 
 /** Dá a cada célula o nome da coluna (data-rotulo), que no celular aparece em cima do dado. */
@@ -67,6 +69,7 @@ type CartaoTabelaProps = {
   linhas: ReactNode[]
   topo: Ref<HTMLElement>
   className?: string
+  larguraMinima?: number
   /** Outra página a caminho do backend: a atual fica, marcada como ocupada. */
   atualizando?: boolean
   /** O que aparece embaixo do cabeçalho no lugar das linhas (vazio, carregando, erro). */
@@ -74,14 +77,23 @@ type CartaoTabelaProps = {
 }
 
 /** A tabela na moldura; quem pagina (no front ou no backend) passa só a página atual. */
-function CartaoTabela({ colunas, linhas, topo, className, atualizando = false, aviso }: CartaoTabelaProps) {
+function CartaoTabela({
+  colunas,
+  linhas,
+  topo,
+  className,
+  larguraMinima = 640,
+  atualizando = false,
+  aviso,
+}: CartaoTabelaProps) {
   return (
     <Moldura ref={topo} className={className} aria-busy={atualizando}>
-      <TabelaPadrao larguraMinima={640}>
+      <TabelaPadrao larguraMinima={larguraMinima}>
         <thead>
           <tr>
             {colunas.map((coluna) => (
-              <th key={coluna} scope="col">
+              // A coluna sem título é a das ações: o cabeçalho fica parado junto com ela.
+              <th key={coluna} scope="col" className={coluna === '' ? t.acoes : undefined}>
                 {coluna}
               </th>
             ))}
@@ -102,6 +114,7 @@ export function Tabela({
   rotuloPaginacao = 'Páginas da tabela',
   reiniciarCom,
   className,
+  larguraMinima,
 }: TabelaProps) {
   const { paginacao, topo } = usePaginacao<ReactNode, HTMLElement>(linhas, { reiniciarCom })
   return (
@@ -111,6 +124,7 @@ export function Tabela({
         linhas={paginacao.itensDaPagina}
         topo={topo}
         className={className}
+        larguraMinima={larguraMinima}
         aviso={linhas.length === 0 && <Estado tipo="vazio">{vazio}</Estado>}
       />
       <Paginacao paginacao={paginacao} rotulo={rotuloPaginacao} />
@@ -134,6 +148,8 @@ type TabelaDoBackendProps<T> = {
   /** Texto enquanto a primeira página não chega. */
   carregandoTexto: string
   className?: string
+  /** Largura (px) abaixo da qual a tabela rola; aumente quando há muitas colunas. */
+  larguraMinima?: number
 }
 
 /**
@@ -149,6 +165,7 @@ export function TabelaDoBackend<T>({
   rotuloPaginacao,
   carregandoTexto,
   className,
+  larguraMinima,
 }: TabelaDoBackendProps<T>) {
   const { paginacao, topo, carregando, atualizando, erro, recarregar } = lista
   const itens = !erro && paginacao ? paginacao.itensDaPagina : []
@@ -173,6 +190,7 @@ export function TabelaDoBackend<T>({
         linhas={itens.map(linha)}
         topo={topo}
         className={className}
+        larguraMinima={larguraMinima}
         atualizando={atualizando}
         aviso={aviso}
       />

@@ -234,7 +234,7 @@
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1079px) {
   .shell {
     display: block;
   }
@@ -333,14 +333,13 @@
     margin-bottom: 20px;
   }
 
-  .texto {
-    width: 100%;
-  }
-
   .titulo {
     font-size: var(--texto-xl);
   }
+}
 
+@media (max-width: 640px) {
+  .texto,
   .acoes {
     width: 100%;
   }

@@ -105,7 +105,7 @@ export function ProfessoresTable({
   return (
     <>
       <Moldura ref={topo} aria-label="Professores cadastrados" aria-busy={atualizando}>
-        <Tabela larguraMinima={780}>
+        <Tabela larguraMinima={900}>
             <thead>
               <tr>
                 <th scope="col">Professor</th>

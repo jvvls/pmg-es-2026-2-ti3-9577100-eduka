@@ -9,10 +9,9 @@
   background: var(--color-surface);
 }
 
-.rolagem {
-  /* Relative: o texto só para leitor de tela rola junto, sem alargar a página. */
-  position: relative;
-  overflow-x: auto;
+/* Com a coluna de ações parada, a sombra da direita sai da borda dela (abaixo). */
+.caixa:has(.acoes) {
+  --sinal-direita: 0;
 }
 
 .tabela {
@@ -63,8 +62,14 @@
 
 /* Primeira coluna: o nome do que está na linha. */
 .principal {
+  min-width: 200px;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+/* Coluna de texto corrido (ex.: as disciplinas da turma): larga o bastante para não virar uma tira. */
+.textoLongo {
+  min-width: 240px;
 }
 
 /* Segunda linha dentro da célula (ex.: o e-mail embaixo do nome). */
@@ -117,13 +122,26 @@
   white-space: nowrap;
 }
 
-/* Tela média: a tabela rola dentro da moldura, e as ações ficam sempre à vista. */
-@media (min-width: 641px) and (max-width: 1180px) {
+/* A tabela rola dentro da moldura, e as ações ficam sempre à vista. */
+@media (min-width: 641px) {
   .tabela .acoes {
     position: sticky;
     right: 0;
     background: var(--color-surface);
-    box-shadow: inset 1px 0 0 var(--color-border);
+  }
+
+  /* Há colunas escondidas atrás das ações: linha e sombra na borda delas. */
+  .caixa[data-mais~='direita'] .acoes {
+    box-shadow: inset 1px 0 0 var(--color-border-strong);
+  }
+
+  .caixa[data-mais~='direita'] .acoes::before {
+    content: '';
+    position: absolute;
+    inset: 0 100% 0 auto;
+    width: 12px;
+    background: linear-gradient(to left, var(--color-sombra-rolagem), transparent);
+    pointer-events: none;
   }
 
   .tabela thead .acoes,
@@ -144,8 +162,8 @@
 
 /* Celular: cada linha vira um bloco, com o rótulo em cima de cada dado. */
 @media (max-width: 640px) {
-  .rolagem {
-    overflow-x: visible;
+  .caixa .rolagem {
+    overflow: visible;
   }
 
   .tabela {

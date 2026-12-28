@@ -68,7 +68,7 @@ function agrupar(itens: ItemMenu[]): { grupo?: string; itens: ItemMenu[] }[] {
 
 /**
  * Casca das telas logadas de todos os perfis: barra lateral com a marca, o
- * menu, "Ajuda" e "Sair", e o conteúdo com título e ações. Abaixo de 900px a
+ * menu, "Ajuda" e "Sair", e o conteúdo com título e ações. Abaixo de 1080px a
  * barra vira uma gaveta, aberta pelo botão "Menu".
  */
 export function PainelLayout({
@@ -127,7 +127,7 @@ export function PainelLayout({
     if (!menuAberto) return
     const origem = botaoMenu.current
     const overflowAnterior = document.body.style.overflow
-    const telaLarga = window.matchMedia?.('(min-width: 900px)')
+    const telaLarga = window.matchMedia?.('(min-width: 1080px)')
     function aoTeclar(evento: KeyboardEvent) {
       if (evento.key === 'Escape') setMenuAberto(false)
     }

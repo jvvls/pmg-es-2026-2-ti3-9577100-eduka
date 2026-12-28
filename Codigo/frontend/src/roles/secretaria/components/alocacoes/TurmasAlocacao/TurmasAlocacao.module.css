@@ -25,6 +25,11 @@
   font-weight: 400;
 }
 
+.cartoes {
+  display: flex;
+  flex-direction: column;
+}
+
 /* Uma linha por turma, separada da anterior por um fio. */
 .cartao {
   /* Relative: segura o texto só para leitor de tela, que sem isso alarga a página. */
@@ -110,4 +115,17 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Lista em cima da turma aberta: as turmas se dividem em colunas, para caber mais à vista. */
+@media (max-width: 1180px) {
+  .cartoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 0 16px;
+  }
+
+  .cartao:last-child {
+    border-bottom: 0;
+  }
 }

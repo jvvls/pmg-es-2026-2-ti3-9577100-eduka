@@ -90,10 +90,11 @@
   }
 
   .turmas {
-    /* Relative: o texto só para leitor de tela fica dentro da rolagem. */
-    position: relative;
-    top: 0;
-    max-height: 280px;
-    overflow-y: auto;
+    position: static;
+  }
+
+  /* Com muitas turmas a lista rola aqui dentro, e a Rolagem mostra que há mais. */
+  .turmasArea {
+    max-height: 320px;
   }
 }

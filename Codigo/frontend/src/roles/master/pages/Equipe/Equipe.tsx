@@ -184,7 +184,7 @@ export function Equipe() {
       {erroAcao && <Aviso tom="erro">{erroAcao}</Aviso>}
 
       <Moldura ref={topo} aria-label="Pessoas da equipe">
-        <Tabela larguraMinima={720}>
+        <Tabela larguraMinima={820}>
           <thead>
             <tr>
               <th scope="col">Pessoa</th>

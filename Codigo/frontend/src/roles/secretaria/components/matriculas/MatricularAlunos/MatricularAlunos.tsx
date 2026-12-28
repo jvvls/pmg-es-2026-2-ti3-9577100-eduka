@@ -98,7 +98,7 @@ export function MatricularAlunos({
       <div className={styles.topo}>
         <CampoBusca
           rotulo="Procurar aluno"
-          placeholder="Procurar aluno pelo nome ou número de matrícula"
+          placeholder="Procurar pelo nome ou matrícula"
           valor={busca}
           onChange={setBusca}
         />
