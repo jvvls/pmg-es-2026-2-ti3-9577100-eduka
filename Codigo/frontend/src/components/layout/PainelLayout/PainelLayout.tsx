@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 import logoEduka from '../../../assets/eduka-logo.svg'
+import { useSaidaPorSuspensao } from '../../../hooks/useSaidaPorSuspensao'
 import { paths } from '../../../routes/paths'
-import { EVENTO_ESCOLA_SUSPENSA, EVENTO_MODULO_NAO_CONTRATADO, rotaAcessoSuspenso } from '../../../services/api'
+import { EVENTO_MODULO_NAO_CONTRATADO } from '../../../services/api'
 import { limparSessao, obterUsuarioLogado } from '../../../services/acesso/authService'
 import { MODULO_DO_PERFIL, useModulos } from '../../../services/acesso/modulosSessao'
 import type { ModuloEscola } from '../../../types/escola/escola'
@@ -95,16 +96,7 @@ export function PainelLayout({
   const perfil = obterUsuarioLogado()?.perfil ?? null
   const ehMaster = perfil === 'MASTER'
 
-  // A escola foi suspensa com a tela aberta: qualquer requisição volta
-  // ESCOLA_SUSPENSA. Encerra a sessão e mostra o aviso (IU04).
-  useEffect(() => {
-    function aoSuspender(evento: Event) {
-      limparSessao()
-      navigate(rotaAcessoSuspenso((evento as CustomEvent<string | null>).detail), { replace: true })
-    }
-    window.addEventListener(EVENTO_ESCOLA_SUSPENSA, aoSuspender)
-    return () => window.removeEventListener(EVENTO_ESCOLA_SUSPENSA, aoSuspender)
-  }, [navigate])
+  useSaidaPorSuspensao()
 
   // O SUPER_ADMIN tirou o módulo do perfil (ex.: a gestão financeira, com o
   // FINANCEIRO logado): nada mais funciona. Encerra a sessão e explica no

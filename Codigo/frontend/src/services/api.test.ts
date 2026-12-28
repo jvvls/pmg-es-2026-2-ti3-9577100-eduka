@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { gravarSessao, modulosDaSessao } from './acesso/modulosSessao'
 import { problema, simularApi } from '../test/api'
 import {
   ACCESS_TOKEN_KEY,
@@ -8,6 +9,7 @@ import {
   REFRESH_TOKEN_KEY,
   apiRequest,
   nomeDoAnexo,
+  relerModulosDaSessao,
 } from './api'
 
 const AGORA = new Date('2026-11-14T12:00:00Z').getTime()
@@ -126,6 +128,37 @@ describe('renovação da sessão', () => {
 
     expect(ouvinte).toHaveBeenCalled()
     window.removeEventListener(EVENTO_ESCOLA_SUSPENSA, ouvinte)
+  })
+
+  it('ao recarregar a página, relê os módulos: o que foi religado volta', async () => {
+    sessao(ACCESS_VALIDO)
+    gravarSessao('ana@escola.com', ['PORTAL_ALUNO'])
+    simularApi(() => ({ corpo: { ...RENOVOU.corpo, modulos: ['PORTAL_ALUNO', 'GESTAO_FINANCEIRA'] } }))
+
+    await relerModulosDaSessao()
+
+    expect(modulosDaSessao()).toHaveLength(2)
+    expect(modulosDaSessao()).toContain('GESTAO_FINANCEIRA')
+  })
+
+  it('sem módulos na sessão, recarregar não consulta nada', async () => {
+    const chamadas = simularApi(() => RENOVOU)
+
+    await relerModulosDaSessao()
+
+    expect(chamadas).toEqual([])
+  })
+
+  it('quem saiu durante a renovação continua fora', async () => {
+    sessao(ACCESS_VALIDO)
+    gravarSessao('ana@escola.com', [])
+    simularApi(() => RENOVOU)
+
+    const renovacao = relerModulosDaSessao()
+    localStorage.clear()
+    await renovacao
+
+    expect(localStorage.getItem(ACCESS_TOKEN_KEY)).toBeNull()
   })
 
   it('rota pública não tenta renovar', async () => {

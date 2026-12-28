@@ -9,6 +9,7 @@ import { ACCESS_TOKEN_KEY } from '../../services/api'
 import { USUARIO_KEY } from '../../services/acesso/authService'
 import { problema, simularApi, type ChamadaApi, type RespostaApi } from '../../test/api'
 import type { AvisoPrivacidade as Aviso } from '../../types/privacidade/privacidade'
+import { AcessoSuspenso } from '../AcessoSuspenso/AcessoSuspenso'
 import { AvisoPrivacidade } from './AvisoPrivacidade'
 
 function aviso(versao: string, aceitoEm: string | null = null): Aviso {
@@ -36,6 +37,7 @@ function abrir(url: string, responder: (chamada: ChamadaApi) => RespostaApi | un
   const router = createMemoryRouter(
     [
       { path: paths.login, element: <p>Tela de login</p> },
+      { path: paths.acessoSuspenso, element: <AcessoSuspenso /> },
       { path: paths.avisoPrivacidade, element: <AvisoPrivacidade /> },
       {
         path: '/aluno',
@@ -58,6 +60,28 @@ describe('Aviso de privacidade (IU29)', () => {
   afterEach(() => {
     localStorage.clear()
     vi.unstubAllGlobals()
+  })
+
+  it.each(['/aluno/boletim', paths.avisoPrivacidade])(
+    'recarregar %s com a escola já suspensa leva ao acesso suspenso, com o motivo',
+    async (url) => {
+      abrir(url, () => ({ status: 403, corpo: { status: 403, codigo: 'ESCOLA_SUSPENSA', motivo: 'FATURA_EM_ATRASO' } }))
+
+      expect(await screen.findByRole('heading', { name: 'Acesso temporariamente indisponível' })).toBeInTheDocument()
+      expect(screen.getByText(/uma fatura do Eduka está em atraso/)).toBeInTheDocument()
+      expect(localStorage.getItem(ACCESS_TOKEN_KEY)).toBeNull()
+    },
+  )
+
+  it('se o aviso não carrega, dá para tentar de novo ou sair', async () => {
+    abrir('/aluno/boletim', () => problema(500, 'ERRO_INTERNO'))
+
+    expect(await screen.findByText('Não foi possível carregar o aviso de privacidade.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Sair' }))
+
+    expect(await screen.findByText('Tela de login')).toBeInTheDocument()
+    expect(localStorage.getItem(ACCESS_TOKEN_KEY)).toBeNull()
   })
 
   it('quem ainda não aceitou vai para o aviso e, ao aceitar, volta para a tela que ia abrir', async () => {

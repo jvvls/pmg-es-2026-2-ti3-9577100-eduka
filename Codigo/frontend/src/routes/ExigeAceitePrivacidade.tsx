@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { Button } from '../components/ui/Button/Button'
+import { useSaidaPorSuspensao } from '../hooks/useSaidaPorSuspensao'
 import { ApiError } from '../services/api'
 import { limparSessao } from '../services/acesso/authService'
 import { BotaoAjudaFlutuante } from '../components/ajuda/BotaoAjudaFlutuante/BotaoAjudaFlutuante'
@@ -9,7 +10,7 @@ import { aceiteConferido, registrarAceitePrivacidade, type EstadoAvisoPrivacidad
 import { paths } from './paths'
 import styles from './ExigeAceitePrivacidade.module.css'
 
-type Situacao = 'conferindo' | 'aceito' | 'pendente' | 'sessaoVencida' | 'erro'
+type Situacao = 'conferindo' | 'aceito' | 'pendente' | 'semSessao' | 'erro'
 
 /**
  * Antes do painel de qualquer perfil, confere se o usuário aceitou o aviso de
@@ -20,6 +21,8 @@ export function ExigeAceitePrivacidade({ login, children }: { login: string; chi
   const location = useLocation()
   const [situacao, setSituacao] = useState<Situacao>(aceiteConferido() ? 'aceito' : 'conferindo')
   const [tentativa, setTentativa] = useState(0)
+  // Recarregar a página com a escola já suspensa: a suspensão aparece aqui, antes do painel.
+  const suspensa = useSaidaPorSuspensao()
 
   useEffect(() => {
     if (situacao !== 'conferindo') return
@@ -30,20 +33,20 @@ export function ExigeAceitePrivacidade({ login, children }: { login: string; chi
         setSituacao(aviso.aceitoEm ? 'aceito' : 'pendente')
       })
       .catch((e: unknown) => {
-        if (controller.signal.aborted) return
+        if (controller.signal.aborted || suspensa.current) return
         // Token vencido: a sessão acabou, volta para o login da área.
         if (e instanceof ApiError && e.status === 401) {
           limparSessao()
-          setSituacao('sessaoVencida')
+          setSituacao('semSessao')
           return
         }
         setSituacao('erro')
       })
     return () => controller.abort()
-  }, [situacao, tentativa])
+  }, [situacao, tentativa, suspensa])
 
   if (situacao === 'aceito') return children
-  if (situacao === 'sessaoVencida') return <Navigate to={login} replace />
+  if (situacao === 'semSessao') return <Navigate to={login} replace />
   if (situacao === 'pendente') {
     const voltarPara = `${location.pathname}${location.search}`
     return (
@@ -51,6 +54,10 @@ export function ExigeAceitePrivacidade({ login, children }: { login: string; chi
     )
   }
   if (situacao === 'erro') {
+    function sair() {
+      limparSessao()
+      setSituacao('semSessao')
+    }
     return (
       <div className={styles.mensagem} role="alert">
         <span>Não foi possível carregar o aviso de privacidade.</span>
@@ -62,6 +69,9 @@ export function ExigeAceitePrivacidade({ login, children }: { login: string; chi
           }}
         >
           Tentar novamente
+        </Button>
+        <Button size="sm" onClick={sair}>
+          Sair
         </Button>
         <BotaoAjudaFlutuante tela="Aviso de privacidade" />
       </div>
