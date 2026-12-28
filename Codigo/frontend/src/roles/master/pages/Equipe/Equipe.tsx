@@ -109,8 +109,8 @@ export function Equipe() {
       membro,
       () => alternarSituacao(membro),
       membro.ativo
-        ? `"${membro.nome}" foi inativado e não entra mais no Eduka.`
-        : `"${membro.nome}" foi reativado e volta a entrar no Eduka.`,
+        ? `Acesso de "${membro.nome}" inativado: não entra mais no Eduka.`
+        : `Acesso de "${membro.nome}" reativado: volta a entrar no Eduka.`,
       `Não foi possível ${membro.ativo ? 'inativar' : 'reativar'} "${membro.nome}".`,
     )
   }
@@ -126,7 +126,7 @@ export function Equipe() {
 
   function handleCadastrado(membro: MembroEquipe) {
     setCadastroAberto(false)
-    setSucesso(`"${membro.nome}" foi cadastrado. O acesso foi enviado para ${membro.email ?? membro.login}.`)
+    setSucesso(`Cadastro de "${membro.nome}" concluído. O acesso foi enviado para ${membro.email ?? membro.login}.`)
   }
 
   function handleEditado(membro: MembroEquipe) {

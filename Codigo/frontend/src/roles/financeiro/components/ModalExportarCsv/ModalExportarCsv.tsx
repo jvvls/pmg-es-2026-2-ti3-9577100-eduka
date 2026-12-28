@@ -77,7 +77,7 @@ export function ModalExportarCsv({ periodo, onFechar }: ModalExportarCsvProps) {
       rodape={
         <>
           <Button disabled={baixando} onClick={onFechar}>
-            Cancelar
+            {arquivoGerado ? 'Fechar' : 'Cancelar'}
           </Button>
           <Button type="submit" variant="primary" icon="download" disabled={baixando || conjuntos.length === 0}>
             {baixando ? 'Gerando…' : 'Baixar arquivo'}

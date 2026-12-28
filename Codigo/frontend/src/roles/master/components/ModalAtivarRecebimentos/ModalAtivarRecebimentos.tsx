@@ -164,6 +164,7 @@ export function ModalAtivarRecebimentos({ conta, onFechar, onAtivar }: ModalAtiv
       titulo="Ativar recebimentos online"
       rotuloSalvar="Enviar cadastro"
       onFechar={onFechar}
+      valores={campos}
       validar={validar}
       traduzirErro={traduzirErro}
       onEnviar={enviar}

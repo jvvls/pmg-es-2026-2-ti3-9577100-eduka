@@ -152,7 +152,7 @@ export function RecuperarSenha({ loginInicial, onConcluido, onVoltar }: Recupera
       <form className={styles.form} onSubmit={pedirCodigo} noValidate>
         <h2 className={styles.formTitle}>Recuperar senha</h2>
         <p className={styles.formSubtitle}>
-          Informe seu login. Enviaremos um código para o e-mail do seu cadastro.
+          Informe seu e-mail ou matrícula. Enviaremos um código para o e-mail do seu cadastro.
         </p>
 
         <div className={campo.field}>

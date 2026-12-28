@@ -4,10 +4,10 @@ import { Campo } from '../../../../../components/formulario/Campo/Campo'
 import { ModalDetalhes } from '../../../../../components/modal/ModalDetalhes/ModalDetalhes'
 import { Select } from '../../../../../components/formulario/Select/Select'
 import type { Curso, Disciplina, DisciplinaRequest } from '../../../../../types/academico/academico'
-import { mascararInteiro } from '../../../../../utils/formatters'
+import { lerInteiro } from '../../../../../utils/formatters'
 import { AcoesLinha, CabecalhoAba, Tabela } from './comum'
 import { ConfirmarExclusao } from '../../../../../components/modal/ConfirmarExclusao/ConfirmarExclusao'
-import { mensagemErroAcademico } from './erros'
+import { erroDeFormulario, mensagemErroAcademico } from './erros'
 import { opcional } from '../../../../../utils/formatacao'
 import { ModalCadastro } from '../../../../../components/modal/ModalCadastro/ModalCadastro'
 import styles from './PainelSecretaria.module.css'
@@ -17,6 +17,7 @@ import t from '../../../../../components/ui/Tabela/Tabela.module.css'
 const MAX_NOME = 150
 const MAX_CODIGO = 50
 const MAX_DESCRICAO = 500
+const MAX_CARGA_HORARIA = 9999
 
 type DisciplinasProps = {
   disciplinas: Disciplina[]
@@ -121,7 +122,7 @@ export function Disciplinas({ disciplinas, cursos, onCadastrar, onAtualizar, onE
 }
 
 type Campos = { codigo: string; nome: string; cargaHoraria: string; cursoId: string; descricao: string }
-type Erros = Partial<Record<'nome' | 'cargaHoraria', string>>
+type Erros = Partial<Record<'codigo' | 'nome' | 'cargaHoraria', string>>
 
 function FormularioDisciplina({
   disciplina,
@@ -161,7 +162,12 @@ function FormularioDisciplina({
   function validar(): boolean {
     const novos: Erros = {}
     if (!campos.nome.trim()) novos.nome = 'Informe o nome da disciplina.'
-    if (!(Number(campos.cargaHoraria) > 0)) novos.cargaHoraria = 'Informe a carga horária em horas.'
+    const cargaHoraria = lerInteiro(campos.cargaHoraria)
+    if (!campos.cargaHoraria.trim()) novos.cargaHoraria = 'Informe a carga horária em horas.'
+    // O valor já gravado passa, para um registro antigo não travar a edição dos outros campos.
+    else if (cargaHoraria !== disciplina?.cargaHoraria && !(cargaHoraria >= 1 && cargaHoraria <= MAX_CARGA_HORARIA)) {
+      novos.cargaHoraria = `Use um número inteiro de 1 a ${MAX_CARGA_HORARIA}.`
+    }
     setErros(novos)
     return Object.keys(novos).length === 0
   }
@@ -171,19 +177,20 @@ function FormularioDisciplina({
       titulo={disciplina ? 'Editar disciplina' : 'Nova disciplina'}
       rotuloSalvar={disciplina ? 'Salvar alterações' : 'Salvar disciplina'}
       onFechar={onFechar}
+      valores={campos}
       validar={validar}
-      traduzirErro={mensagemErroAcademico}
+      traduzirErro={(e) => erroDeFormulario(e, (campo, mensagem) => setErros({ [campo]: mensagem }))}
       onEnviar={() =>
         onSalvar({
           nome: campos.nome.trim(),
           codigo: opcional(campos.codigo),
-          cargaHoraria: Number(campos.cargaHoraria),
+          cargaHoraria: lerInteiro(campos.cargaHoraria),
           cursoId: campos.cursoId ? Number(campos.cursoId) : null,
           descricao: opcional(campos.descricao),
         })
       }
     >
-      <Campo label="Código">
+      <Campo label="Código" erro={erros.codigo}>
         {(props) => (
           <input
             {...props}
@@ -215,7 +222,7 @@ function FormularioDisciplina({
             inputMode="numeric"
             placeholder="Ex.: 80"
             value={campos.cargaHoraria}
-            onChange={(e) => alterar('cargaHoraria', mascararInteiro(e.target.value, 4))}
+            onChange={(e) => alterar('cargaHoraria', e.target.value)}
           />
         )}
       </Campo>

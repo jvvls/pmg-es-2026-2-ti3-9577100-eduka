@@ -1,6 +1,42 @@
 import { ApiError } from '../../../../../services/api'
 
 /**
+ * Cadastro repetido (409): em que campo está a repetição e o texto dela. O
+ * backend avisa no começo do `detail`; o resto da frase pode mudar.
+ */
+export function cadastroDuplicado(erro: unknown): { campo: 'codigo' | 'nome'; mensagem: string } | null {
+  if (!(erro instanceof ApiError) || erro.status !== 409) return null
+  const [, registro, campo] =
+    /^ja existe (curso|disciplina|periodo letivo|turma) com este (codigo|nome)/i.exec(erro.detalhe ?? '') ?? []
+  switch (registro?.toLowerCase()) {
+    case 'curso':
+    case 'disciplina': {
+      const artigo = registro.toLowerCase() === 'curso' ? 'um curso' : 'uma disciplina'
+      return campo.toLowerCase() === 'codigo'
+        ? { campo: 'codigo', mensagem: `Já existe ${artigo} com este código.` }
+        : { campo: 'nome', mensagem: `Já existe ${artigo} com este nome.` }
+    }
+    case 'periodo letivo':
+      return { campo: 'nome', mensagem: 'Já existe um período letivo com este nome.' }
+    case 'turma':
+      return { campo: 'nome', mensagem: 'Já existe uma turma com este nome no mesmo curso, período letivo e turno.' }
+    default:
+      return null
+  }
+}
+
+/**
+ * Para o `traduzirErro` dos formulários: a repetição vai para o campo dela (por
+ * `marcar`) e devolve null, sem mensagem geral; o resto é o texto de sempre.
+ */
+export function erroDeFormulario(erro: unknown, marcar: (campo: 'codigo' | 'nome', mensagem: string) => void) {
+  const duplicado = cadastroDuplicado(erro)
+  if (!duplicado) return mensagemErroAcademico(erro)
+  marcar(duplicado.campo, duplicado.mensagem)
+  return null
+}
+
+/**
  * Mensagem para a secretaria a partir do erro de edição ou exclusão no
  * painel acadêmico. O backend manda o motivo no `detail` (sem acento); aqui
  * vira texto de tela.

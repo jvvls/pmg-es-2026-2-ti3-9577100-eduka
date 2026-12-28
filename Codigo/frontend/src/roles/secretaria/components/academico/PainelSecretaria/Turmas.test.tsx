@@ -103,6 +103,19 @@ describe('Turmas', () => {
     expect(await screen.findByText('Nenhuma turma cadastrada ainda.')).toBeInTheDocument()
   })
 
+  it('vagas negativas mostram erro em vez de perder o sinal', async () => {
+    simular({ atuais: [] })
+    renderizar()
+    await userEvent.click((await screen.findAllByRole('button', { name: /nova turma/i }))[0])
+
+    const vagas = screen.getByRole('textbox', { name: /Vagas/ })
+    await userEvent.type(vagas, '-5')
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar turma' }))
+
+    expect(vagas).toHaveValue('-5')
+    expect(vagas).toHaveAccessibleDescription('Use um número inteiro de 0 a 9999.')
+  })
+
   it('se a consulta falha, mostra o motivo e deixa tentar de novo', async () => {
     const usuario = userEvent.setup()
     let falhar = true

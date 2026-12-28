@@ -205,7 +205,7 @@ export function Matriculas() {
           <StatCard
             label="Alunos sem turma"
             value={alunosSemTurma}
-            descricao={alunosSemTurma > 0 ? 'Sem matrícula ativa' : 'Todos matriculados'}
+            descricao={alunosSemTurma > 0 ? 'Sem matrícula ativa nem trancada' : 'Nenhum para matricular'}
             atencao={alunosSemTurma > 0}
           />
           <StatCard label="Vagas livres" value={vagasLivresEscola} descricao="Nas turmas ativas" />

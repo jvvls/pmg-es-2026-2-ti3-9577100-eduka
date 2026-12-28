@@ -86,7 +86,7 @@ describe('Login', () => {
     await userEvent.type(screen.getByLabelText(/^senha/i), 'senha-errada')
     await userEvent.click(screen.getByRole('button', { name: /acessar/i }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/e-mail ou senha incorretos/i)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/e-mail, matrícula ou senha incorretos/i)
   })
 })
 

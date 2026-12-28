@@ -110,7 +110,13 @@ export function MatricularAlunos({
       </div>
 
       {disponiveis.length === 0 ? (
-        <p className={styles.vazio}>Todos os alunos da escola já estão nesta turma.</p>
+        <p className={styles.vazio}>
+          {alunos.length === 0
+            ? 'Nenhum aluno cadastrado na escola ainda.'
+            : alunos.every((a) => naTurma.has(a.id))
+              ? 'Todos os alunos da escola já estão nesta turma.'
+              : 'Nenhum outro aluno ativo para matricular nesta turma.'}
+        </p>
       ) : visiveis.length === 0 ? (
         <p className={styles.vazio}>Nenhum aluno encontrado para a busca.</p>
       ) : (

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '../../../../components/ui/Button/Button'
 import { Campo } from '../../../../components/formulario/Campo/Campo'
 import { Modal, ModalAlerta, ModalAviso } from '../../../../components/modal/Modal/Modal'
+import { useAlterado } from '../../../../hooks/useAlterado'
 import { ApiError, ehLimiteDeUsuarios } from '../../../../services/api'
 import { buscarMembroEquipe } from '../../../../services/escola/equipeService'
 import {
@@ -165,24 +166,27 @@ export function CadastroEquipeModal({
     }
   }
 
+  const alterado = useAlterado(campos, !bloqueado)
+
   return (
     <Modal
       titulo={edicao ? `Editar ${rotuloPerfil}` : 'Adicionar à equipe'}
       tamanho="grande"
       ocupado={salvando}
+      alterado={alterado}
       onFechar={onFechar}
       onEnviar={handleSubmit}
       dialogRef={dialogRef}
-      rodape={
+      rodape={(fechar) => (
         <>
-          <Button disabled={salvando} onClick={onFechar}>
+          <Button disabled={salvando} onClick={fechar}>
             Cancelar
           </Button>
           <Button type="submit" variant="accent" disabled={salvando || bloqueado}>
             {salvando ? 'Salvando…' : edicao ? 'Salvar alterações' : 'Cadastrar e enviar acesso'}
           </Button>
         </>
-      }
+      )}
     >
       {carregando && <ModalAviso>Carregando os dados…</ModalAviso>}
       {erroCarga && <ModalAlerta>{erroCarga}</ModalAlerta>}

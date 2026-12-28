@@ -145,6 +145,27 @@ describe('Alocações', () => {
     expect(within(grade).getByText('Tudo salvo')).toBeInTheDocument()
   })
 
+  it('a mesma disciplina em duas turmas conta uma vez na carga do professor', async () => {
+    abrir({
+      turmas: {
+        corpo: [
+          turma(1, '1º ano A', [
+            [10, 'Matemática'],
+            [11, 'Português'],
+          ]),
+          turma(2, '2º ano A', [[10, 'Matemática']]),
+        ],
+      },
+      alocacoes: (turmaId) => ({
+        corpo: turmaId === 1 ? [MATEMATICA_ANA] : [alocacao('al-2', ANA, 2, 10, 'Matemática')],
+      }),
+    })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Professor de Português: sem professor' }))
+
+    expect(screen.getByRole('option', { name: /Ana Lima.*1 disciplina em 2 turmas/ })).toBeInTheDocument()
+  })
+
   it('a lista de professores traz só os ativos, com a carga de cada um', async () => {
     abrir()
 

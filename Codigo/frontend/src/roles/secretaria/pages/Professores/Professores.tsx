@@ -110,7 +110,7 @@ export function Professores() {
     setAlternandoId(professor.id)
     try {
       await alternarSituacao(professor)
-      setSucesso(`"${professor.nome}" foi ${professor.ativo ? 'inativado' : 'reativado'}.`)
+      setSucesso(`Cadastro de "${professor.nome}" ${professor.ativo ? 'inativado' : 'reativado'}.`)
     } catch (e) {
       const acao = professor.ativo ? 'inativar' : 'reativar'
       const detalhe = e instanceof ApiError ? ` ${e.message}` : ''
@@ -155,7 +155,7 @@ export function Professores() {
 
   function handleCadastrado(professor: Professor) {
     setCadastroAberto(false)
-    setSucesso(`"${professor.nome}" foi cadastrado com sucesso.`)
+    setSucesso(`Cadastro de "${professor.nome}" concluído.`)
   }
 
   function abrirEdicao(professor: Professor) {

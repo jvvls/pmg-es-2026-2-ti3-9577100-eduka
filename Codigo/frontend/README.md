@@ -50,7 +50,8 @@ src/
 ├── hooks/                useCarregamento (busca com cancelamento e recarga), useDetalhe
 │                         (detalhe ao abrir um modal), usePaginacao (paginação de lista já
 │                         carregada e useListaPaginada, página a página do backend), useTermoAdiado
-│                         (busca que espera a digitação parar), usePopoverFlutuante (dropdowns e calendário)
+│                         (busca que espera a digitação parar), usePopoverFlutuante (dropdowns e calendário),
+│                         useAlterado e useConfirmarSaida ("Sair sem salvar?"), useSaidaPorSuspensao
 ├── services/             api.ts, authService.ts e um service por recurso da API (escola,
 │                         aluno, professor, acadêmico, alocação, matrícula, dashboard, portais)
 ├── types/                Tipos que espelham os DTOs do backend
@@ -97,8 +98,8 @@ resolve:
 | `SecaoTurmas` | Turmas com suas disciplinas, no perfil do professor e nos dados do aluno. |
 | `Dashboard` | Peças das telas de Início: `Painel`, `Colunas`, `Medidor` (em texto), `Linhas`, `Atalhos`, `TabelaComparativa` (séries por período, com total), `PainelVazio` e `EstadoDashboard`. |
 | `PainelFinanceiro` | Blocos do resumo financeiro (`GET /dashboard/financeiro`), comuns ao Início do financeiro e ao do `MASTER`: `EntrouESaiu`, `VencemNaSemana`, `UltimosPagamentos` e `UltimasAcoes`. |
-| `Modal` | Casca de todo diálogo: título, botão de fechar, corpo com rolagem e rodapé (`tamanho` pequeno, médio ou grande; `ocupado` impede fechar enquanto salva). Com `onEnviar`, vira formulário. |
-| `ModalCadastro` | Formulário curto em duas colunas, com Cancelar/Salvar e tratamento do erro de envio. |
+| `Modal` | Casca de todo diálogo: título, botão de fechar, corpo com rolagem e rodapé (`tamanho` pequeno, médio ou grande; `ocupado` impede fechar enquanto salva). Com `onEnviar`, vira formulário. Com `alterado` (de `useAlterado`), fechar pergunta "Sair sem salvar?"; nesse caso o `rodape` é uma função que recebe o `fechar` do diálogo. Ao fechar, devolve o foco a quem abriu. |
+| `ModalCadastro` | Formulário curto em duas colunas, com Cancelar/Salvar, tratamento do erro de envio e "Sair sem salvar?" quando os `valores` mudaram. |
 | `ModalDetalhes` | Detalhe somente leitura, em seções de rótulo/valor. |
 | `ConfirmarExclusao` | Pergunta antes de excluir; aceita texto próprio e uma ação alternativa (ex.: "Inativar em vez disso"). |
 | `Button` | Variantes `primary`/`accent` (roxo), `outline` (borda), `danger` (excluir confirmado) e `dangerOutline` (excluir na linha da tabela). Sem texto, fica compacto. |

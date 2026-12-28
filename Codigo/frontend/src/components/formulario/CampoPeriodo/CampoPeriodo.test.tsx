@@ -30,6 +30,14 @@ describe('seletores de mês e ano dentro do calendário', () => {
     expect(within(calendario).getByRole('grid', { name: /março 2024/i })).toBeInTheDocument()
   })
 
+  it('abrevia sábado com acento', async () => {
+    render(<CampoData aria-label="Data" valor="2026-10-15" onChange={() => {}} />)
+
+    await userEvent.click(screen.getByRole('button', { name: /15\/10\/2026/ }))
+
+    expect(screen.getByText('sáb')).toBeInTheDocument()
+  })
+
   it('no CampoPeriodo, troca o mês, escolhe as pontas e aplica', async () => {
     const aoMudar = vi.fn()
     function Campo() {

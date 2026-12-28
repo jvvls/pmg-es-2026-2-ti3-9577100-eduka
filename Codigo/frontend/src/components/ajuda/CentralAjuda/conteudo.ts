@@ -141,7 +141,7 @@ export function perguntasFrequentes(perfil: PerfilDaAjuda): Pergunta[] {
         {
           pergunta: 'Como cadastro um aluno?',
           resposta:
-            'Em Alunos, use “Novo aluno”. O acesso é criado junto: o login é o e-mail do aluno e a senha provisória é o CPF.',
+            'Em Alunos, use “Novo aluno”. O acesso é criado junto: o login é o e-mail ou a matrícula do aluno e a senha provisória é o CPF.',
         },
         {
           pergunta: 'Como matriculo um aluno numa turma?',

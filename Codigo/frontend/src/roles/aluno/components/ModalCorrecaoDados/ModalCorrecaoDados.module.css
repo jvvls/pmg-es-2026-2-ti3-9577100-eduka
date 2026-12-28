@@ -6,8 +6,3 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
-
-.erro {
-  color: var(--color-danger);
-  font-size: var(--texto-sm);
-}

@@ -5,7 +5,7 @@ import { ModalDetalhes } from '../../../../../components/modal/ModalDetalhes/Mod
 import type { Curso, CursoRequest } from '../../../../../types/academico/academico'
 import { AcoesLinha, CabecalhoAba, Tabela } from './comum'
 import { ConfirmarExclusao } from '../../../../../components/modal/ConfirmarExclusao/ConfirmarExclusao'
-import { mensagemErroAcademico } from './erros'
+import { erroDeFormulario, mensagemErroAcademico } from './erros'
 import { opcional } from '../../../../../utils/formatacao'
 import { ModalCadastro } from '../../../../../components/modal/ModalCadastro/ModalCadastro'
 import styles from './PainelSecretaria.module.css'
@@ -134,17 +134,17 @@ function FormularioCurso({
     nome: curso?.nome ?? '',
     descricao: curso?.descricao ?? '',
   })
-  const [erroNome, setErroNome] = useState<string | undefined>()
+  const [erros, setErros] = useState<Partial<Record<keyof Campos, string>>>({})
 
   function alterar<K extends keyof Campos>(campo: K, valor: string) {
     setCampos((atuais) => ({ ...atuais, [campo]: valor }))
-    if (campo === 'nome') setErroNome(undefined)
+    if (erros[campo]) setErros((atuais) => ({ ...atuais, [campo]: undefined }))
   }
 
   function validar(): boolean {
-    const erro = campos.nome.trim() ? undefined : 'Informe o nome do curso.'
-    setErroNome(erro)
-    return !erro
+    const novos = campos.nome.trim() ? {} : { nome: 'Informe o nome do curso.' }
+    setErros(novos)
+    return Object.keys(novos).length === 0
   }
 
   return (
@@ -152,13 +152,14 @@ function FormularioCurso({
       titulo={curso ? 'Editar curso' : 'Novo curso'}
       rotuloSalvar={curso ? 'Salvar alterações' : 'Salvar curso'}
       onFechar={onFechar}
+      valores={campos}
       validar={validar}
-      traduzirErro={mensagemErroAcademico}
+      traduzirErro={(e) => erroDeFormulario(e, (campo, mensagem) => setErros({ [campo]: mensagem }))}
       onEnviar={() =>
         onSalvar({ nome: campos.nome.trim(), codigo: opcional(campos.codigo), descricao: opcional(campos.descricao) })
       }
     >
-      <Campo label="Código">
+      <Campo label="Código" erro={erros.codigo}>
         {(props) => (
           <input
             {...props}
@@ -170,7 +171,7 @@ function FormularioCurso({
           />
         )}
       </Campo>
-      <Campo label="Nome do curso" erro={erroNome} obrigatorio>
+      <Campo label="Nome do curso" erro={erros.nome} obrigatorio>
         {(props) => (
           <input
             {...props}

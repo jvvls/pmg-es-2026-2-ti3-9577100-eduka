@@ -37,11 +37,12 @@ export function Alocacoes() {
 
   const alocadasPorTurma = new Map<number, number>()
   // O que cada professor já leciona, para a secretaria distribuir a carga.
-  const cargaPorProfessor = new Map<string, { disciplinas: number; turmas: Set<number> }>()
+  const cargaPorProfessor = new Map<string, { disciplinas: Set<number>; turmas: Set<number> }>()
   for (const alocacao of alocacoes) {
     alocadasPorTurma.set(alocacao.turmaId, (alocadasPorTurma.get(alocacao.turmaId) ?? 0) + 1)
-    const carga = cargaPorProfessor.get(alocacao.professorId) ?? { disciplinas: 0, turmas: new Set() }
-    carga.disciplinas += 1
+    const carga = cargaPorProfessor.get(alocacao.professorId) ?? { disciplinas: new Set(), turmas: new Set() }
+    // A mesma disciplina em várias turmas conta uma vez.
+    carga.disciplinas.add(alocacao.disciplinaId)
     carga.turmas.add(alocacao.turmaId)
     cargaPorProfessor.set(alocacao.professorId, carga)
   }
@@ -49,7 +50,7 @@ export function Alocacoes() {
   function descricaoDaCarga(professorId: string): string {
     const carga = cargaPorProfessor.get(professorId)
     if (!carga) return 'Ainda sem turma'
-    const disciplinasDele = carga.disciplinas === 1 ? '1 disciplina' : `${carga.disciplinas} disciplinas`
+    const disciplinasDele = carga.disciplinas.size === 1 ? '1 disciplina' : `${carga.disciplinas.size} disciplinas`
     const turmasDele = carga.turmas.size === 1 ? '1 turma' : `${carga.turmas.size} turmas`
     return `${disciplinasDele} em ${turmasDele}`
   }

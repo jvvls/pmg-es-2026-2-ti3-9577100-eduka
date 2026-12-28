@@ -4,6 +4,7 @@ import { Campo } from '../../../../../components/formulario/Campo/Campo'
 import { CampoData } from '../../../../../components/formulario/CampoData/CampoData'
 import { Modal, ModalAlerta, ModalAviso } from '../../../../../components/modal/Modal/Modal'
 import { Select, type OpcaoSelect } from '../../../../../components/formulario/Select/Select'
+import { useAlterado } from '../../../../../hooks/useAlterado'
 import { buscarAluno } from '../../../../../services/pessoas/alunoService'
 import { ApiError, ehLimiteDeUsuarios } from '../../../../../services/api'
 import {
@@ -175,6 +176,8 @@ export function AlunoModal({ alunoId, onFechar, onSalvar, onSalvo, turmas = [] }
   const [salvando, setSalvando] = useState(false)
   // '' = sem turma por enquanto.
   const [turmaId, setTurmaId] = useState('')
+  // Na edição, um responsável preenchido e ainda não gravado.
+  const [responsavelPendente, setResponsavelPendente] = useState(false)
 
   useEffect(() => {
     if (!alunoId) return
@@ -249,13 +252,15 @@ export function AlunoModal({ alunoId, onFechar, onSalvar, onSalvo, turmas = [] }
         // Também 409, mas não é de um campo: a escola está no limite de usuários do plano.
         setErroEnvio((e as ApiError).message)
       } else if (e instanceof ApiError && e.status === 409) {
-        // O 409 vem da matrícula repetida na escola ou do e-mail já usado como login.
-        const campo = e.detalhe?.toLowerCase().includes('matricula') ? 'matricula' : 'email'
-        setErros(
-          campo === 'matricula'
-            ? { matricula: 'Já existe um aluno com este número de matrícula.' }
-            : { email: 'Este e-mail já é usado por outro usuário.' },
-        )
+        // O 409 vem do CPF ou da matrícula repetidos na escola, ou do e-mail já usado como login.
+        const detalhe = e.detalhe?.toLowerCase() ?? ''
+        const campo = detalhe.includes('com este cpf') ? 'cpf' : detalhe.includes('matricula') ? 'matricula' : 'email'
+        const mensagens = {
+          cpf: 'Já existe um aluno cadastrado com este CPF.',
+          matricula: 'Já existe um aluno com este número de matrícula.',
+          email: 'Este e-mail já é usado por outro usuário.',
+        }
+        setErros({ [campo]: mensagens[campo] })
         focar(campo)
       } else if (e instanceof ApiError && e.status === 400) {
         setErroEnvio('Os dados foram recusados pelo servidor. Revise os campos e tente novamente.')
@@ -268,24 +273,27 @@ export function AlunoModal({ alunoId, onFechar, onSalvar, onSalvo, turmas = [] }
 
   const bloqueado = carregando || erroCarga !== null
 
+  const camposAlterados = useAlterado({ campos, responsaveis, turmaId }, !bloqueado)
+
   return (
     <Modal
       titulo={edicao ? 'Editar aluno' : 'Cadastrar novo aluno'}
       tamanho="grande"
       ocupado={salvando}
+      alterado={camposAlterados || responsavelPendente}
       onFechar={onFechar}
       onEnviar={handleSubmit}
       dialogRef={dialogRef}
-      rodape={
+      rodape={(fechar) => (
         <>
-          <Button disabled={salvando} onClick={onFechar}>
+          <Button disabled={salvando} onClick={fechar}>
             Cancelar
           </Button>
           <Button type="submit" variant="accent" disabled={salvando || bloqueado}>
             {salvando ? 'Salvando…' : edicao ? 'Salvar alterações' : 'Salvar aluno'}
           </Button>
         </>
-      }
+      )}
     >
       {carregando && <ModalAviso>Carregando dados do aluno…</ModalAviso>}
       {erroCarga && <ModalAlerta>{erroCarga}</ModalAlerta>}
@@ -489,7 +497,7 @@ export function AlunoModal({ alunoId, onFechar, onSalvar, onSalvo, turmas = [] }
           <fieldset className={styles.secao}>
             <legend className={styles.legenda}>Responsáveis</legend>
             {alunoId ? (
-              <ResponsaveisDoAluno alunoId={alunoId} />
+              <ResponsaveisDoAluno alunoId={alunoId} onPendente={setResponsavelPendente} />
             ) : (
               <>
                 {responsaveis.map((responsavel, indice) => (

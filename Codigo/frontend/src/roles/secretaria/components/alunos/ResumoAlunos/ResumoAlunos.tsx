@@ -114,7 +114,7 @@ function CardsDaEscola({ resumo, podeMatricular }: { resumo: Resumo; podeMatricu
       <StatCard
         label="Sem turma"
         value={semTurma}
-        descricao={semTurma ? (podeMatricular ? 'Matricule em Matrículas' : 'Sem matrícula ativa') : 'Todos matriculados'}
+        descricao={semTurma ? (podeMatricular ? 'Matricule em Matrículas' : 'Sem matrícula ativa nem trancada') : 'Nenhum para matricular'}
         atencao={semTurma > 0}
       />
     </StatCards>

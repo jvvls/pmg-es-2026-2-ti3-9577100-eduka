@@ -126,6 +126,7 @@ export function ModalDespesa({ despesa, categorias, responsavelSugerido = '', on
       titulo={editando ? 'Editar despesa' : 'Nova despesa'}
       rotuloSalvar={editando ? 'Salvar alterações' : 'Salvar despesa'}
       onFechar={onFechar}
+      valores={campos}
       validar={validar}
       onEnviar={enviar}
       traduzirErro={mensagemErro}

@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Select } from '../../../../../components/formulario/Select/Select'
 import { Button } from '../../../../../components/ui/Button/Button'
-import { Modal } from '../../../../../components/modal/Modal/Modal'
+import { Modal, ModalAlerta } from '../../../../../components/modal/Modal/Modal'
+import { useAlterado } from '../../../../../hooks/useAlterado'
 import { ApiError } from '../../../../../services/api'
 import { atualizarAulaDaGrade, criarAulaNaGrade, removerAulaDaGrade } from '../../../../../services/academico/horarioService'
 import { DIAS_SEMANA, horaCurta, type DiaSemana, type HorarioTurma } from '../../../../../types/academico/horario'
@@ -93,24 +94,27 @@ export function ModalHorarioDisciplina({
     }
   }
 
+  const alterado = useAlterado(linhas)
+
   return (
     <Modal
       titulo={`Horário · ${disciplinaNome}`}
       subtitulo={turmaNome}
       tamanho="medio"
       ocupado={salvando}
+      alterado={alterado}
       onFechar={onFechar}
       onEnviar={enviar}
-      rodape={
+      rodape={(fechar) => (
         <>
-          <Button onClick={onFechar} disabled={salvando}>
+          <Button onClick={fechar} disabled={salvando}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" disabled={salvando}>
             {salvando ? 'Salvando…' : 'Salvar horário'}
           </Button>
         </>
-      }
+      )}
     >
       {linhas.length === 0 && <p className={styles.vazio}>Nenhuma aula desta disciplina na grade.</p>}
       <ul className={styles.linhas}>
@@ -156,11 +160,7 @@ export function ModalHorarioDisciplina({
       >
         Adicionar aula
       </Button>
-      {erro && (
-        <p className={styles.erro} role="alert">
-          {erro}
-        </p>
-      )}
+      {erro && <ModalAlerta>{erro}</ModalAlerta>}
     </Modal>
   )
 }

@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
+import { Button } from '../../ui/Button/Button'
 import { Icon } from '../../ui/Icon/Icon'
 import styles from './Modal.module.css'
 
@@ -12,26 +13,35 @@ type ModalProps = {
   tamanho?: keyof typeof LARGURAS
   /** Enquanto salva: o X e o Esc não fecham. */
   ocupado?: boolean
+  /**
+   * Há algo preenchido e não salvo (ver useAlterado): o X, o Esc e o `fechar`
+   * do rodapé perguntam "Sair sem salvar?" antes de chamar `onFechar`.
+   */
+  alterado?: boolean
   onFechar: () => void
   /** Com onEnviar, o conteúdo vira um <form> e o botão submit do rodapé envia. */
   onEnviar?: (evento: FormEvent<HTMLFormElement>) => void
-  /** Botões do rodapé, da esquerda para a direita (o principal por último). */
-  rodape: ReactNode
+  /**
+   * Botões do rodapé, da esquerda para a direita (o principal por último). Como
+   * função, recebe o `fechar` do diálogo, para o Cancelar respeitar `alterado`.
+   */
+  rodape: ReactNode | ((fechar: () => void) => ReactNode)
   /** Para o formulário achar e focar o primeiro campo inválido. */
   dialogRef?: RefObject<HTMLDialogElement | null>
   children: ReactNode
 }
 
 /**
- * Casca de vidro de todos os diálogos: título, botão de fechar, corpo com
- * rolagem própria e rodapé. Montado só enquanto está aberto, então cada
- * abertura começa limpa.
+ * Casca de todos os diálogos: título, botão de fechar, corpo com rolagem
+ * própria e rodapé. Montado só enquanto está aberto, então cada abertura começa
+ * limpa. Ao fechar, o foco volta para quem abriu.
  */
 export function Modal({
   titulo,
   subtitulo,
   tamanho = 'medio',
   ocupado = false,
+  alterado = false,
   onFechar,
   onEnviar,
   rodape,
@@ -41,15 +51,26 @@ export function Modal({
   const refInterno = useRef<HTMLDialogElement>(null)
   const ref = dialogRef ?? refInterno
   const tituloId = useId()
+  const [confirmandoSaida, setConfirmandoSaida] = useState(false)
 
   useEffect(() => {
     const dialog = ref.current
-    dialog?.showModal()
-    return () => dialog?.close()
+    if (!dialog) return
+    const origem = document.activeElement
+    dialog.showModal()
+    return () => {
+      dialog.close()
+      // O <dialog> já saiu da página, e o navegador não devolve o foco sozinho.
+      // Se a tela já levou o foco para outro lugar, ele fica lá.
+      const semFoco = !document.activeElement || document.activeElement === document.body
+      if (semFoco && origem instanceof HTMLElement && origem.isConnected) origem.focus()
+    }
   }, [ref])
 
   function fechar() {
-    if (!ocupado) onFechar()
+    if (ocupado) return
+    if (alterado) setConfirmandoSaida(true)
+    else onFechar()
   }
 
   const conteudo = (
@@ -68,28 +89,75 @@ export function Modal({
 
       <div className={styles.corpo}>{children}</div>
 
-      <footer className={styles.rodape}>{rodape}</footer>
+      <footer className={styles.rodape}>{typeof rodape === 'function' ? rodape(fechar) : rodape}</footer>
     </>
   )
 
   return (
-    <dialog
-      ref={ref}
-      className={`${styles.dialog} ${LARGURAS[tamanho]}`}
-      aria-labelledby={tituloId}
-      onCancel={(e) => {
-        e.preventDefault()
-        fechar()
-      }}
-    >
-      {onEnviar ? (
-        <form className={styles.conteudo} noValidate onSubmit={onEnviar}>
-          {conteudo}
-        </form>
-      ) : (
-        <div className={styles.conteudo}>{conteudo}</div>
+    <>
+      <dialog
+        ref={ref}
+        className={`${styles.dialog} ${LARGURAS[tamanho]}`}
+        aria-labelledby={tituloId}
+        onKeyDown={(e) => {
+          // Antes do navegador: em Escs seguidos, ele fecha sem perguntar, e até dois diálogos de uma vez.
+          if (e.key !== 'Escape' || e.defaultPrevented) return
+          e.preventDefault()
+          fechar()
+        }}
+        onCancel={(e) => {
+          e.preventDefault()
+          fechar()
+        }}
+        onClose={(e) => {
+          // O navegador fechou sem passar pelo onCancel (ex.: Esc repetido com o foco fora dos campos).
+          if (e.currentTarget.open) return
+          e.currentTarget.showModal()
+          fechar()
+        }}
+      >
+        {onEnviar ? (
+          <form className={styles.conteudo} noValidate onSubmit={onEnviar}>
+            {conteudo}
+          </form>
+        ) : (
+          <div className={styles.conteudo}>{conteudo}</div>
+        )}
+      </dialog>
+      {confirmandoSaida && (
+        <ConfirmarSaida onContinuar={() => setConfirmandoSaida(false)} onSair={onFechar}>
+          O que você preencheu ainda não foi salvo e será perdido.
+        </ConfirmarSaida>
       )}
-    </dialog>
+    </>
+  )
+}
+
+type ConfirmarSaidaProps = {
+  onContinuar: () => void
+  onSair: () => void
+  /** O que se perde ao sair. */
+  children: ReactNode
+}
+
+/** "Sair sem salvar?": a pergunta antes de perder o que foi preenchido. */
+export function ConfirmarSaida({ onContinuar, onSair, children }: ConfirmarSaidaProps) {
+  return (
+    <Modal
+      titulo="Sair sem salvar?"
+      tamanho="pequeno"
+      onFechar={onContinuar}
+      rodape={
+        <>
+          <Button onClick={onContinuar}>Continuar editando</Button>
+          <Button variant="danger" onClick={onSair}>
+            Sair sem salvar
+          </Button>
+        </>
+      }
+    >
+      <p>{children}</p>
+    </Modal>
   )
 }
 
@@ -102,10 +170,20 @@ export function ModalAviso({ children }: { children: ReactNode }) {
   )
 }
 
-/** Erro de carga ou de envio, em vermelho no corpo do diálogo. */
+/**
+ * Erro de carga ou de envio, em vermelho no corpo do diálogo. Ao surgir, rola
+ * o corpo até ele: num formulário longo, ficaria fora da vista.
+ */
 export function ModalAlerta({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+
+  // Com chaves: há navegador em que scrollIntoView devolve uma Promise, e o React a usaria como limpeza.
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: 'nearest' })
+  }, [])
+
   return (
-    <p className={styles.alerta} role="alert">
+    <p ref={ref} className={styles.alerta} role="alert">
       {children}
     </p>
   )

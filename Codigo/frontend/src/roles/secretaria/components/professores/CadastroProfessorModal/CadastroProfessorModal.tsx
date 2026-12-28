@@ -4,6 +4,7 @@ import { Campo } from '../../../../../components/formulario/Campo/Campo'
 import { CampoData } from '../../../../../components/formulario/CampoData/CampoData'
 import { Modal, ModalAlerta, ModalAviso } from '../../../../../components/modal/Modal/Modal'
 import { Select } from '../../../../../components/formulario/Select/Select'
+import { useAlterado } from '../../../../../hooks/useAlterado'
 import { ApiError, ehLimiteDeUsuarios } from '../../../../../services/api'
 import { buscarProfessor } from '../../../../../services/pessoas/professorService'
 import {
@@ -192,24 +193,27 @@ export function CadastroProfessorModal({ professorId, onFechar, onSalvar, onCada
     }
   }
 
+  const alterado = useAlterado(campos, !bloqueado)
+
   return (
     <Modal
       titulo={edicao ? 'Editar professor' : 'Cadastrar novo professor'}
       tamanho="grande"
       ocupado={salvando}
+      alterado={alterado}
       onFechar={onFechar}
       onEnviar={handleSubmit}
       dialogRef={dialogRef}
-      rodape={
+      rodape={(fechar) => (
         <>
-          <Button disabled={salvando} onClick={onFechar}>
+          <Button disabled={salvando} onClick={fechar}>
             Cancelar
           </Button>
           <Button type="submit" variant="accent" disabled={salvando || bloqueado}>
             {salvando ? 'Salvando…' : edicao ? 'Salvar alterações' : 'Salvar professor'}
           </Button>
         </>
-      }
+      )}
     >
       {carregando && <ModalAviso>Carregando dados do professor…</ModalAviso>}
       {erroCarga && <ModalAlerta>{erroCarga}</ModalAlerta>}

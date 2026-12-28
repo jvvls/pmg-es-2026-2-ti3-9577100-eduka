@@ -82,7 +82,7 @@ export function Login() {
       // detalhe diferencia os dois casos.
       return err.detalhe?.toLowerCase().includes('expirada')
         ? 'Sua senha provisória expirou. Use "Esqueceu sua senha?" ou peça um novo acesso à secretaria.'
-        : 'E-mail ou senha incorretos. Confira os dados e tente novamente.'
+        : 'E-mail, matrícula ou senha incorretos. Confira os dados e tente novamente.'
     }
     if (err.status === 400 && err.detalhe) return err.detalhe
     return 'Não foi possível entrar agora. Tente novamente em instantes.'

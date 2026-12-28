@@ -13,7 +13,10 @@ import { CampoData } from '../../../../components/formulario/CampoData/CampoData
 import { AcoesFormulario, SecaoFormulario } from '../../../../components/formulario/Formulario/Formulario'
 import formularioCss from '../../../../components/formulario/Formulario/Formulario.module.css'
 import { Select } from '../../../../components/formulario/Select/Select'
+import { ConfirmarSaida } from '../../../../components/modal/Modal/Modal'
+import { useAlterado } from '../../../../hooks/useAlterado'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
+import { useConfirmarSaida } from '../../../../hooks/useConfirmarSaida'
 import { useRotasFinanceiras } from '../../../../routes/areas'
 import { type EstadoCobrancaCriada } from '../../../../routes/paths'
 import { ApiError } from '../../../../services/api'
@@ -91,6 +94,17 @@ export function NovaCobranca() {
   const [erro, setErro] = useState<string | null>(null)
   const [campoInvalido, setCampoInvalido] = useState<CampoCobranca | null>(null)
 
+  const { setPendente, ...saida } = useConfirmarSaida()
+  const alterado = useAlterado({
+    alunoSelecionadoId,
+    matriculaEscolhida,
+    tipoCobranca,
+    valor,
+    dataVencimento,
+    descricao,
+  })
+  useEffect(() => setPendente(alterado), [alterado, setPendente])
+
   useEffect(() => {
     const controller = new AbortController()
     setCarregandoAlunos(true)
@@ -160,6 +174,16 @@ export function NovaCobranca() {
     return { 'aria-invalid': invalido, 'aria-describedby': invalido ? ERRO_ID : undefined }
   }
 
+  /** A mensagem do campo recusado, junto dele. */
+  function erroDo(campo: CampoCobranca) {
+    if (campoInvalido !== campo) return null
+    return (
+      <span id={ERRO_ID} className={`${campoCss.error} ${campo === 'aluno' ? styles.largo : ''}`} role="alert">
+        {erro}
+      </span>
+    )
+  }
+
   function handleSelecionarAluno(id: string) {
     setAlunoSelecionadoId(id)
     setMatriculaEscolhida('')
@@ -224,6 +248,7 @@ export function NovaCobranca() {
       const estado: EstadoCobrancaCriada = {
         cobrancaCriada: `Cobrança "${descricao.trim()}" criada para ${alunoSelecionado.nome}.`,
       }
+      saida.liberar()
       navigate(rotas.cobrancas, { state: estado })
     } catch (e) {
       setErro(
@@ -255,6 +280,7 @@ export function NovaCobranca() {
               {...invalidez('aluno')}
             />
           </label>
+          {erroDo('aluno')}
 
           {alunoSelecionado && (
             <p className={styles.largo} aria-live="polite">
@@ -333,6 +359,7 @@ export function NovaCobranca() {
                 ]}
                 {...invalidez('matricula')}
               />
+              {erroDo('matricula')}
             </div>
           )}
         </SecaoFormulario>
@@ -370,6 +397,7 @@ export function NovaCobranca() {
                 {...invalidez('valor')}
               />
             </div>
+            {erroDo('valor')}
           </div>
 
           <div className={campoCss.field}>
@@ -387,6 +415,7 @@ export function NovaCobranca() {
               required
               {...invalidez('vencimento')}
             />
+            {erroDo('vencimento')}
           </div>
 
           <div className={`${campoCss.field} ${styles.largo}`}>
@@ -407,6 +436,7 @@ export function NovaCobranca() {
               required
               {...invalidez('descricao')}
             />
+            {erroDo('descricao')}
           </div>
         </SecaoFormulario>
 
@@ -420,8 +450,8 @@ export function NovaCobranca() {
           </div>
         </SecaoFormulario>
 
-        {erro && (
-          <Aviso tom="erro" id={ERRO_ID} className={styles.aviso}>
+        {erro && !campoInvalido && (
+          <Aviso tom="erro" className={styles.aviso}>
             {erro}
           </Aviso>
         )}
@@ -435,6 +465,12 @@ export function NovaCobranca() {
           </Button>
         </AcoesFormulario>
       </form>
+
+      {saida.confirmando && (
+        <ConfirmarSaida onContinuar={saida.continuarEditando} onSair={saida.descartar}>
+          A cobrança preenchida ainda não foi criada e será perdida.
+        </ConfirmarSaida>
+      )}
     </FinanceiroLayout>
   )
 }

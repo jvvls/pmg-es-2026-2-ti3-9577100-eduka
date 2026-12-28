@@ -156,7 +156,7 @@ function ResumoSemFinanceiro({ escola }: { escola: DashboardEscola }) {
         <StatCard
           label="Alunos sem turma"
           value={pessoas.alunosSemTurma}
-          descricao="Cadastrados sem matrícula ativa"
+          descricao="Sem matrícula ativa nem trancada"
           alerta={pessoas.alunosSemTurma > 0}
         />
       </StatCards>

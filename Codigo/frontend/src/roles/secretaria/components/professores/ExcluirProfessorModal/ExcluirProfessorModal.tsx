@@ -45,14 +45,14 @@ export function ExcluirProfessorModal({
               icon: 'pause',
               onClick: async () => {
                 await onInativar(professor)
-                onConcluido(`"${professor.nome}" foi inativado.`)
+                onConcluido(`Cadastro de "${professor.nome}" inativado.`)
               },
             }
           : undefined
       }
       onConfirmar={async () => {
         await onExcluir(professor)
-        onConcluido(`"${professor.nome}" foi excluído.`)
+        onConcluido(`Cadastro de "${professor.nome}" excluído.`)
       }}
     >
       <p>

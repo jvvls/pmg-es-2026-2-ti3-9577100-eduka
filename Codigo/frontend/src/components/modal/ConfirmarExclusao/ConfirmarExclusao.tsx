@@ -21,6 +21,8 @@ type ConfirmarExclusaoProps = {
   children?: ReactNode
   /** Rótulo do botão vermelho; o padrão é "Excluir". */
   rotuloConfirmar?: string
+  /** Rótulo do botão que só fecha; o padrão é "Cancelar". Use "Voltar" quando a ação já é cancelar algo. */
+  rotuloFechar?: string
   /** Ícone do botão vermelho; o padrão é a lixeira. */
   iconeConfirmar?: IconName
   /** Caminho menos drástico oferecido no mesmo diálogo (ex.: inativar). */
@@ -45,6 +47,7 @@ export function ConfirmarExclusao({
   nome,
   children,
   rotuloConfirmar = 'Excluir',
+  rotuloFechar = 'Cancelar',
   iconeConfirmar = 'trash',
   alternativa,
   onFechar,
@@ -75,7 +78,7 @@ export function ConfirmarExclusao({
       rodape={
         <>
           <Button disabled={enviando} onClick={onFechar}>
-            Cancelar
+            {rotuloFechar}
           </Button>
           {alternativa && (
             <Button icon={alternativa.icon} disabled={enviando} onClick={() => executar(alternativa.onClick)}>
