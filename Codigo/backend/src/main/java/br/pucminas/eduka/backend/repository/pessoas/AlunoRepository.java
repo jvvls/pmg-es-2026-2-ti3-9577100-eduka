@@ -43,7 +43,8 @@ public interface AlunoRepository extends JpaRepository<Aluno, UUID> {
     /** Aluno dono do login (portal do aluno). */
     Optional<Aluno> findByUsuarioIdAndEscolaId(UUID usuarioId, UUID escolaId);
 
-    boolean existsByEscolaIdAndMatricula(UUID escolaId, String matricula);
+    // Sem diferenciar maiusculas, como o login por matricula (UsuarioRepository.findAllByMatriculaDoAluno).
+    boolean existsByEscolaIdAndMatriculaIgnoreCase(UUID escolaId, String matricula);
 
-    boolean existsByEscolaIdAndMatriculaAndIdNot(UUID escolaId, String matricula, UUID id);
+    boolean existsByEscolaIdAndMatriculaIgnoreCaseAndIdNot(UUID escolaId, String matricula, UUID id);
 }

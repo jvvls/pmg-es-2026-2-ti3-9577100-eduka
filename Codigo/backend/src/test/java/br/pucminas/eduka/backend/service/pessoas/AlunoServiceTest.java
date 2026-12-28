@@ -593,7 +593,7 @@ class AlunoServiceTest {
     @Test
     void cadastrarComNumeroDeMatriculaRepetidoNaEscolaResponde409SemCriarLogin() {
         autenticarComo("SECRETARIA", ESCOLA_A);
-        when(alunoRepository.existsByEscolaIdAndMatricula(ESCOLA_A, "2026-001")).thenReturn(true);
+        when(alunoRepository.existsByEscolaIdAndMatriculaIgnoreCase(ESCOLA_A, "2026-001")).thenReturn(true);
 
         assertThatThrownBy(() -> alunoService.cadastrar(request("Ana", " 2026-001 ", null, null)))
                 .isInstanceOf(NumeroMatriculaJaCadastradoException.class);
@@ -632,7 +632,7 @@ class AlunoServiceTest {
         Aluno ana = aluno(ESCOLA_A, pessoaAna.getId());
         when(alunoRepository.findByIdAndEscolaId(ana.getId(), ESCOLA_A)).thenReturn(Optional.of(ana));
         when(pessoaRepository.findByIdAndEscolaId(pessoaAna.getId(), ESCOLA_A)).thenReturn(Optional.of(pessoaAna));
-        when(alunoRepository.existsByEscolaIdAndMatriculaAndIdNot(ESCOLA_A, "2026-009", ana.getId()))
+        when(alunoRepository.existsByEscolaIdAndMatriculaIgnoreCaseAndIdNot(ESCOLA_A, "2026-009", ana.getId()))
                 .thenReturn(true);
 
         assertThatThrownBy(() -> alunoService.atualizar(ana.getId(), request("Ana", "2026-009", null, null)))

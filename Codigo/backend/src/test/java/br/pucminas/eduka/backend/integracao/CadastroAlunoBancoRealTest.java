@@ -24,6 +24,7 @@ import br.pucminas.eduka.backend.dto.pessoas.AlunoResponse;
 import br.pucminas.eduka.backend.dto.financeiro.FiltroFinanceiroAlunos;
 import br.pucminas.eduka.backend.dto.pessoas.ResponsavelRequest;
 import br.pucminas.eduka.backend.exception.pessoas.CpfJaCadastradoException;
+import br.pucminas.eduka.backend.exception.pessoas.NumeroMatriculaJaCadastradoException;
 import br.pucminas.eduka.backend.service.pessoas.AlunoService;
 
 /** Cadastro e edicao de aluno no Postgres: CPF unico na escola, cadastros simultaneos e busca sem acento. */
@@ -62,6 +63,35 @@ class CadastroAlunoBancoRealTest extends BancoRealTest {
         // Em outra escola o mesmo CPF e outro cadastro.
         entrarComo("SECRETARIA", dados.escola());
         assertThat(alunoService.cadastrar(aluno("Ana", CPF)).id()).isNotNull();
+    }
+
+    private static AlunoRequest comMatricula(String cpf, String matricula) {
+        return new AlunoRequest("Aluno", cpf, DadosDeTeste.unico() + "@aluno.com", null, null, matricula, null,
+                List.of());
+    }
+
+    /** O login por matricula nao diferencia maiuscula: "t4-001" e "T4-001" seriam a mesma. */
+    @Test
+    void matriculaQueSoMudaAMaiusculaERecusada() {
+        AlunoResponse ana = alunoService.cadastrar(comMatricula(CPF, "T4-001"));
+        AlunoResponse bruno = alunoService.cadastrar(comMatricula(OUTRO_CPF, "T4-002"));
+
+        assertThatThrownBy(() -> alunoService.cadastrar(comMatricula("39053344705", " t4-001 ")))
+                .isInstanceOf(NumeroMatriculaJaCadastradoException.class);
+        assertThatThrownBy(() -> alunoService.atualizar(bruno.id(), comMatricula(OUTRO_CPF, "t4-001")))
+                .isInstanceOf(NumeroMatriculaJaCadastradoException.class);
+        // A propria matricula pode trocar de caixa.
+        assertThat(alunoService.atualizar(ana.id(), comMatricula(CPF, "t4-001")).matricula()).isEqualTo("t4-001");
+    }
+
+    @Test
+    void alunoAntigoComMatriculaRepetidaContinuaEditavel() {
+        UUID antigo = dados.alunoComAcesso(escola, "Ana Antiga", CPF).alunoId();
+        jdbc.update("UPDATE alunos SET numero_matricula = 'T4-001' WHERE id_aluno = ?", antigo);
+        jdbc.update("UPDATE alunos SET numero_matricula = 't4-001' WHERE id_aluno = ?",
+                dados.alunoComAcesso(escola, "Bia Antiga", OUTRO_CPF).alunoId());
+
+        assertThat(alunoService.atualizar(antigo, comMatricula(CPF, "T4-001")).nome()).isEqualTo("Aluno");
     }
 
     @Test

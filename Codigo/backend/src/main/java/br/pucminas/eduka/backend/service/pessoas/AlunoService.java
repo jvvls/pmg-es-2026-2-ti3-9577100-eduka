@@ -245,7 +245,7 @@ public class AlunoService {
     public AlunoResponse cadastrar(AlunoRequest request) {
         validar(request);
         UUID escolaId = isolamentoEscola.escolaIdAtual();
-        if (alunoRepository.existsByEscolaIdAndMatricula(escolaId, request.matricula().trim())) {
+        if (alunoRepository.existsByEscolaIdAndMatriculaIgnoreCase(escolaId, request.matricula().trim())) {
             throw new NumeroMatriculaJaCadastradoException();
         }
         exigirCpfLivre(request.cpf(), escolaId, null);
@@ -284,10 +284,11 @@ public class AlunoService {
         Pessoa pessoa = pessoaRepository.findByIdAndEscolaId(aluno.getPessoaId(), escolaId)
                 .orElseThrow(AlunoService::naoEncontrado);
         String matricula = request.matricula().trim();
-        if (alunoRepository.existsByEscolaIdAndMatriculaAndIdNot(escolaId, matricula, aluno.getId())) {
+        // So quando mudam: cadastro antigo com matricula ou CPF repetido continua editavel nos outros campos.
+        if (!matricula.equals(aluno.getMatricula()) && alunoRepository
+                .existsByEscolaIdAndMatriculaIgnoreCaseAndIdNot(escolaId, matricula, aluno.getId())) {
             throw new NumeroMatriculaJaCadastradoException();
         }
-        // So quando muda: cadastro antigo com CPF repetido continua editavel nos outros campos.
         if (!Objects.equals(request.cpf(), pessoa.getCpf())) {
             exigirCpfLivre(request.cpf(), escolaId, aluno.getId());
         }
