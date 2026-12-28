@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useBlocker } from 'react-router'
-import { obterToken } from '../../../services/acesso/authService'
+import { obterToken } from '../services/acesso/authService'
 
 /**
  * Pede confirmação antes de perder o que não foi salvo: ao sair da tela, ao
@@ -8,11 +8,13 @@ import { obterToken } from '../../../services/acesso/authService'
  */
 export function useConfirmarSaida() {
   const [pendente, setPendente] = useState(false)
+  // Vale na hora, sem esperar o próximo render (ver liberar).
+  const salvo = useRef(false)
   // O "Sair" da conta já apagou a sessão antes de navegar: esse não é
   // bloqueado, ou "Continuar editando" deixaria a tela sem sessão.
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      pendente && obterToken() !== null && currentLocation.pathname !== nextLocation.pathname,
+      pendente && !salvo.current && obterToken() !== null && currentLocation.pathname !== nextLocation.pathname,
   )
   const [aoDescartar, setAoDescartar] = useState<(() => void) | null>(null)
 
@@ -31,6 +33,11 @@ export function useConfirmarSaida() {
     })
   }
 
+  /** Já foi salvo: a navegação logo em seguida não pergunta nada. */
+  function liberar() {
+    salvo.current = true
+  }
+
   function descartar() {
     if (blocker.state === 'blocked') blocker.proceed()
     else aoDescartar?.()
@@ -44,6 +51,7 @@ export function useConfirmarSaida() {
 
   return {
     setPendente,
+    liberar,
     trocar,
     confirmando: blocker.state === 'blocked' || aoDescartar !== null,
     descartar,

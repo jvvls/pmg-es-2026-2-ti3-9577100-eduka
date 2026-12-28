@@ -1,15 +1,6 @@
+import type { Turno } from './alocacao'
 import type { HorarioDaDisciplina } from './horario'
 import type { StatusMatricula } from './matricula'
-
-// Valores do enum Turno do backend.
-export type Turno = 'MATUTINO' | 'VESPERTINO' | 'NOTURNO' | 'INTEGRAL'
-
-export const ROTULOS_TURNO: Record<Turno, string> = {
-  MATUTINO: 'Manhã',
-  VESPERTINO: 'Tarde',
-  NOTURNO: 'Noite',
-  INTEGRAL: 'Integral',
-}
 
 // Espelha o TurmaDoProfessorResponse.DisciplinaDoProfessor do backend.
 export type DisciplinaDoProfessor = {

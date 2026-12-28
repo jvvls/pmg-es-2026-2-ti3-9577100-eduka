@@ -10,6 +10,7 @@ import { obterDashboardProfessor } from '../../../../services/portal/portalProfe
 import type { AulaDaSemana, AvaliacaoResumo, DashboardProfessor } from '../../../../types/dashboard/dashboard'
 import { ROTULOS_TIPO_AVALIACAO } from '../../../../types/portal/portalAluno'
 import { formatarPontos, hojeIso, plural } from '../../../../utils/formatters'
+import { ANCORA_HORARIO } from '../../components/GradeSemanal/GradeSemanal'
 import { AulasDaSemana, chamadaPendente } from '../../components/AulasDaSemana/AulasDaSemana'
 import { ProfessorLayout } from '../../layouts/ProfessorLayout'
 import { Dica } from '../../../../components/ui/Dica/Dica'
@@ -132,7 +133,7 @@ function Resumo({ dados }: { dados: DashboardProfessor }) {
                   .join(' · ')
           }
           acao={
-            <Button size="sm" icon="calendar" onClick={() => navigate(paths.professor.turmas)}>
+            <Button size="sm" icon="calendar" onClick={() => navigate(`${paths.professor.turmas}${ANCORA_HORARIO}`)}>
               Meu horário
             </Button>
           }

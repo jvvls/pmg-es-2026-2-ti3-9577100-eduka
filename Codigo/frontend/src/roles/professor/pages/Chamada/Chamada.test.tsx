@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterAll, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { problema, simularApi, type ChamadaApi, type RespostaApi } from '../../../../test/api'
 import type { Aula, AulaResumo, ChamadaDoDia } from '../../../../types/academico/aula'
 import type { TurmaDoProfessor } from '../../../../types/academico/turmaProfessor'
@@ -9,11 +9,13 @@ import { hojeIso } from '../../../../utils/formatters'
 import { Chamada } from './Chamada'
 
 // Relógio fixo numa quarta (dia de aula de Matemática no fixture), para a tela abrir sempre em hoje.
-vi.useFakeTimers({ toFake: ['Date'] })
-vi.setSystemTime(new Date('2026-11-25T15:00:00Z'))
-afterAll(() => {
-  vi.useRealTimers()
-})
+// Também antes de cada teste: o afterEach de src/test/setup.ts volta para o relógio de verdade.
+function fixarRelogio() {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-25T15:00:00Z'))
+}
+fixarRelogio()
+beforeEach(fixarRelogio)
 
 const HOJE = hojeIso()
 /** Uma segunda: dia de aula de Matemática. */
@@ -185,7 +187,7 @@ describe('Chamada', () => {
     await userEvent.type(await screen.findByRole('textbox', { name: /Conteúdo da aula/ }), 'Frações')
     await userEvent.click(presenca('Bia').getByRole('button', { name: 'Falta' }))
     const painel = screen.getByRole('region', { name: 'Resumo da chamada' })
-    expect(painel).toHaveTextContent('1 de 2 presente')
+    expect(painel).toHaveTextContent('1 de 2 presentes')
     expect(painel).toHaveTextContent('50%')
     expect(painel).toHaveTextContent('1 falta')
     expect(screen.getByRole('region', { name: 'Aula do dia' })).toHaveTextContent('Quarta-feira · 1A · Matemática')

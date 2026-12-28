@@ -47,7 +47,7 @@ const PENDENTE: AvaliacaoResumo = {
   notasFaltando: 4,
 }
 
-function abrir(turmas: TurmaDoProfessor[] = [TURMA], pendentes: AvaliacaoResumo[] = []) {
+function abrir(turmas: TurmaDoProfessor[] = [TURMA], pendentes: AvaliacaoResumo[] = [], url = '/professor/turmas') {
   simularApi(({ caminho }) => {
     if (caminho === '/portal/professor/turmas') return { corpo: turmas }
     if (caminho === '/portal/professor/dashboard') {
@@ -78,7 +78,7 @@ function abrir(turmas: TurmaDoProfessor[] = [TURMA], pendentes: AvaliacaoResumo[
       { path: '/professor/turmas', element: <MinhasTurmas /> },
       { path: '/professor/avaliacoes', element: <p>Tela de avaliações</p> },
     ],
-    { initialEntries: ['/professor/turmas'] },
+    { initialEntries: [url] },
   )
   render(<RouterProvider router={router} />)
   return router
@@ -109,6 +109,13 @@ describe('MinhasTurmas', () => {
     expect(within(grade).getByRole('rowheader', { name: '07h30' })).toBeInTheDocument()
     expect(within(grade).getAllByText('2º ano A')).toHaveLength(3)
     expect(within(grade).queryByRole('columnheader', { name: 'Sábado' })).not.toBeInTheDocument()
+  })
+
+  it('com #meu-horario, leva direto à grade da semana', async () => {
+    abrir(undefined, undefined, '/professor/turmas#meu-horario')
+
+    expect(await screen.findByRole('region', { name: 'Meu horário da semana' })).toHaveFocus()
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
   })
 
   it('ver alunos lista quem está na turma', async () => {

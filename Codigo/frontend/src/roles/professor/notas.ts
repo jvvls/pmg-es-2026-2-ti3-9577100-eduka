@@ -1,19 +1,20 @@
 import { ApiError } from '../../services/api'
 
-/**
- * Máscara de pontos (nota ou valor da avaliação): até 3 dígitos inteiros e 2
- * decimais, como o backend aceita. Ponto vira vírgula: "8.5" -> "8,5".
- */
-export function mascararPontos(texto: string): string {
-  const [inteiro = '', ...decimais] = texto.replace(/\./g, ',').replace(/[^\d,]/g, '').split(',')
-  const parteInteira = inteiro.slice(0, 3)
-  return decimais.length === 0 ? parteInteira : `${parteInteira},${decimais.join('').slice(0, 2)}`
+/** Ponto vira vírgula ao digitar: "8.5" -> "8,5". O resto fica como foi digitado (ver lerPontos). */
+export function pontosDigitados(texto: string): string {
+  return texto.replace(/\./g, ',')
 }
 
-/** "8,5" -> 8.5; vazio -> null; texto sem número (ex.: ",") -> NaN. */
+/**
+ * Pontos (nota ou valor da avaliação), como o backend aceita: até 3 dígitos
+ * inteiros e 2 decimais. "8,5" -> 8.5; vazio -> null; qualquer outra coisa
+ * ("-5", "8,555", "abc") -> NaN, para o campo mostrar o erro em vez de virar
+ * outro número.
+ */
 export function lerPontos(texto: string): number | null {
   const limpo = texto.trim()
-  return limpo ? Number(limpo.replace(',', '.')) : null
+  if (!limpo) return null
+  return /^\d{1,3}(,\d{0,2})?$/.test(limpo) ? Number(limpo.replace(',', '.')) : NaN
 }
 
 /** 8.5 -> "8,5", para preencher o campo com o que veio do backend. */

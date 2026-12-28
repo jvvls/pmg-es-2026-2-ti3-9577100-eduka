@@ -11,7 +11,7 @@ import { ROTULOS_STATUS_MATRICULA } from '../../../../types/academico/matricula'
 import { ROTULOS_TIPO_AVALIACAO } from '../../../../types/portal/portalAluno'
 import { formatarPontos } from '../../../../utils/formatters'
 import { formatarData, opcional } from '../../../../utils/formatacao'
-import { atingiuMedia, lerPontos, mascararPontos, mensagemErroAvaliacao, pontosParaCampo } from '../../notas'
+import { atingiuMedia, lerPontos, pontosDigitados, mensagemErroAvaliacao, pontosParaCampo } from '../../notas'
 import styles from './DiarioNotas.module.css'
 
 // Limite da coluna OBSERVACAO de NOTA (V19).
@@ -33,9 +33,9 @@ function linhaDe(nota: NotaDoAluno): Linha {
   return { nota: pontosParaCampo(nota.valor), observacao: nota.observacao ?? '' }
 }
 
-/** Etiqueta de resultado do aluno na avaliação; sem nota (ou nota inválida), nada. */
+/** Etiqueta de resultado do aluno na avaliação; sem nota (ou nota inválida ou acima do máximo), nada. */
 function Situacao({ nota, valor }: { nota: number | null; valor: number }) {
-  if (nota === null || Number.isNaN(nota)) return <span className={t.secundario}>—</span>
+  if (nota === null || Number.isNaN(nota) || nota > valor) return <span className={t.secundario}>—</span>
   return atingiuMedia(nota, valor) ? (
     <Badge tone="success">Aprovado na avaliação</Badge>
   ) : (
@@ -77,7 +77,9 @@ export function DiarioNotas({ avaliacao, notas, onPendente, onSalvo }: DiarioNot
   useEffect(() => () => onPendente(false), [onPendente])
 
   const ativos = notas.filter(editavel)
-  const lancadas = ativos.filter((n) => n.valor !== null)
+  // Turma encerrada: ninguém mais está ativo, e o resumo conta quem está na lista.
+  const contados = ativos.length > 0 ? ativos : notas
+  const lancadas = contados.filter((n) => n.valor !== null)
   const media = lancadas.length > 0 ? lancadas.reduce((soma, n) => soma + (n.valor as number), 0) / lancadas.length : null
 
   function alterar(alunoId: string, campo: keyof Linha, valor: string) {
@@ -97,7 +99,7 @@ export function DiarioNotas({ avaliacao, notas, onPendente, onSalvo }: DiarioNot
     for (const n of alterados) {
       const linha = linhas[n.alunoId]
       const nota = lerPontos(linha.nota)
-      if (nota !== null && Number.isNaN(nota)) novos[n.alunoId] = 'Nota inválida.'
+      if (nota !== null && Number.isNaN(nota)) novos[n.alunoId] = `Nota inválida: use um número de 0 a ${formatarPontos(avaliacao.valor)}.`
       else if (nota !== null && nota > avaliacao.valor) {
         novos[n.alunoId] = `Máximo de ${formatarPontos(avaliacao.valor)} pts.`
       } else if (nota === null && opcional(linha.observacao)) {
@@ -169,8 +171,14 @@ export function DiarioNotas({ avaliacao, notas, onPendente, onSalvo }: DiarioNot
         <StatCards rotulo="Resumo das notas">
           <StatCard
             label="Notas lançadas"
-            value={`${lancadas.length} de ${ativos.length}`}
-            descricao={ativos.length > 0 && lancadas.length === ativos.length ? 'Turma completa' : 'Alunos ativos'}
+            value={`${lancadas.length} de ${contados.length}`}
+            descricao={
+              contados.length > 0 && lancadas.length === contados.length
+                ? 'Turma completa'
+                : ativos.length > 0
+                  ? 'Alunos ativos'
+                  : 'Nenhum aluno ativo'
+            }
           />
           <StatCard
             label="Média da turma"
@@ -240,7 +248,7 @@ export function DiarioNotas({ avaliacao, notas, onPendente, onSalvo }: DiarioNot
                             aria-describedby={erro ? erroId : undefined}
                             value={linha.nota}
                             disabled={salvando}
-                            onChange={(e) => alterar(n.alunoId, 'nota', mascararPontos(e.target.value))}
+                            onChange={(e) => alterar(n.alunoId, 'nota', pontosDigitados(e.target.value))}
                             onKeyDown={proximaNota}
                           />
                           <span>/ {formatarPontos(avaliacao.valor)}</span>

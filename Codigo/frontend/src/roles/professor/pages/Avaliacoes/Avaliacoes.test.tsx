@@ -120,6 +120,17 @@ describe('Avaliacoes', () => {
     expect(within(dialogo).getByText('Escolha a disciplina.')).toBeInTheDocument()
   })
 
+  it('valor negativo mostra erro em vez de perder o sinal', async () => {
+    abrir({ state: { abrirCadastro: true } })
+    const dialogo = await screen.findByRole('dialog')
+
+    await userEvent.type(within(dialogo).getByLabelText(/Valor/), '-5')
+    await userEvent.click(within(dialogo).getByRole('button', { name: /salvar avaliação/i }))
+
+    expect(within(dialogo).getByLabelText(/Valor/)).toHaveValue('-5')
+    expect(within(dialogo).getByText('Use um valor maior que zero, até 999,99.')).toBeInTheDocument()
+  })
+
   it('cadastra na turma escolhida e abre a tela nela', async () => {
     const { router, chamadas } = abrir({ state: { abrirCadastro: true } })
 
