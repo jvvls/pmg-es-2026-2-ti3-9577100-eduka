@@ -228,18 +228,18 @@ todas.
 | Método | Rota | Perfis autorizados |
 |---|---|---|
 | `GET` | `/health` (consulta o banco: 200 `UP`, 503 `DOWN`) | público |
-| `POST` | `/login` (com a verificação ligada, devolve só a `verificacao` pendente) | público |
+| `POST` | `/login` (`login` é o e-mail ou a matrícula do aluno; a matrícula pode se repetir entre escolas, então só entra se a senha conferir com uma conta só, e em até 3 escolas; com a verificação ligada, devolve só a `verificacao` pendente) | público |
 | `POST` | `/login/codigo` (confere o código de 6 dígitos e devolve os tokens) | público |
 | `POST` | `/login/codigo/reenvio` (troca o código; 429 se pedir cedo demais ou passar do limite de envios) | público |
 | `POST` | `/login/renovacao` (troca o refresh token por um novo par de tokens antes de o access vencer; 401 `SESSAO_EXPIRADA` se o refresh venceu ou foi invalidado) | público (refresh token) |
-| `POST` | `/senha/recuperacao` (envia por e-mail um código para redefinir a senha) | público |
+| `POST` | `/senha/recuperacao` (envia por e-mail um código para redefinir a senha; aceita a matrícula do aluno, mas nada é enviado se ela existir em mais de uma escola) | público |
 | `POST` | `/senha/redefinicao` (define a senha nova com o código recebido) | público |
 | `POST` | `/primeiro-acesso` (troca a senha provisória pela definitiva) | público |
 | `GET` | `/privacidade/aviso` (aviso de privacidade em vigor, com versão, resumo e texto completo, e `aceitoEm` do usuário logado; nulo enquanto não aceitou) | qualquer perfil logado |
 | `POST` | `/privacidade/aceite` (grava o aceite da versão em vigor com a data; repetir devolve o mesmo; 400 se a versão enviada não é a em vigor) | qualquer perfil logado |
 | `GET` | `/escolas` · `/escolas/{id}` | `SUPER_ADMIN` |
 | `POST` | `/escolas` | `SUPER_ADMIN` |
-| `PUT` | `/escolas/{id}` | `SUPER_ADMIN` |
+| `PUT` | `/escolas/{id}` (campo omitido mantém o valor; `limiteUsuarios: null` volta a sem limite) | `SUPER_ADMIN` |
 | `PATCH` | `/escolas/{id}/ativar` · `/suspender` | `SUPER_ADMIN` |
 | `GET` · `POST` | `/escolas/{id}/faturas` (faturas da plataforma da escola; competência única por escola) | `SUPER_ADMIN` |
 | `GET` | `/escolas/{id}/faturas/pagina?status&pagina&tamanho&ordenarPor&direcao` (`status`: uma ou mais situações separadas por vírgula, ex.: `PENDENTE,EM_ATRASO` para as em aberto, inclusive a vencida que a rotina diária ainda não marcou; `ordenarPor`: `COMPETENCIA`, padrão decrescente, `VENCIMENTO` ou `VALOR`) | `SUPER_ADMIN` |
@@ -268,8 +268,8 @@ todas.
 |---|---|---|
 | `GET` | `/alunos` · `/alunos/{id}` (o professor vê só os alunos das próprias turmas, em `/portal/professor`) | `MASTER`, `SECRETARIA`, `FINANCEIRO` |
 | `GET` | `/alunos/pagina?busca&situacao&pagina&tamanho&ordenarPor&direcao` (`busca`: parte do nome ou da matrícula; `situacao`: `MATRICULADO`, `TRANCADO`, `SEM_TURMA` ou `ANONIMIZADO`; `ordenarPor`: `NOME` ou `MATRICULA`; `resumo`: total e quantidade por situação) | `MASTER`, `SECRETARIA`, `FINANCEIRO` |
-| `POST` | `/alunos` | `MASTER`, `SECRETARIA` |
-| `PUT` | `/alunos/{id}` (responsáveis não mudam; 409 se a matrícula ou o e-mail já estão em uso) | `MASTER`, `SECRETARIA` |
+| `POST` | `/alunos` (409 se a matrícula ou o CPF já são de outro aluno da escola, ou se o e-mail já está em uso) | `MASTER`, `SECRETARIA` |
+| `PUT` | `/alunos/{id}` (responsáveis não mudam; 409 se a matrícula, o CPF ou o e-mail já estão em uso) | `MASTER`, `SECRETARIA` |
 | `POST` | `/alunos/{id}/primeiro-acesso` (reenvia o e-mail) | `MASTER`, `SECRETARIA` |
 | `GET` | `/professores` · `/professores/{id}` | `MASTER`, `SECRETARIA` |
 | `GET` | `/professores/pagina?nome&ativo&pagina&tamanho&ordenarPor&direcao` (`ordenarPor`: `NOME` ou `DATA_ADMISSAO`; `resumo`: total, ativos e sem vínculo informado) | `MASTER`, `SECRETARIA` |
@@ -286,8 +286,8 @@ todas.
 |---|---|---|
 | `GET` | `/academico/secretaria/{periodos-letivos, cursos, disciplinas, turmas}` | `MASTER`, `SECRETARIA`, `FINANCEIRO`, `PROFESSOR` |
 | `GET` | `/academico/secretaria/turmas/pagina?periodoLetivoId&cursoId&ativa&busca&pagina&tamanho&ordenarPor&direcao` (`busca`: parte do nome ou do código; `ordenarPor`: `NOME` ou `CODIGO`) | `MASTER`, `SECRETARIA`, `FINANCEIRO`, `PROFESSOR` |
-| `POST` | `/academico/secretaria/{periodos-letivos, cursos, disciplinas, turmas}` | `MASTER`, `SECRETARIA` |
-| `PUT` | `/academico/secretaria/{...}/{id}` | `MASTER`, `SECRETARIA` |
+| `POST` | `/academico/secretaria/{periodos-letivos, cursos, disciplinas, turmas}` (409 se já existe um igual na escola: curso pelo código, ou pelo nome se faltar código; disciplina do mesmo jeito, mas só dentro do mesmo curso; período pelo nome; turma pelo nome no mesmo curso, período e turno) | `MASTER`, `SECRETARIA` |
+| `PUT` | `/academico/secretaria/{...}/{id}` (mesmo 409, só se o campo repetido, ou o curso da disciplina, mudou) | `MASTER`, `SECRETARIA` |
 | `DELETE` | `/academico/secretaria/{...}/{id}` (409 se o registro está em uso) | `MASTER`, `SECRETARIA` |
 | `GET` | `/professores/{professorId}/alocacoes` · `/turmas/{turmaId}/alocacoes` | `MASTER`, `SECRETARIA` |
 | `POST` | `/professores/{professorId}/alocacoes` (disciplina da grade da turma; 409 se já tem professor) | `MASTER`, `SECRETARIA` |
@@ -306,7 +306,7 @@ todas.
 | Método | Rota | Perfis autorizados |
 |---|---|---|
 | `GET` | `/cobrancas?alunoId&status&vencimentoDe&vencimentoAte` · `/cobrancas/{id}` | `MASTER`, `FINANCEIRO` |
-| `GET` | `/cobrancas/pagina?alunoId&periodoLetivoId&status&nome&vencimentoDe&vencimentoAte&pagina&tamanho` (paginada pelo vencimento, `tamanho` até 100; `nome` é parte do nome do aluno; `totaisPorStatus` traz quantidade e valor de cada situação com os mesmos filtros, menos o de situação e o `nome`) | `MASTER`, `FINANCEIRO` |
+| `GET` | `/cobrancas/pagina?alunoId&periodoLetivoId&status&nome&vencimentoDe&vencimentoAte&pagina&tamanho` (paginada pelo vencimento, `tamanho` até 100; `nome` é parte do nome do aluno; `totaisPorStatus` traz quantidade e valor de cada situação com os mesmos filtros, inclusive o `nome`, menos o de situação) | `MASTER`, `FINANCEIRO` |
 | `POST` | `/cobrancas` (aluno, descrição, valor e vencimento; `tipo` opcional, `OUTRO` por padrão; matrícula e responsável opcionais, mas têm de ser do aluno; sem matrícula, vale a única `ATIVA` do aluno, se houver só uma) | `MASTER`, `FINANCEIRO` |
 | `PUT` | `/cobrancas/{id}` (400 se a cobrança já foi paga ou cancelada; 409 `COBRANCA_NAO_EDITAVEL` depois que alguém clicou em Pagar, porque a cobrança já está no Asaas: aí só cancelando e lançando outra; a situação acompanha o novo vencimento) | `MASTER`, `FINANCEIRO` |
 | `PATCH` | `/cobrancas/{id}/cancelar` (a cobrança fica no histórico como `CANCELADA`; se já foi emitida, é removida antes no Asaas, fora de transação; 409 `COBRANCA_JA_PAGA` se já foi paga, aqui ou no Asaas, e nesse caso o pagamento achado fica registrado; 409 `PAGAMENTO_EM_PROCESSAMENTO` enquanto o pagamento está sendo gerado) | `MASTER`, `FINANCEIRO` |
