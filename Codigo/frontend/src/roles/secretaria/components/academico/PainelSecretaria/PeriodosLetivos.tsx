@@ -12,6 +12,7 @@ import { mensagemErroAcademico } from './erros'
 import { formatarData } from '../../../../../utils/formatacao'
 import { ModalCadastro } from '../../../../../components/modal/ModalCadastro/ModalCadastro'
 import styles from './PainelSecretaria.module.css'
+import t from '../../../../../components/ui/Tabela/Tabela.module.css'
 import { situacao } from './situacaoPeriodo'
 
 // Limite da coluna NOME (V14).
@@ -86,21 +87,21 @@ export function PeriodosLetivos({
           const { rotulo, tom, fase } = situacao(p, hoje)
           return (
             <tr key={p.id}>
-              <td className={styles.destaque}>{p.nome}</td>
+              <td className={t.principal}>{p.nome}</td>
               <td>{formatarData(p.dataInicio)}</td>
               <td>{formatarData(p.dataFim)}</td>
               <td>
                 <Badge tone={tom}>{rotulo}</Badge>
                 {fase === 'planejado' && (
-                  <span className={styles.situacaoMatriculas}>
+                  <span className={t.subtexto}>
                     {p.matriculasAbertas ? 'Matrículas abertas' : 'Matrículas fechadas'}
                   </span>
                 )}
               </td>
-              <td className={styles.acoes}>
+              <td className={t.acoes}>
                 {/* Abrir as matrículas é o próximo passo do período planejado: fica à vista. */}
                 {fase === 'planejado' && !p.matriculasAbertas && (
-                  <Button size="sm" variant="primary" disabled={abrindo === p.id} onClick={() => abrirMatriculas(p)}>
+                  <Button size="sm" disabled={abrindo === p.id} onClick={() => abrirMatriculas(p)}>
                     {abrindo === p.id ? 'Abrindo…' : 'Abrir matrículas'}
                   </Button>
                 )}

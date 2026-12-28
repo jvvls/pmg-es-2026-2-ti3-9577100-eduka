@@ -1,4 +1,3 @@
-import { Icon } from '../../../../../components/ui/Icon/Icon'
 import { ROTULOS_TURNO, type Turma } from '../../../../../types/academico/alocacao'
 import { Dica } from '../../../../../components/ui/Dica/Dica'
 import styles from './TurmasAlocacao.module.css'
@@ -24,7 +23,7 @@ function agruparPorPeriodo(turmas: Turma[]): { periodo: string; turmas: Turma[] 
     .sort((a, b) => b.periodo.localeCompare(a.periodo, 'pt-BR', { numeric: true }))
 }
 
-/** Cartões das turmas, com o quanto da grade de cada uma já tem professor. */
+/** Turmas em linhas, com o quanto da grade de cada uma já tem professor. */
 export function TurmasAlocacao({
   turmas,
   turmaSelecionadaId,
@@ -53,30 +52,21 @@ export function TurmasAlocacao({
                 aria-pressed={selecionada}
                 onClick={() => onSelecionar(turma)}
               >
-                <span className={styles.linha}>
-                  <span className={styles.info}>
-                    <strong className={styles.nome}>
-                      {turma.nome}
-                      {turmasComRascunho.has(turma.id) && (
-                        <Dica texto="Tem alterações não salvas">
-                          <span className={styles.rascunho} role="img" aria-label="Tem alterações não salvas" />
-                        </Dica>
-                      )}
-                    </strong>
-                    <span className={styles.detalhes}>
-                      {[turma.cursoNome, ROTULOS_TURNO[turma.turno]].filter(Boolean).join(' · ')}
-                    </span>
-                  </span>
-                  <span className={`${styles.contador} ${completa ? styles.completa : ''}`}>
-                    {completa && <Icon name="check" size={13} strokeWidth={3} />}
-                    <strong>{alocadas}</strong>/{total}
+                <span className={styles.info}>
+                  <strong className={styles.nome}>
+                    {turma.nome}
+                    {turmasComRascunho.has(turma.id) && (
+                      <Dica texto="Tem alterações não salvas">
+                        <span className={styles.rascunho} role="img" aria-label="Tem alterações não salvas" />
+                      </Dica>
+                    )}
+                  </strong>
+                  <span className={styles.detalhes}>
+                    {[turma.cursoNome, ROTULOS_TURNO[turma.turno]].filter(Boolean).join(' · ')}
                   </span>
                 </span>
-                <span className={styles.trilho} aria-hidden="true">
-                  <span
-                    className={`${styles.barra} ${completa ? styles.barraCompleta : ''}`}
-                    style={{ width: `${total > 0 ? (alocadas / total) * 100 : 0}%` }}
-                  />
+                <span className={`${styles.contador} ${completa ? styles.completa : ''}`}>
+                  <strong>{alocadas}</strong>/{total}
                 </span>
                 <span className={styles.oculto}>
                   {alocadas} de {total} disciplinas com professor

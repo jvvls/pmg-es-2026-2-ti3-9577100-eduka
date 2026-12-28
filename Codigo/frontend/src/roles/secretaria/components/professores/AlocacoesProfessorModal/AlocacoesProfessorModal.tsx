@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router'
 import { Modal } from '../../../../../components/modal/Modal/Modal'
 import { Button } from '../../../../../components/ui/Button/Button'
-import { Icon } from '../../../../../components/ui/Icon/Icon'
 import { useDetalhe } from '../../../../../hooks/useDetalhe'
 import { useAreaMaster } from '../../../../../routes/areas'
 import { paths } from '../../../../../routes/paths'
@@ -118,29 +117,21 @@ export function AlocacoesProfessorModal({ professor, visao, onFechar }: Alocacoe
       )}
 
       {!carregando && !erro && alocacoes && alocacoes.length === 0 && (
-        <div className={styles.estado}>
-          <Icon name="graduationCap" size={22} />
-          <p>
-            {professor.nome} ainda não está alocado em nenhuma turma. Em <strong>Gerenciar alocações</strong>, escolha
-            a turma e a disciplina.
-          </p>
-        </div>
+        <p className={styles.estado}>
+          {professor.nome} ainda não está alocado em nenhuma turma. Em <strong>Gerenciar alocações</strong>, escolha a
+          turma e a disciplina.
+        </p>
       )}
 
       {!carregando && !erro && alocacoes && alocacoes.length > 0 && visao === 'disciplinas' && (
         <ul className={styles.lista} aria-label="Disciplinas do professor">
           {disciplinas.map((d) => (
             <li key={d.id} className={styles.item}>
-              <div className={styles.itemTopo}>
-                <span className={styles.itemIcone} aria-hidden="true">
-                  <Icon name="book" size={16} />
+              <div className={styles.itemTitulo}>
+                <strong>{d.nome}</strong>
+                <span>
+                  Em {d.turmas.length} {plural(d.turmas.length, 'turma', 'turmas')}
                 </span>
-                <div className={styles.itemTitulo}>
-                  <strong>{d.nome}</strong>
-                  <span>
-                    Em {d.turmas.length} {plural(d.turmas.length, 'turma', 'turmas')}
-                  </span>
-                </div>
               </div>
               <ul className={styles.chips} aria-label={`Turmas de ${d.nome}`}>
                 {d.turmas.map((t) => (
@@ -165,14 +156,9 @@ export function AlocacoesProfessorModal({ professor, visao, onFechar }: Alocacoe
               <ul className={styles.lista} aria-label={`Turmas do professor em ${periodo}`}>
                 {doPeriodo.map((t) => (
                   <li key={t.id} className={styles.item}>
-                    <div className={styles.itemTopo}>
-                      <span className={styles.itemIcone} aria-hidden="true">
-                        <Icon name="users" size={16} />
-                      </span>
-                      <div className={styles.itemTitulo}>
-                        <strong>{t.nome}</strong>
-                        <span>{ROTULOS_TURNO[t.turno]}</span>
-                      </div>
+                    <div className={styles.itemTitulo}>
+                      <strong>{t.nome}</strong>
+                      <span>{ROTULOS_TURNO[t.turno]}</span>
                     </div>
                     <ul className={styles.chips} aria-label={`Disciplinas em ${t.nome}`}>
                       {t.disciplinas.map((nome) => (

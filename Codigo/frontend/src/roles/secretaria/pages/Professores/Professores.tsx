@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../components/ui/Button/Button'
-import { Icon } from '../../../../components/ui/Icon/Icon'
+import { BarraFiltros, CampoBusca } from '../../../../components/ui/Filtros/Filtros'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
 import { useListaPaginada, type PaginaComResumo } from '../../../../hooks/usePaginacao'
 import { useTermoAdiado } from '../../../../hooks/useTermoAdiado'
@@ -26,7 +27,6 @@ import { DetalhesProfessorModal } from '../../components/professores/DetalhesPro
 import { ExcluirProfessorModal } from '../../components/professores/ExcluirProfessorModal/ExcluirProfessorModal'
 import { ProfessoresTable } from '../../components/professores/ProfessoresTable/ProfessoresTable'
 import { SecretariaLayout } from '../../layouts/SecretariaLayout'
-import styles from './Professores.module.css'
 
 /**
  * Professores da secretaria (IU08): a lista vem do backend uma página por vez
@@ -190,33 +190,24 @@ export function Professores() {
         </StatCards>
       )}
 
-      <div className={styles.toolbar}>
-        <label className={styles.busca}>
-          <Icon name="search" size={17} />
-          <input
-            type="search"
-            placeholder="Procurar pelo nome"
-            aria-label="Buscar professor pelo nome"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-          />
-        </label>
-        <Button variant="primary" icon="plus" onClick={abrirCadastro}>
-          Novo professor
-        </Button>
-      </div>
+      <BarraFiltros
+        acao={
+          <Button variant="primary" icon="plus" onClick={abrirCadastro}>
+            Novo professor
+          </Button>
+        }
+      >
+        <CampoBusca
+          rotulo="Buscar professor pelo nome"
+          placeholder="Procurar pelo nome"
+          valor={busca}
+          onChange={setBusca}
+        />
+      </BarraFiltros>
 
-      {sucesso && (
-        <p className={styles.sucesso} role="status">
-          {sucesso}
-        </p>
-      )}
+      {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
 
-      {erroAcao && (
-        <p className={styles.alerta} role="alert">
-          {erroAcao}
-        </p>
-      )}
+      {erroAcao && <Aviso tom="erro">{erroAcao}</Aviso>}
 
       <ProfessoresTable
         paginacao={lista.paginacao}

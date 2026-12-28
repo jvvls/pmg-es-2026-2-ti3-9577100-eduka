@@ -11,32 +11,32 @@
   display: grid;
   grid-template-columns: 1fr 120px 120px auto;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .campo {
-  min-height: 42px;
+  min-height: 38px;
   padding: 8px 12px;
-  border: var(--glass-border);
+  border: 1px solid var(--color-border-campo);
   border-radius: var(--radius-md);
-  background: var(--glass-bg);
+  background: var(--color-surface);
   font: inherit;
 }
 
 .vazio {
   margin-bottom: 12px;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--texto-md);
 }
 
 .erro {
   margin-top: 10px;
   color: var(--color-danger);
-  font-size: 13.5px;
+  font-size: var(--texto-sm);
 }
 
 /* Celular: o dia em cima, início e fim lado a lado, e o remover ao lado do dia. */
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .linha {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     padding-bottom: 10px;

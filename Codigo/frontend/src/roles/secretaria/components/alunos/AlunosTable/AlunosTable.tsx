@@ -1,6 +1,9 @@
-import type { ReactNode, Ref } from 'react'
+import type { Ref } from 'react'
 import { Badge } from '../../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../../components/ui/Button/Button'
+import { Estado } from '../../../../../components/ui/Estado/Estado'
+import { Moldura, Tabela } from '../../../../../components/ui/Tabela/Tabela'
+import t from '../../../../../components/ui/Tabela/Tabela.module.css'
 import { Icon } from '../../../../../components/ui/Icon/Icon'
 import { MenuBotao, type ItemMenu } from '../../../../../components/ui/MenuBotao/MenuBotao'
 import { Paginacao } from '../../../../../components/ui/Paginacao/Paginacao'
@@ -12,7 +15,7 @@ import {
   type SituacaoFinanceira,
   type SituacaoNaEscola,
 } from '../../../../../types/pessoas/aluno'
-import { formatarDiaMes, formatarMoeda, iniciais, plural } from '../../../../../utils/formatters'
+import { formatarDiaMes, formatarMoeda, plural } from '../../../../../utils/formatters'
 import styles from './AlunosTable.module.css'
 
 const SEM_DADO = '—'
@@ -118,7 +121,7 @@ type AlunosTableProps = {
   colunaEmAberto?: ColunaEmAberto
 }
 
-/** Tabela de alunos num card de vidro, com os estados de carregando, erro e vazio. */
+/** Tabela de alunos, com os estados de carregando, erro e vazio. */
 export function AlunosTable({
   paginacao,
   topo,
@@ -138,9 +141,8 @@ export function AlunosTable({
   const alunos = !erro && paginacao ? paginacao.itensDaPagina : []
   return (
     <>
-      <section ref={topo} className={styles.card} aria-label="Alunos cadastrados" aria-busy={atualizando}>
-        <div className={styles.rolagem}>
-          <table className={`${styles.tabela} ${colunaEmAberto ? styles.comFinanceiro : ''}`}>
+      <Moldura ref={topo} aria-label="Alunos cadastrados" aria-busy={atualizando}>
+        <Tabela larguraMinima={colunaEmAberto ? 780 : 620}>
             <thead>
               <tr>
                 <th scope="col">Aluno</th>
@@ -167,7 +169,7 @@ export function AlunosTable({
                     </button>
                   </th>
                 )}
-                <th scope="col" className={styles.colAcoes}>
+                <th scope="col" className={t.acoes}>
                   Ações
                 </th>
               </tr>
@@ -180,17 +182,12 @@ export function AlunosTable({
                 const inativo = aluno.situacao === 'INATIVO'
                 const maisAcoes = maisAcoesDoAluno(aluno, onReenviarAcesso, onAlternarSituacao)
                 return (
-                  <tr key={aluno.id} className={inativo ? styles.inativo : undefined}>
-                    <td className={styles.colPrincipal}>
-                      <div className={styles.aluno}>
-                        <span className={styles.avatar} aria-hidden="true">
-                          {iniciais(aluno.nome)}
-                        </span>
-                        <strong className={styles.nome}>{aluno.nome}</strong>
-                      </div>
+                  <tr key={aluno.id} className={inativo ? t.inativa : undefined}>
+                    <td className={t.principal}>
+                      <strong>{aluno.nome}</strong>
                     </td>
                     <td data-rotulo="Matrícula">{aluno.matricula}</td>
-                    <td data-rotulo="Turma" className={aluno.situacao === 'MATRICULADO' ? undefined : styles.secundario}>
+                    <td data-rotulo="Turma" className={aluno.situacao === 'MATRICULADO' ? undefined : t.secundario}>
                       {aluno.turmaNome ?? SEM_DADO}
                     </td>
                     <td data-rotulo="Situação">
@@ -201,48 +198,42 @@ export function AlunosTable({
                         {aluno.financeiro ? <EmAberto financeiro={aluno.financeiro} /> : SEM_DADO}
                       </td>
                     )}
-                    <td className={styles.colAcoes}>
-                      <div className={styles.acoes}>
-                        <Button size="sm" icon="eye" onClick={() => onVer(aluno)}>
-                          Ver
+                    <td className={t.acoes}>
+                      <Button size="sm" icon="eye" onClick={() => onVer(aluno)}>
+                        Ver
+                      </Button>
+                      {!anonimizado && onEditar && (
+                        <Button size="sm" icon="edit" onClick={() => onEditar(aluno)}>
+                          Editar
                         </Button>
-                        {!anonimizado && onEditar && (
-                          <Button size="sm" icon="edit" onClick={() => onEditar(aluno)}>
-                            Editar
-                          </Button>
-                        )}
-                        {maisAcoes.length > 0 && (
-                          <MenuBotao
-                            somenteIcone
-                            icon="more"
-                            size="sm"
-                            itens={maisAcoes}
-                            // Enquanto reenvia, inativa ou reativa este aluno, o menu dele espera.
-                            disabled={reenviandoId === aluno.id || alternandoId === aluno.id}
-                          >
-                            {`Mais ações para ${aluno.nome}`}
-                          </MenuBotao>
-                        )}
-                      </div>
+                      )}
+                      {maisAcoes.length > 0 && (
+                        <MenuBotao
+                          somenteIcone
+                          icon="more"
+                          size="sm"
+                          itens={maisAcoes}
+                          // Enquanto reenvia, inativa ou reativa este aluno, o menu dele espera.
+                          disabled={reenviandoId === aluno.id || alternandoId === aluno.id}
+                        >
+                          {`Mais ações para ${aluno.nome}`}
+                        </MenuBotao>
+                      )}
                     </td>
                   </tr>
                 )
               })}
             </tbody>
-          </table>
-        </div>
+        </Tabela>
 
-        {carregando && <Mensagem>Carregando alunos…</Mensagem>}
+        {carregando && <Estado tipo="carregando">Carregando alunos…</Estado>}
         {!carregando && erro && (
-          <Mensagem>
-            <span role="alert">{erro}</span>
-            <Button size="sm" onClick={onTentarNovamente}>
-              Tentar novamente
-            </Button>
-          </Mensagem>
+          <Estado tipo="erro" onTentarDeNovo={onTentarNovamente}>
+            {erro}
+          </Estado>
         )}
-        {!carregando && !erro && alunos.length === 0 && <Mensagem>{mensagemVazia}</Mensagem>}
-      </section>
+        {!carregando && !erro && alunos.length === 0 && <Estado tipo="vazio">{mensagemVazia}</Estado>}
+      </Moldura>
       {paginacao && !erro && (
         <Paginacao paginacao={paginacao} rotulo="Páginas dos alunos" carregando={atualizando} />
       )}
@@ -262,17 +253,13 @@ function EmAberto({ financeiro }: { financeiro: FinanceiroDoAluno }) {
   const detalhe = detalheFinanceiro(financeiro)
   return (
     <div className={styles.emAberto}>
-      <strong className={financeiro.valorEmAberto > 0 ? undefined : styles.secundario}>
+      <strong className={financeiro.valorEmAberto > 0 ? undefined : t.secundario}>
         {financeiro.valorEmAberto > 0 ? formatarMoeda(financeiro.valorEmAberto) : SEM_DADO}
       </strong>
       <span className={styles.situacaoFinanceira}>
         <Badge tone={TOM_FINANCEIRO[financeiro.situacao]}>{ROTULOS_SITUACAO_FINANCEIRA[financeiro.situacao]}</Badge>
-        {detalhe && <span className={styles.secundario}>{detalhe}</span>}
+        {detalhe && <span className={t.secundario}>{detalhe}</span>}
       </span>
     </div>
   )
-}
-
-function Mensagem({ children }: { children: ReactNode }) {
-  return <div className={styles.mensagem}>{children}</div>
 }

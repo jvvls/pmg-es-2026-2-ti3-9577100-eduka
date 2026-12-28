@@ -9,6 +9,7 @@ import { mensagemErroAcademico } from './erros'
 import { opcional } from '../../../../../utils/formatacao'
 import { ModalCadastro } from '../../../../../components/modal/ModalCadastro/ModalCadastro'
 import styles from './PainelSecretaria.module.css'
+import t from '../../../../../components/ui/Tabela/Tabela.module.css'
 
 // Limites das colunas de CURSO (V14).
 const MAX_NOME = 150
@@ -48,13 +49,13 @@ export function Cursos({ cursos, onCadastrar, onAtualizar, onExcluir }: CursosPr
         rotuloPaginacao="Páginas dos cursos"
         linhas={cursos.map((c) => (
           <tr key={c.id}>
-            <td className={styles.secundario}>{c.codigo ?? '—'}</td>
-            <td className={styles.destaque}>{c.nome}</td>
-            <td className={styles.secundario}>{c.descricao ?? '—'}</td>
+            <td className={t.secundario}>{c.codigo ?? '—'}</td>
+            <td className={`${t.principal} ${styles.nomeDaLinha}`}>{c.nome}</td>
+            <td className={t.secundario}>{c.descricao ?? '—'}</td>
             <td>
               <Badge tone={c.ativo ? 'success' : 'neutral'}>{c.ativo ? 'Ativo' : 'Inativo'}</Badge>
             </td>
-            <td className={styles.acoes}>
+            <td className={t.acoes}>
               <AcoesLinha
                 nome={c.nome}
                 onVer={() => setVendo(c)}

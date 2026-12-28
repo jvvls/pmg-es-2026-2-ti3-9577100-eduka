@@ -7,6 +7,8 @@ import { Opcoes } from '../../../../../components/ui/Filtros/Filtros'
 import { Paginacao } from '../../../../../components/ui/Paginacao/Paginacao'
 import { RiscoDoAluno } from '../../../../../components/financeiro/RiscoAtraso/RiscoAtraso'
 import { StatCard, StatCards } from '../../../../../components/ui/StatCard/StatCard'
+import { Moldura, Tabela } from '../../../../../components/ui/Tabela/Tabela'
+import t from '../../../../../components/ui/Tabela/Tabela.module.css'
 import { useDetalhe } from '../../../../../hooks/useDetalhe'
 import { usePaginacao } from '../../../../../hooks/usePaginacao'
 import { useRotasFinanceiras } from '../../../../../routes/areas'
@@ -177,17 +179,14 @@ export function FinanceiroAluno({ alunoId, responsavelFinanceiro, anonimizado = 
         ) : visiveis.length === 0 ? (
           <ModalAviso>Nenhuma cobrança nesta situação.</ModalAviso>
         ) : (
-          <div className={styles.rolagem}>
-            <table className={styles.tabela}>
-              <caption className={styles.somenteLeitor}>
-                Cobranças do aluno, da mais recente para a mais antiga pelo vencimento
-              </caption>
+          <Moldura>
+            <Tabela legenda="Cobranças do aluno, da mais recente para a mais antiga pelo vencimento" larguraMinima={560}>
               <thead>
                 <tr>
                   <th scope="col">Referência</th>
                   <th scope="col">Vencimento</th>
                   <th scope="col">Pagamento</th>
-                  <th scope="col" className={styles.numero}>
+                  <th scope="col" className={t.numero}>
                     Valor
                   </th>
                   <th scope="col">Situação</th>
@@ -196,17 +195,17 @@ export function FinanceiroAluno({ alunoId, responsavelFinanceiro, anonimizado = 
               <tbody>
                 {paginacao.itensDaPagina.map((c) => (
                   <tr key={c.id}>
-                    <td className={styles.colPrincipal}>
-                      <span className={styles.descricao}>{c.descricao}</span>
-                      {c.turmaNome && <span className={styles.secundario}>{c.turmaNome}</span>}
+                    <td className={t.principal}>
+                      {c.descricao}
+                      {c.turmaNome && <span className={t.subtexto}>{c.turmaNome}</span>}
                     </td>
-                    <td data-rotulo="Vencimento" className={styles.data}>
+                    <td data-rotulo="Vencimento" className={t.semQuebra}>
                       {formatarData(c.dataVencimento)}
                     </td>
-                    <td data-rotulo="Pagamento" className={styles.secundario}>
+                    <td data-rotulo="Pagamento" className={t.secundario}>
                       {descreverPagamento(c) ?? '—'}
                     </td>
-                    <td data-rotulo="Valor" className={styles.numero}>
+                    <td data-rotulo="Valor" className={t.numero}>
                       {formatarMoeda(c.valor)}
                     </td>
                     <td data-rotulo="Situação">
@@ -215,8 +214,8 @@ export function FinanceiroAluno({ alunoId, responsavelFinanceiro, anonimizado = 
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
+            </Tabela>
+          </Moldura>
         )}
         <Paginacao paginacao={paginacao} rotulo="Páginas das cobranças do aluno" />
       </section>

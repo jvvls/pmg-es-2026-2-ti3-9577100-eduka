@@ -19,7 +19,7 @@
 .dica {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--texto-sm);
   line-height: 1.5;
 }
 
@@ -31,9 +31,6 @@
 }
 
 .lista {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -44,10 +41,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--glass-bg-tint);
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.item:last-child {
+  border-bottom: 1px solid var(--color-border);
 }
 
 .itemTexto {
@@ -55,7 +54,7 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  font-size: 14.5px;
+  font-size: var(--texto-md);
 }
 
 .itemNome {
@@ -67,14 +66,14 @@
 
 .contato {
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--texto-sm);
   overflow-wrap: anywhere;
 }
 
 .aviso {
   margin-top: 4px;
   color: var(--color-danger);
-  font-size: 13px;
+  font-size: var(--texto-sm);
 }
 
 .itemAcoes {
@@ -89,14 +88,12 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--color-border);
 }
 
 .formularioTitulo {
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .formularioAcoes {
@@ -105,7 +102,7 @@
   gap: 8px;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }

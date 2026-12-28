@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Aviso } from '../../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../../components/ui/Button/Button'
+import { ItemLista, Lista } from '../../../../../components/ui/Lista/Lista'
 import { EstadoDashboard, Painel, PainelVazio } from '../../../../../components/layout/Dashboard/Dashboard'
 import { useCarregamento } from '../../../../../hooks/useCarregamento'
 import { ApiError } from '../../../../../services/api'
@@ -48,36 +50,31 @@ export function PedidosCorrecao({ onVerAlunos }: { onVerAlunos: () => void }) {
       }
     >
       <EstadoDashboard carregando={carregando} erro={erro} onTentarDeNovo={recarregar} />
-      {erroAtender && (
-        <p className={styles.erro} role="alert">
-          {erroAtender}
-        </p>
-      )}
+      {erroAtender && <Aviso tom="erro">{erroAtender}</Aviso>}
       {!carregando && !erro && pedidos.length === 0 && <PainelVazio>Nenhum pedido aguardando.</PainelVazio>}
       {pedidos.length > 0 && (
-        <ul className={styles.lista} aria-label="Pedidos de correção abertos">
+        <Lista rotulo="Pedidos de correção abertos">
           {pedidos.map((pedido) => (
-            <li key={pedido.id} className={styles.pedido}>
-              <div className={styles.texto}>
-                <strong>
-                  {pedido.alunoNome ?? 'Aluno'}
-                  {pedido.alunoMatricula && ` · ${pedido.alunoMatricula}`}
-                </strong>
-                <span>{pedido.mensagem}</span>
-                <span className={styles.data}>Enviado em {formatarData(pedido.criadoEm.slice(0, 10))}</span>
-              </div>
-              <Button
-                size="sm"
-                variant="outline"
-                icon="check"
-                disabled={atendendo === pedido.id}
-                onClick={() => atender(pedido)}
-              >
-                {atendendo === pedido.id ? 'Salvando…' : 'Marcar como atendido'}
-              </Button>
-            </li>
+            <ItemLista
+              key={pedido.id}
+              titulo={`${pedido.alunoNome ?? 'Aluno'}${pedido.alunoMatricula ? ` · ${pedido.alunoMatricula}` : ''}`}
+              detalhe={pedido.mensagem}
+              acao={
+                <Button
+                  size="sm"
+                  variant="outline"
+                  icon="check"
+                  disabled={atendendo === pedido.id}
+                  onClick={() => atender(pedido)}
+                >
+                  {atendendo === pedido.id ? 'Salvando…' : 'Marcar como atendido'}
+                </Button>
+              }
+            >
+              <span className={styles.data}>Enviado em {formatarData(pedido.criadoEm.slice(0, 10))}</span>
+            </ItemLista>
           ))}
-        </ul>
+        </Lista>
       )}
     </Painel>
   )

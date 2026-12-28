@@ -1,80 +1,64 @@
 .grupos {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: var(--espaco-5);
 }
 
 .grupo {
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
 .titulo {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 8px;
-  margin-bottom: 2px;
-  color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
+  margin: 0 0 8px;
+  font-size: var(--texto-lg);
+  font-weight: 700;
 }
 
 .quantidade {
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-veil);
-  color: var(--color-primary-text);
-  letter-spacing: 0;
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
+  font-weight: 400;
 }
 
-/* Cartão de vidro clicável, com a barra de progresso da grade embaixo. */
+/* Uma linha por turma, separada da anterior por um fio. */
 .cartao {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  width: 100%;
-  padding: 14px 16px;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
-  border-radius: var(--radius-lg);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow-sm);
-  backdrop-filter: var(--glass-blur);
-  color: var(--color-text);
-  text-align: left;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s,
-    transform 0.15s var(--curva);
-}
-
-.cartao:hover {
-  border-color: var(--color-mauve);
-  transform: translateX(2px);
-}
-
-.cartao:focus-visible {
-  outline: 0;
-  box-shadow: var(--glass-shadow-sm), 0 0 0 4px rgba(212, 187, 252, 0.5);
-}
-
-/* Turma aberta: vidro lavanda com borda roxa, "puxada" na direção do painel. */
-.selecionado,
-.selecionado:hover {
-  border-color: var(--color-primary);
-  background: var(--glass-bg-tint);
-  box-shadow: var(--glass-shadow);
-  transform: translateX(4px);
-}
-
-.linha {
+  /* Relative: segura o texto só para leitor de tela, que sem isso alarga a página. */
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cartao:last-child {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.cartao:hover {
+  background: var(--color-mist);
+}
+
+.cartao:focus-visible {
+  outline-offset: -3px;
+}
+
+.selecionado,
+.selecionado:hover {
+  background: var(--color-primary-soft);
 }
 
 .info {
@@ -86,41 +70,32 @@
 .nome {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-family: var(--font-display);
-  font-size: 16.5px;
-  font-weight: 900;
-  line-height: 1.3;
+  gap: 6px;
+  font-weight: 600;
 }
 
-/* Bolinha roxa: a turma tem escolhas que ainda não foram salvas. */
+/* Bolinha âmbar: a turma tem escolha ainda não salva. */
 .rascunho {
+  display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--color-primary);
+  background: var(--color-warning);
 }
 
 .detalhes {
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--texto-sm);
 }
 
 .contador {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 3px;
   color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: 13.5px;
-  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .contador strong {
   color: var(--color-text);
-  font-size: 18px;
-  font-weight: 900;
 }
 
 .completa,
@@ -128,31 +103,6 @@
   color: var(--color-success);
 }
 
-.trilho {
-  width: 100%;
-  height: 6px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: rgba(220, 203, 248, 0.45);
-}
-
-.selecionado .trilho {
-  background: rgba(255, 255, 255, 0.85);
-}
-
-.barra {
-  display: block;
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--button-primary-bg);
-  transition: width 0.3s var(--curva);
-}
-
-.barraCompleta {
-  background: var(--color-success);
-}
-
-/* Só para leitores de tela: o texto que a barra e o "2/5" mostram visualmente. */
 .oculto {
   position: absolute;
   width: 1px;
@@ -160,12 +110,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-@media (max-width: 860px) {
-  .cartao:hover,
-  .selecionado,
-  .selecionado:hover {
-    transform: none;
-  }
 }

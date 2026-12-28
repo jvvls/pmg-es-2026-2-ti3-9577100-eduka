@@ -144,8 +144,9 @@ describe('Início da secretaria', () => {
 
     const curso = await screen.findByRole('region', { name: 'Fundamental II' })
     const nomes = within(curso)
-      .getAllByRole('listitem')
-      .map((item) => within(item).getByText(/ano A$/).textContent)
+      .getAllByRole('row')
+      .slice(1) // o cabeçalho da tabela
+      .map((linha) => within(linha).getByText(/ano A$/).textContent)
     expect(nomes).toEqual(['6º ano A', '10º ano A'])
     expect(within(curso).getByText('Vespertino')).toBeInTheDocument()
   })
@@ -159,14 +160,21 @@ describe('Início da secretaria', () => {
     expect(screen.queryByRole('button', { name: /ver todas/i })).not.toBeInTheDocument()
   })
 
-  it('resume a situação das matrículas numa barra com legenda', async () => {
+  it('resume a situação das matrículas numa tabela', async () => {
     abrir()
 
     const situacao = await screen.findByRole('region', { name: 'Situação das matrículas' })
     expect(within(situacao).getByText('80 matrículas de todos os períodos.')).toBeInTheDocument()
-    expect(within(situacao).getByRole('img')).toHaveAccessibleName(
-      'Ativa: 58, Concluída: 16, Trancada: 2, Cancelada: 4',
-    )
+    const linhas = within(situacao)
+      .getAllByRole('row')
+      .slice(1)
+      .map((linha) => within(linha).getAllByRole('cell').map((celula) => celula.textContent))
+    expect(linhas).toEqual([
+      ['Ativa', '58'],
+      ['Concluída', '16'],
+      ['Trancada', '2'],
+      ['Cancelada', '4'],
+    ])
   })
 
   it('mostra os pedidos de correção abertos', async () => {

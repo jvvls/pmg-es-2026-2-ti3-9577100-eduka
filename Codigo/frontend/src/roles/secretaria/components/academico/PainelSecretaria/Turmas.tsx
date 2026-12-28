@@ -23,6 +23,7 @@ import { mensagemErroAcademico } from './erros'
 import { opcional } from '../../../../../utils/formatacao'
 import { ModalCadastro } from '../../../../../components/modal/ModalCadastro/ModalCadastro'
 import styles from './PainelSecretaria.module.css'
+import tabela from '../../../../../components/ui/Tabela/Tabela.module.css'
 
 // Limites das colunas de TURMA (V14).
 const MAX_NOME = 100
@@ -72,15 +73,15 @@ export function Turmas({ periodos, cursos, disciplinas, onCadastrar, onAtualizar
         lista={lista}
         linha={(t) => (
           <tr key={t.id}>
-            <td>
-              <span className={styles.destaque}>{t.nome}</span>
-              {t.codigo && <span className={styles.subtexto}>{t.codigo}</span>}
+            <td className={tabela.principal}>
+              {t.nome}
+              {t.codigo && <span className={tabela.subtexto}>{t.codigo}</span>}
             </td>
             <td>{t.cursoNome}</td>
             <td>{t.periodoLetivoNome}</td>
             <td>{ROTULOS_TURNO[t.turno]}</td>
             <td>{t.vagas}</td>
-            <td className={styles.secundario}>
+            <td className={tabela.secundario}>
               {t.disciplinas.length === 0
                 ? 'Sem grade'
                 : t.disciplinas
@@ -88,7 +89,7 @@ export function Turmas({ periodos, cursos, disciplinas, onCadastrar, onAtualizar
                     .sort((a, b) => a.localeCompare(b, 'pt-BR'))
                     .join(', ')}
             </td>
-            <td className={styles.acoes}>
+            <td className={tabela.acoes}>
               <AcoesLinha
                 nome={t.nome}
                 onVer={() => setVendo(t)}

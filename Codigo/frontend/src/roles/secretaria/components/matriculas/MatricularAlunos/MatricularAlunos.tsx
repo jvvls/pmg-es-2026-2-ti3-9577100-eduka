@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Button } from '../../../../../components/ui/Button/Button'
-import { Icon } from '../../../../../components/ui/Icon/Icon'
+import { CampoBusca } from '../../../../../components/ui/Filtros/Filtros'
 import { Paginacao } from '../../../../../components/ui/Paginacao/Paginacao'
 import { usePaginacao } from '../../../../../hooks/usePaginacao'
 import { mensagemErroMatricula } from '../../../../../services/academico/matriculaService'
 import type { TurmaAcademica } from '../../../../../types/academico/academico'
 import type { AlunoDaLista, AlunoResumo } from '../../../../../types/pessoas/aluno'
 import type { Matricula, MatriculaRequest } from '../../../../../types/academico/matricula'
-import { iniciais, plural } from '../../../../../utils/formatters'
+import { plural } from '../../../../../utils/formatters'
 import { Dica } from '../../../../../components/ui/Dica/Dica'
 import styles from './MatricularAlunos.module.css'
 
@@ -96,16 +96,12 @@ export function MatricularAlunos({
   return (
     <div ref={topo} className={styles.conteudo}>
       <div className={styles.topo}>
-        <label className={styles.busca}>
-          <Icon name="search" size={16} />
-          <input
-            type="search"
-            placeholder="Procurar aluno pelo nome ou número de matrícula"
-            aria-label="Procurar aluno"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-          />
-        </label>
+        <CampoBusca
+          rotulo="Procurar aluno"
+          placeholder="Procurar aluno pelo nome ou número de matrícula"
+          valor={busca}
+          onChange={setBusca}
+        />
         <span className={`${styles.vagas} ${podeMatricular ? '' : styles.semVaga}`}>
           {!turma.ativa
             ? 'Turma inativa: não recebe matrícula'
@@ -124,9 +120,6 @@ export function MatricularAlunos({
             const origem = outraTurmaAtiva.get(aluno.id)
             return (
               <li key={aluno.id} className={`${styles.linha} ${marcado ? styles.marcada : ''}`}>
-                <span className={styles.avatar} aria-hidden="true">
-                  {iniciais(aluno.nome)}
-                </span>
                 <span className={styles.aluno}>
                   <strong className={styles.nome}>{aluno.nome}</strong>
                   <span className={styles.detalhe}>
@@ -140,7 +133,7 @@ export function MatricularAlunos({
                 >
                   <Button
                     size="sm"
-                    variant={marcado ? 'accent' : 'primary'}
+                    variant={marcado ? 'accent' : 'outline'}
                     icon={marcado ? 'check' : undefined}
                     aria-pressed={marcado}
                     disabled={enviando || !podeMatricular || (!marcado && limiteAtingido)}

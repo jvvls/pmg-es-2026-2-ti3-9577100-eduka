@@ -1,5 +1,4 @@
 import { Button } from '../../../../../components/ui/Button/Button'
-import { Icon } from '../../../../../components/ui/Icon/Icon'
 import { ROTULOS_TURNO, type DisciplinaDaTurma, type Turma } from '../../../../../types/academico/alocacao'
 import type { EscolhasDaTurma } from '../../../hooks/useAlocacoes'
 import { SeletorProfessor, type OpcaoProfessor } from '../SeletorProfessor/SeletorProfessor'
@@ -47,7 +46,6 @@ export function GradeAlocacao({
 }: GradeAlocacaoProps) {
   const comProfessor = disciplinas.filter((d) => escolhas[d.id]).length
   const completa = disciplinas.length > 0 && comProfessor === disciplinas.length
-  const percentual = disciplinas.length > 0 ? (comProfessor / disciplinas.length) * 100 : 0
 
   return (
     <section className={styles.painel} aria-label={`Professores da turma ${turma.nome}`}>
@@ -59,18 +57,9 @@ export function GradeAlocacao({
           </p>
         </div>
         {disciplinas.length > 0 && (
-          <div className={styles.progresso}>
-            <span className={`${styles.contagem} ${completa ? styles.completa : ''}`}>
-              {completa && <Icon name="check" size={14} strokeWidth={3} />}
-              <strong>{comProfessor}</strong> de {disciplinas.length} disciplinas com professor
-            </span>
-            <span className={styles.trilho} aria-hidden="true">
-              <span
-                className={`${styles.barra} ${completa ? styles.barraCompleta : ''}`}
-                style={{ width: `${percentual}%` }}
-              />
-            </span>
-          </div>
+          <span className={`${styles.contagem} ${completa ? styles.completa : ''}`}>
+            <strong>{comProfessor}</strong> de {disciplinas.length} disciplinas com professor
+          </span>
         )}
       </header>
 
@@ -90,12 +79,6 @@ export function GradeAlocacao({
 
           return (
             <li key={disciplina.id} className={styles.disciplina}>
-              <span
-                className={`${styles.marcador} ${escolhido ? styles.marcadorOk : ''}`}
-                aria-hidden="true"
-              >
-                <Icon name={escolhido ? 'check' : 'book'} size={16} strokeWidth={escolhido ? 3 : 2} />
-              </span>
               <div className={styles.info}>
                 <h3 className={styles.nome}>{disciplina.nome}</h3>
                 <span className={styles.detalhes}>
