@@ -46,6 +46,10 @@ public class PortalProfessorService {
     /** Quem aparece no Ver alunos: quem esta na turma, ativo ou trancado. */
     private static final Set<StatusMatricula> NA_TURMA = Set.of(StatusMatricula.ATIVA, StatusMatricula.TRANCADA);
 
+    /** Na turma encerrada as matriculas ja foram concluidas: quem concluiu tambem aparece. */
+    private static final Set<StatusMatricula> NA_TURMA_ENCERRADA = Set.of(StatusMatricula.ATIVA,
+            StatusMatricula.TRANCADA, StatusMatricula.CONCLUIDA);
+
     private final ProfessorRepository professorRepository;
     private final AlocacaoProfessorRepository alocacaoRepository;
     private final HorarioTurmaRepository horarioRepository;
@@ -104,20 +108,23 @@ public class PortalProfessorService {
     }
 
     /**
-     * Alunos da turma (Ver alunos, IU13), ativos ou trancados, por nome. So de
-     * turma em que o professor leciona.
+     * Alunos da turma (Ver alunos, IU13), ativos ou trancados, por nome; na
+     * turma encerrada, tambem quem concluiu. So de turma em que o professor
+     * leciona.
      *
      * @throws RecursoNaoEncontradoException se a turma nao e do professor
      */
     @Transactional(readOnly = true)
     public List<AlunoDaTurmaResponse> alunosDaTurma(Long turmaId) {
         UUID escolaId = isolamentoEscola.usuarioAtual().escolaId();
-        boolean leciona = minhasAlocacoes(escolaId).stream().anyMatch(a -> a.getTurma().getId().equals(turmaId));
-        if (!leciona) {
-            throw new RecursoNaoEncontradoException("Turma nao encontrada");
-        }
+        Turma turma = minhasAlocacoes(escolaId).stream()
+                .map(AlocacaoProfessor::getTurma)
+                .filter(t -> t.getId().equals(turmaId))
+                .findFirst()
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Turma nao encontrada"));
+        Set<StatusMatricula> visiveis = Boolean.FALSE.equals(turma.getAtiva()) ? NA_TURMA_ENCERRADA : NA_TURMA;
         List<MatriculaTurma> matriculas = matriculaRepository.findAllByEscolaIdAndTurmaId(escolaId, turmaId).stream()
-                .filter(m -> NA_TURMA.contains(m.getStatus()))
+                .filter(m -> visiveis.contains(m.getStatus()))
                 .toList();
         Map<UUID, String> nomes = pessoaRepository
                 .findAllByIdInAndEscolaId(matriculas.stream().map(m -> m.getAluno().getPessoaId()).toList(), escolaId)
