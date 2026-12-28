@@ -15,12 +15,15 @@ import org.springframework.transaction.support.TransactionTemplate;
 import br.pucminas.eduka.backend.domain.acesso.PerfilUsuario;
 import br.pucminas.eduka.backend.dto.acesso.UsuarioPlataformaResponse;
 import br.pucminas.eduka.backend.dto.comum.Paginacao;
+import br.pucminas.eduka.backend.dto.escola.EscolaUpdateRequest;
 import br.pucminas.eduka.backend.dto.escola.MembroEquipeRequest;
 import br.pucminas.eduka.backend.dto.escola.MembroEquipeResponse;
 import br.pucminas.eduka.backend.exception.escola.LimiteUsuariosAtingidoException;
 import br.pucminas.eduka.backend.repository.escola.EscolaRepository;
 import br.pucminas.eduka.backend.service.acesso.UsuarioPlataformaService;
 import br.pucminas.eduka.backend.service.escola.EquipeService;
+import br.pucminas.eduka.backend.service.escola.EscolaService;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Limite de usuarios (S5-11) e a listagem de logins do SUPER_ADMIN (S5-14)
@@ -40,6 +43,12 @@ class LimiteEUsuariosPlataformaBancoRealTest extends BancoRealTest {
 
     @Autowired
     private TransactionTemplate transacao;
+
+    @Autowired
+    private EscolaService escolaService;
+
+    @Autowired
+    private JsonMapper jsonMapper;
 
     private void limite(UUID escola, Integer limite) {
         jdbc.update("UPDATE ESCOLA SET LIMITE_USUARIOS = ? WHERE ID_ESCOLA = ?", limite, escola);
@@ -70,6 +79,24 @@ class LimiteEUsuariosPlataformaBancoRealTest extends BancoRealTest {
         limite(escola, null);
         assertThat(equipeService.ativar(sara.id()).ativo()).isTrue();
         assertThat(outra.ativo()).isTrue();
+    }
+
+    /** Campo omitido mantem o limite (contrato antigo do PUT); nulo explicito volta a "sem limite". */
+    @Test
+    void edicaoDaEscolaPoeMantemETiraOLimite() {
+        UUID escola = dados.escola();
+        entrarComo("SUPER_ADMIN", null);
+        String nome = "Escola " + DadosDeTeste.unico();
+
+        assertThat(editarEscola(escola, "{\"nome\":\"%s\",\"limiteUsuarios\":7}".formatted(nome))).isEqualTo(7);
+        assertThat(editarEscola(escola, "{\"nome\":\"%s\"}".formatted(nome))).isEqualTo(7);
+        assertThat(editarEscola(escola, "{\"nome\":\"%s\",\"limiteUsuarios\":null}".formatted(nome))).isNull();
+        assertThat(editarEscola(escola, "{\"nome\":\"%s\"}".formatted(nome))).isNull();
+    }
+
+    private Integer editarEscola(UUID escola, String corpo) {
+        return escolaService.atualizar(escola, jsonMapper.readValue(corpo, EscolaUpdateRequest.class))
+                .limiteUsuarios();
     }
 
     private Optional<Integer> travar(UUID escola) {
