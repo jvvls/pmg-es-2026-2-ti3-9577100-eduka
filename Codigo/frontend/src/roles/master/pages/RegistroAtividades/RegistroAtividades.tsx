@@ -1,6 +1,10 @@
-import { useCallback, useState, type ReactNode } from 'react'
-import { Badge } from '../../../../components/ui/Badge/Badge'
+import { useCallback, useState } from 'react'
 import { Button } from '../../../../components/ui/Button/Button'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { BarraFiltros } from '../../../../components/ui/Filtros/Filtros'
+import f from '../../../../components/ui/Filtros/Filtros.module.css'
+import { Moldura, Tabela } from '../../../../components/ui/Tabela/Tabela'
+import t from '../../../../components/ui/Tabela/Tabela.module.css'
 import { CampoPeriodo, type Periodo } from '../../../../components/formulario/CampoPeriodo/CampoPeriodo'
 import { Paginacao } from '../../../../components/ui/Paginacao/Paginacao'
 import { Select, type OpcaoSelect } from '../../../../components/formulario/Select/Select'
@@ -38,6 +42,11 @@ const DATA_E_HORA = new Intl.DateTimeFormat('pt-BR', {
 
 function dataEHora(instante: string): string {
   return DATA_E_HORA.format(new Date(instante)).replace(', ', ' às ')
+}
+
+/** O "todos" também é uma opção escolhida: quem diz se o filtro está valendo é a tela. */
+function classeDoFiltro(ativo: boolean): string {
+  return ativo ? `${f.controle} ${f.controleAtivo}` : f.controle
 }
 
 /** Opções de um enum por ordem alfabética do rótulo, com "todos" na frente. */
@@ -96,13 +105,13 @@ export function RegistroAtividades() {
           : 'Quem fez o quê na escola, e quando.'
       }
     >
-      <section className={styles.filtros} aria-label="Filtros das atividades">
+      <BarraFiltros className={styles.filtros} aria-label="Filtros das atividades">
         <Select<string>
           aria-label="Filtrar por pessoa"
           opcoes={opcoesDePessoa(autores)}
           valor={filtros.usuarioId}
           onChange={(usuarioId) => filtrar({ usuarioId })}
-          className={`${styles.filtro} ${filtros.usuarioId ? styles.filtroAtivo : ''}`}
+          className={classeDoFiltro(filtros.usuarioId !== '')}
         />
         <CampoPeriodo
           valor={periodo}
@@ -110,98 +119,76 @@ export function RegistroAtividades() {
           placeholder="Qualquer período"
           max={hojeIso()}
           aria-pressed={periodo !== null}
-          className={`${styles.filtro} ${periodo ? styles.filtroAtivo : ''}`}
+          className={classeDoFiltro(periodo !== null)}
         />
         <Select<EntidadeAuditada | ''>
           aria-label="Filtrar por entidade"
           opcoes={OPCOES_ENTIDADE}
           valor={filtros.entidade}
           onChange={(entidade) => filtrar({ entidade })}
-          className={`${styles.filtro} ${filtros.entidade ? styles.filtroAtivo : ''}`}
+          className={classeDoFiltro(filtros.entidade !== '')}
         />
         <Select<OperacaoAuditoria | ''>
           aria-label="Filtrar por operação"
           opcoes={OPCOES_OPERACAO}
           valor={filtros.operacao}
           onChange={(operacao) => filtrar({ operacao })}
-          className={`${styles.filtro} ${filtros.operacao ? styles.filtroAtivo : ''}`}
+          className={classeDoFiltro(filtros.operacao !== '')}
         />
         {filtrando && (
-          <Button size="sm" onClick={() => filtrar(SEM_FILTROS)}>
-            Limpar filtros
-          </Button>
+          <Button onClick={() => filtrar(SEM_FILTROS)}>Limpar filtros</Button>
         )}
-      </section>
+      </BarraFiltros>
 
-      <section ref={topo} className={styles.card} aria-label="Atividades" aria-busy={carregando || atualizando}>
+      <Moldura ref={topo} aria-label="Atividades" aria-busy={carregando || atualizando}>
         {dados && dados.conteudo.length > 0 && (
-          <div className={styles.rolagem}>
-            <table className={styles.tabela}>
-              <caption className={styles.somenteLeitor}>
-                Atividades da escola, da mais recente para a mais antiga
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Quando</th>
-                  <th scope="col">Quem</th>
-                  <th scope="col">O que fez</th>
-                  <th scope="col">Entidade</th>
+          <Tabela legenda="Atividades da escola, da mais recente para a mais antiga" larguraMinima={720}>
+            <thead>
+              <tr>
+                <th scope="col">Quando</th>
+                <th scope="col">Quem</th>
+                <th scope="col">O que fez</th>
+                <th scope="col">Entidade</th>
+              </tr>
+            </thead>
+            <tbody>
+              {dados.conteudo.map((atividade) => (
+                <tr key={atividade.id}>
+                  <td data-rotulo="Quando" className={`${t.secundario} ${t.semQuebra}`}>
+                    {dataEHora(atividade.dataHora)}
+                  </td>
+                  <td data-rotulo="Quem" className={t.principal}>
+                    {descreverAutor(atividade.origem, atividade.usuarioNome)}
+                    {atividade.usuarioPerfil && (
+                      <span className={t.subtexto}>{ROTULOS_PERFIL[atividade.usuarioPerfil]}</span>
+                    )}
+                  </td>
+                  <td data-rotulo="O que fez">{descreverAcao(atividade.operacao, atividade.entidade)}</td>
+                  <td data-rotulo="Entidade">{ROTULOS_ENTIDADE[atividade.entidade]}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {dados.conteudo.map((atividade) => (
-                  <tr key={atividade.id}>
-                    <td data-rotulo="Quando" className={styles.quando}>
-                      {dataEHora(atividade.dataHora)}
-                    </td>
-                    <td data-rotulo="Quem" className={styles.colPrincipal}>
-                      <span className={styles.quem}>
-                        <strong>{descreverAutor(atividade.origem, atividade.usuarioNome)}</strong>
-                        {atividade.usuarioPerfil && (
-                          <span className={styles.secundario}>{ROTULOS_PERFIL[atividade.usuarioPerfil]}</span>
-                        )}
-                      </span>
-                    </td>
-                    <td data-rotulo="O que fez">{descreverAcao(atividade.operacao, atividade.entidade)}</td>
-                    <td data-rotulo="Entidade">
-                      <Badge tone="neutral">{ROTULOS_ENTIDADE[atividade.entidade]}</Badge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </Tabela>
         )}
 
-        {carregando && <Mensagem papel="status">Carregando as atividades…</Mensagem>}
+        {carregando && <Estado tipo="carregando">Carregando as atividades…</Estado>}
         {erro && (
-          <Mensagem papel="alert">
-            <span>{erro}</span>
-            <Button size="sm" onClick={recarregar}>
-              Tentar novamente
-            </Button>
-          </Mensagem>
+          <Estado tipo="erro" onTentarDeNovo={recarregar}>
+            {erro}
+          </Estado>
         )}
         {!erro && dados && dados.conteudo.length === 0 && (
-          <Mensagem>
+          <Estado tipo="vazio">
             {filtrando
               ? 'Nenhuma atividade encontrada para os filtros.'
               : 'Nenhuma atividade registrada ainda. Cadastros, matrículas, notas e cobranças aparecem aqui.'}
-          </Mensagem>
+          </Estado>
         )}
-      </section>
+      </Moldura>
 
       {paginacao && !erro && (
         <Paginacao paginacao={paginacao} rotulo="Páginas das atividades" carregando={atualizando} />
       )}
     </MasterLayout>
-  )
-}
-
-function Mensagem({ children, papel }: { children: ReactNode; papel?: 'status' | 'alert' }) {
-  return (
-    <div className={styles.mensagem} role={papel}>
-      {children}
-    </div>
   )
 }

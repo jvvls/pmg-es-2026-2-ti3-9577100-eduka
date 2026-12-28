@@ -2,10 +2,17 @@ import { useCallback, useState } from 'react'
 import { Badge } from '../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../components/ui/Button/Button'
 import { ModalComprovante } from '../../../../components/financeiro/Comprovante/ModalComprovante'
-import { EstadoDashboard, Linhas, Painel } from '../../../../components/layout/Dashboard/Dashboard'
-import { Icon } from '../../../../components/ui/Icon/Icon'
+import {
+  Colunas,
+  EstadoDashboard,
+  Linhas,
+  Painel,
+  PainelVazio,
+} from '../../../../components/layout/Dashboard/Dashboard'
+import { Estado } from '../../../../components/ui/Estado/Estado'
 import { Paginacao } from '../../../../components/ui/Paginacao/Paginacao'
-import tabela from '../../../../components/financeiro/TabelaFaturas/TabelaFaturas.module.css'
+import { Moldura, Tabela } from '../../../../components/ui/Tabela/Tabela'
+import t from '../../../../components/ui/Tabela/Tabela.module.css'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
 import { useListaPaginada, type PaginaDoBackend } from '../../../../hooks/usePaginacao'
 import {
@@ -88,24 +95,27 @@ export function PlanoEFaturas() {
       <EstadoDashboard carregando={proxima.carregando} erro={proxima.erro} onTentarDeNovo={recarregarProxima} />
       {!proxima.carregando && !proxima.erro && (
         <>
-          <div className={styles.topo}>
-            <section className={styles.destaque} aria-labelledby="titulo-proxima-fatura">
-              <h2 id="titulo-proxima-fatura" className={styles.destaqueRotulo}>
-                Próxima fatura
-              </h2>
+          <Colunas>
+            <Painel titulo="Próxima fatura">
               {proximaFatura ? (
-                <>
-                  <strong className={styles.valor}>{formatarMoeda(proximaFatura.valor)}</strong>
-                  <span className={styles.referencia}>
+                <div className={styles.proxima}>
+                  <div className={styles.valorESituacao}>
+                    <strong className={styles.valor}>{formatarMoeda(proximaFatura.valor)}</strong>
+                    {proximaFatura.status === 'EM_ATRASO' ? (
+                      <Badge tone="danger" icon="alert">
+                        Em atraso
+                      </Badge>
+                    ) : (
+                      <Badge tone="warning">A pagar</Badge>
+                    )}
+                  </div>
+                  <span>
                     {referenciaDaFatura(proximaFatura)} · vence em <strong>{formatarData(proximaFatura.dataVencimento)}</strong>
                   </span>
-                  <span className={`${styles.situacao} ${proximaFatura.status === 'EM_ATRASO' ? styles.atrasada : ''}`}>
-                    {proximaFatura.status === 'EM_ATRASO' ? 'Em atraso' : 'A pagar'}
-                  </span>
                   {proximaFatura.acoes.includes('PAGAR') && (
-                    <div className={styles.pagarLinha}>
+                    <div className={styles.pagar}>
                       <Button
-                        className={styles.pagar}
+                        variant="primary"
                         icon="card"
                         onClick={() => setPagando(proximaFatura)}
                         aria-label={`Pagar fatura ${referenciaDaFatura(proximaFatura)} com PIX ou boleto`}
@@ -115,14 +125,11 @@ export function PlanoEFaturas() {
                       <span className={styles.dica}>PIX ou boleto, com confirmação automática.</span>
                     </div>
                   )}
-                </>
+                </div>
               ) : (
-                <p className={styles.emDia}>
-                  <Icon name="check" size={18} strokeWidth={2.5} />
-                  Nenhuma fatura em aberto. Tudo em dia.
-                </p>
+                <PainelVazio>Nenhuma fatura em aberto. Tudo em dia.</PainelVazio>
               )}
-            </section>
+            </Painel>
 
             <Painel titulo="Sua assinatura">
               <EstadoDashboard
@@ -138,7 +145,7 @@ export function PlanoEFaturas() {
                       {
                         rotulo: 'Situação',
                         valor: (
-                          <Badge tone={assinatura.dados.ativa ? 'success' : 'danger'} icon={assinatura.dados.ativa ? 'check' : undefined}>
+                          <Badge tone={assinatura.dados.ativa ? 'success' : 'danger'}>
                             {assinatura.dados.ativa ? 'Ativa' : 'Suspensa'}
                           </Badge>
                         ),
@@ -156,47 +163,33 @@ export function PlanoEFaturas() {
                       },
                     ]}
                   />
-                  <p className={styles.aviso}>
-                    <Icon name="info" size={15} />
-                    Fatura em atraso pode levar à suspensão do acesso da escola.
-                  </p>
+                  <p className={styles.nota}>Fatura em atraso pode levar à suspensão do acesso da escola.</p>
                 </>
               )}
             </Painel>
-          </div>
+          </Colunas>
 
-          <section
-            ref={topo}
-            className={tabela.cartao}
-            aria-labelledby="titulo-faturas-anteriores"
-            aria-busy={anteriores.atualizando}
-          >
-            <h2 id="titulo-faturas-anteriores" className={styles.titulo}>
-              Faturas anteriores
-            </h2>
-            {anteriores.carregando ? (
-              <p className={tabela.vazio} role="status">
-                Carregando as faturas anteriores…
-              </p>
-            ) : anteriores.erro ? (
-              <div className={tabela.vazio}>
-                <p role="alert">{anteriores.erro}</p>
-                <Button size="sm" onClick={recarregarAnteriores}>
-                  Tentar novamente
-                </Button>
-              </div>
-            ) : daPagina.length === 0 ? (
-              <p className={tabela.vazio}>Nenhuma fatura anterior.</p>
-            ) : (
-              <div className={tabela.rolagem}>
-                <table className={tabela.tabela}>
+          <Painel titulo="Faturas anteriores">
+            <Moldura ref={topo} aria-busy={anteriores.atualizando}>
+              {anteriores.carregando ? (
+                <Estado tipo="carregando">Carregando as faturas anteriores…</Estado>
+              ) : anteriores.erro ? (
+                <Estado tipo="erro" onTentarDeNovo={recarregarAnteriores}>
+                  {anteriores.erro}
+                </Estado>
+              ) : daPagina.length === 0 ? (
+                <Estado tipo="vazio">Nenhuma fatura anterior.</Estado>
+              ) : (
+                <Tabela>
                   <thead>
                     <tr>
                       <th scope="col">Referência</th>
                       <th scope="col">Vencimento</th>
-                      <th scope="col">Valor</th>
+                      <th scope="col" className={t.numero}>
+                        Valor
+                      </th>
                       <th scope="col">Situação</th>
-                      <th scope="col" className={tabela.acao}>
+                      <th scope="col" className={t.acoes}>
                         Comprovante
                       </th>
                     </tr>
@@ -204,45 +197,40 @@ export function PlanoEFaturas() {
                   <tbody>
                     {daPagina.map((f) => (
                       <tr key={f.id}>
-                        <td className={tabela.colPrincipal}>
-                          <span className={tabela.descricao}>{referenciaDaFatura(f)}</span>
-                        </td>
-                        <td className={tabela.nowrap} data-rotulo="Vencimento">
+                        <td className={t.principal}>{referenciaDaFatura(f)}</td>
+                        <td className={t.semQuebra} data-rotulo="Vencimento">
                           {formatarData(f.dataVencimento)}
                         </td>
-                        <td className={`${tabela.nowrap} ${styles.valorLinha}`} data-rotulo="Valor">
+                        <td className={t.numero} data-rotulo="Valor">
                           {formatarMoeda(f.pagamento?.valorPago ?? f.valor)}
                         </td>
                         <td data-rotulo="Situação">
                           {f.status === 'PAGA' ? (
-                            <Badge tone="success" icon="check">
-                              Paga
-                            </Badge>
+                            <Badge tone="success">Paga</Badge>
                           ) : (
                             <Badge tone="neutral">Cancelada</Badge>
                           )}
                         </td>
-                        <td className={tabela.acao}>
+                        <td className={t.acoes}>
                           {f.acoes.includes('VER_COMPROVANTE') ? (
-                            <button
-                              type="button"
-                              className={styles.link}
+                            <Button
+                              size="sm"
                               onClick={() => setComprovanteDe(f.id)}
                               aria-label={`Ver comprovante de ${referenciaDaFatura(f)}`}
                             >
                               Ver comprovante
-                            </button>
+                            </Button>
                           ) : (
-                            <span className={tabela.secundario}>—</span>
+                            <span className={t.secundario}>—</span>
                           )}
                         </td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+                </Tabela>
+              )}
+            </Moldura>
+          </Painel>
           {paginacao && !anteriores.erro && (
             <Paginacao
               paginacao={paginacao}

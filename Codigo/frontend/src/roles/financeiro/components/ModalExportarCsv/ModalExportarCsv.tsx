@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../components/ui/Button/Button'
+import { Opcoes } from '../../../../components/ui/Filtros/Filtros'
 import { rotuloDoPeriodo } from '../../../../components/formulario/CampoData/datas'
 import type { Periodo } from '../../../../components/formulario/CampoPeriodo/CampoPeriodo'
 import { Modal, ModalAlerta } from '../../../../components/modal/Modal/Modal'
@@ -86,47 +88,37 @@ export function ModalExportarCsv({ periodo, onFechar }: ModalExportarCsvProps) {
       <div className={styles.corpo}>
         <fieldset className={styles.grupo}>
           <legend className={styles.legenda}>O que entra no arquivo</legend>
-          <div className={styles.conjuntos}>
-            {CONJUNTOS.map((conjunto) => {
-              const marcado = conjuntos.includes(conjunto.valor)
-              return (
-                <label key={conjunto.valor} className={`${styles.conjunto} ${marcado ? styles.conjuntoMarcado : ''}`}>
-                  <input type="checkbox" checked={marcado} onChange={() => alternarConjunto(conjunto.valor)} />
-                  <span className={styles.textoConjunto}>
-                    <strong>{conjunto.rotulo}</strong>
-                    <span>{conjunto.descricao}</span>
-                  </span>
-                </label>
-              )
-            })}
-          </div>
-          {conjuntos.length === 0 && <p className={styles.aviso}>Escolha ao menos um conjunto de dados.</p>}
-        </fieldset>
-
-        <div className={styles.grupo} role="group" aria-labelledby="separador-csv">
-          <span id="separador-csv" className={styles.legenda}>
-            Separador das colunas
-          </span>
-          <div className={styles.separadores}>
-            {SEPARADORES.map((opcao) => (
-              <button
-                key={opcao.valor}
-                type="button"
-                aria-pressed={separador === opcao.valor}
-                className={`${styles.separador} ${separador === opcao.valor ? styles.separadorAtivo : ''}`}
-                onClick={() => escolherSeparador(opcao.valor)}
-              >
-                {opcao.rotulo}
-              </button>
+          <div>
+            {CONJUNTOS.map((conjunto) => (
+              <label key={conjunto.valor} className={styles.conjunto}>
+                <input
+                  type="checkbox"
+                  checked={conjuntos.includes(conjunto.valor)}
+                  onChange={() => alternarConjunto(conjunto.valor)}
+                />
+                <span className={styles.textoConjunto}>
+                  <strong>{conjunto.rotulo}</strong>
+                  <span>{conjunto.descricao}</span>
+                </span>
+              </label>
             ))}
           </div>
+          {conjuntos.length === 0 && <p className={styles.vazio}>Escolha ao menos um conjunto de dados.</p>}
+        </fieldset>
+
+        <div>
+          <span className={styles.legenda} aria-hidden="true">
+            Separador das colunas
+          </span>
+          <Opcoes
+            rotulo="Separador das colunas"
+            opcoes={SEPARADORES}
+            valor={separador}
+            onChange={escolherSeparador}
+          />
         </div>
 
-        {arquivoGerado && (
-          <p className={styles.gerado} role="status">
-            Arquivo gerado: {arquivoGerado}
-          </p>
-        )}
+        {arquivoGerado && <Aviso tom="sucesso">Arquivo gerado: {arquivoGerado}</Aviso>}
         {erro && <ModalAlerta>{erro}</ModalAlerta>}
       </div>
     </Modal>

@@ -1,162 +1,62 @@
 .detalhe {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding-top: 20px;
-}
-
-.campos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 16px 24px;
-  margin: 0;
-}
-
-.campo {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.campo dt {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  color: var(--color-text-subtle);
-}
-
-.campo dd {
-  margin: 0;
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--color-text);
-  overflow-wrap: anywhere;
-}
-
-.infoPagamento {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: var(--color-success-bg);
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--color-success);
-}
-
-.avisoAposCancelamento {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: var(--color-warning-bg);
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--color-warning);
+  gap: 16px;
 }
 
 .tituloAndamento {
-  margin: 0 0 10px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  color: var(--color-text-subtle);
+  margin-bottom: 4px;
+  font-size: var(--texto-md);
+  font-weight: 600;
 }
 
 .andamento {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13.5px;
-  font-weight: 600;
 }
 
 .andamento li {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
+/* O visto da etapa feita ou o número da que falta. */
 .marcador {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.feita,
-.atual {
-  color: var(--color-text);
+  justify-content: center;
+  width: 16px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .feita .marcador {
-  background: var(--color-success-bg);
   color: var(--color-success);
 }
 
-.atual .marcador {
-  border: 1.5px solid var(--color-warning);
-  color: var(--color-warning);
+.atual {
+  font-weight: 600;
 }
 
 .futura {
-  color: var(--color-text-subtle);
-}
-
-.futura .marcador {
-  border: 1.5px solid currentColor;
-}
-
-.avisoBloqueio {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: var(--color-warning-bg);
-  font-size: 13.5px;
-  font-weight: 600;
   color: var(--color-text-muted);
 }
 
 .acoes {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-}
-
-.avisoSandbox {
-  font-size: 13.5px;
-  color: var(--color-text-muted);
-}
-
-.erroSandbox {
-  font-size: 13.5px;
-  color: var(--color-danger);
+  gap: 8px;
 }
 
 @media (max-width: 640px) {
-  .campos {
-    grid-template-columns: 1fr 1fr;
-  }
-
   .acoes > * {
     flex: 1 1 100%;
-    justify-content: center;
-    /* Rótulo longo ("Simular pagamento no Sandbox") quebra em vez de vazar do card. */
+    /* Rótulo longo ("Simular pagamento no Sandbox") quebra em vez de vazar da linha. */
     min-width: 0;
     white-space: normal;
   }

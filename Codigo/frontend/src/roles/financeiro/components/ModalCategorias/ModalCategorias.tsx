@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Button } from '../../../../components/ui/Button/Button'
+import { Campo } from '../../../../components/formulario/Campo/Campo'
 import { Modal } from '../../../../components/modal/Modal/Modal'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
+import { Button } from '../../../../components/ui/Button/Button'
 import { ApiError } from '../../../../services/api'
 import { criarCategoriaDespesa } from '../../../../services/financeiro/despesaService'
 import type { CategoriaDespesa } from '../../../../types/financeiro/despesa'
@@ -71,36 +73,30 @@ export function ModalCategorias({ categorias, onCriada, onFechar }: ModalCategor
         </>
       }
     >
-      <ul className={styles.lista} aria-label="Categorias da escola">
-        {ordenadas.map((categoria) => (
-          <li key={categoria.id}>{categoria.nome}</li>
-        ))}
-      </ul>
-      <label htmlFor="nova-categoria" className={styles.rotulo}>
-        Nova categoria
-      </label>
-      <input
-        id="nova-categoria"
-        className={styles.campo}
-        maxLength={MAX_NOME}
-        placeholder="Ex.: Transporte"
-        value={nome}
-        aria-invalid={erro !== null}
-        onChange={(e) => {
-          setNome(e.target.value)
-          setErro(null)
-        }}
-      />
-      {erro && (
-        <p className={styles.erro} role="alert">
-          {erro}
-        </p>
-      )}
-      {sucesso && (
-        <p className={styles.sucesso} role="status">
-          {sucesso}
-        </p>
-      )}
+      <div className={styles.conteudo}>
+        <ul className={styles.lista} aria-label="Categorias da escola">
+          {ordenadas.map((categoria) => (
+            <li key={categoria.id}>{categoria.nome}</li>
+          ))}
+        </ul>
+        <Campo label="Nova categoria">
+          {(campo) => (
+            <input
+              {...campo}
+              maxLength={MAX_NOME}
+              placeholder="Ex.: Transporte"
+              value={nome}
+              aria-invalid={erro !== null}
+              onChange={(e) => {
+                setNome(e.target.value)
+                setErro(null)
+              }}
+            />
+          )}
+        </Campo>
+        {erro && <Aviso tom="erro">{erro}</Aviso>}
+        {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
+      </div>
     </Modal>
   )
 }

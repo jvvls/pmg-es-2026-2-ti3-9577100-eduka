@@ -115,9 +115,9 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-/** Receitas, despesas e saldo na linha do mês (ou do "Total"). */
-function valoresDoMes(painel: HTMLElement, mes: string): (string | null)[] {
-  const linha = within(painel).getByRole('rowheader', { name: mes }).closest('tr') as HTMLElement
+/** As células da linha com este título (um mês, o "Total" ou uma forma de pagamento). */
+function valoresDaLinha(painel: HTMLElement, titulo: string): (string | null)[] {
+  const linha = within(painel).getByRole('rowheader', { name: titulo }).closest('tr') as HTMLElement
   return within(linha).getAllByRole('cell').map((celula) => celula.textContent)
 }
 
@@ -148,9 +148,9 @@ describe('Relatórios financeiros', () => {
 
     const painel = await screen.findByRole('region', { name: 'Receitas e despesas no período' })
     expect(within(painel).getByRole('columnheader', { name: 'Saldo' })).toBeInTheDocument()
-    expect(valoresDoMes(painel, 'Setembro de 2026')).toEqual([600, 0, 600].map(formatarMoeda))
+    expect(valoresDaLinha(painel, 'Setembro de 2026')).toEqual([600, 0, 600].map(formatarMoeda))
     // O recebido, as despesas pagas e a soma dos saldos.
-    expect(valoresDoMes(painel, 'Total')).toEqual([1000, 400, 600].map(formatarMoeda))
+    expect(valoresDaLinha(painel, 'Total')).toEqual([1000, 400, 600].map(formatarMoeda))
   })
 
   it('mostra as formas de pagamento com a baixa manual e sem "Comprovante enviado"', async () => {
@@ -160,8 +160,7 @@ describe('Relatórios financeiros', () => {
     const painel = await screen.findByRole('region', { name: 'Formas de pagamento' })
     expect(within(painel).getByText('PIX')).toBeInTheDocument()
     expect(within(painel).getByText('Boleto')).toBeInTheDocument()
-    expect(within(painel).getByText('Baixa manual')).toBeInTheDocument()
-    expect(within(painel).getByText(`${reais(100)} · 10%`)).toBeInTheDocument()
+    expect(valoresDaLinha(painel, 'Baixa manual')).toEqual([formatarMoeda(100), '10%'])
     expect(screen.queryByText(/Comprovante enviado/)).not.toBeInTheDocument()
   })
 
@@ -209,7 +208,8 @@ describe('Relatórios financeiros', () => {
     expect(await screen.findByText('Nenhum dinheiro entrou ou saiu neste período.')).toBeInTheDocument()
     expect(screen.getByText('Nenhuma cobrança vence neste período.')).toBeInTheDocument()
     expect(screen.getByText('Nada venceu no período')).toBeInTheDocument()
-    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    // Sobra só a tabela das formas de pagamento, que lista todas as formas mesmo zeradas.
+    expect(screen.getByRole('table')).toHaveAccessibleName('Formas de pagamento')
   })
 
   it('mostra um recebido negativo com o sinal',async () => {
@@ -225,7 +225,7 @@ describe('Relatórios financeiros', () => {
     abrir()
 
     const painel = await screen.findByRole('region', { name: 'Receitas e despesas no período' })
-    expect(valoresDoMes(painel, 'Setembro de 2026')).toEqual([-50, 0, -50].map(formatarMoeda))
+    expect(valoresDaLinha(painel, 'Setembro de 2026')).toEqual([-50, 0, -50].map(formatarMoeda))
     const formas = screen.getByRole('region', { name: 'Formas de pagamento' })
     expect(within(formas).getByRole('meter')).toHaveAttribute('aria-valuetext', '—')
   })
