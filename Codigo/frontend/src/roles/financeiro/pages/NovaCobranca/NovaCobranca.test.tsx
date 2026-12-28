@@ -51,6 +51,7 @@ function abrirTela(url = '/financeiro/cobrancas/nova') {
     [
       { path: '/financeiro/cobrancas/nova', element: <NovaCobranca /> },
       { path: '/financeiro/cobrancas', element: <p>Lista de cobranças</p> },
+      { path: '/login', element: <p>Tela de login</p> },
     ],
     { initialEntries: [url] },
   )
@@ -192,6 +193,23 @@ describe('NovaCobranca', () => {
       await userEvent.click(screen.getByRole('link', { name: 'Voltar' }))
       await userEvent.click(await screen.findByRole('button', { name: 'Sair sem salvar' }))
       expect(await screen.findByText('Lista de cobranças')).toBeInTheDocument()
+    })
+
+    it('com algo preenchido, o "Sair" da conta pergunta antes de encerrar a sessão', async () => {
+      backend([])
+      abrirTela()
+      await userEvent.type(await screen.findByLabelText(/Valor/), '420')
+
+      await userEvent.click(screen.getByRole('button', { name: 'Sair' }))
+      const pergunta = await screen.findByRole('dialog', { name: 'Sair sem salvar?' })
+      await userEvent.click(within(pergunta).getByRole('button', { name: 'Continuar editando' }))
+      expect(screen.getByLabelText(/Valor/)).toHaveValue('420')
+      expect(localStorage.getItem('eduka.accessToken')).not.toBeNull()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Sair' }))
+      await userEvent.click(await screen.findByRole('button', { name: 'Sair sem salvar' }))
+      expect(await screen.findByText('Tela de login')).toBeInTheDocument()
+      expect(localStorage.getItem('eduka.accessToken')).toBeNull()
     })
 
     it('sem mexer em nada, volta direto', async () => {

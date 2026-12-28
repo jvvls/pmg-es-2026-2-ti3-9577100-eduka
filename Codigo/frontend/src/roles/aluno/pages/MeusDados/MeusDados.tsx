@@ -129,9 +129,12 @@ export function MeusDados() {
 
             <Painel titulo="Responsáveis">
               <Responsaveis aluno={aluno} />
-              <p className={styles.aviso}>
-                Algum dado seu ou dos responsáveis mudou? Use “Pedir correção de dados” lá em cima.
-              </p>
+              {/* Com um pedido em aberto, o botão dá lugar ao aviso do topo. */}
+              {!pedido && (
+                <p className={styles.aviso}>
+                  Algum dado seu ou dos responsáveis mudou? Use “Pedir correção de dados” lá em cima.
+                </p>
+              )}
             </Painel>
           </Colunas>
 

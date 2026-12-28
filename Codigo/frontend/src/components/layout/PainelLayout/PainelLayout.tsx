@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 import logoEduka from '../../../assets/eduka-logo.svg'
+import { pedirSaidaDaConta } from '../../../hooks/useConfirmarSaida'
 import { useSaidaPorSuspensao } from '../../../hooks/useSaidaPorSuspensao'
 import { paths } from '../../../routes/paths'
 import { EVENTO_MODULO_NAO_CONTRATADO } from '../../../services/api'
@@ -148,10 +149,13 @@ export function PainelLayout({
   }
 
   // JWT e stateless: basta descartar o token local. replace impede que o
-  // "voltar" reabra o painel.
+  // "voltar" reabra o painel. Com algo por salvar, a tela pergunta antes.
   function sair() {
-    limparSessao()
-    navigate(rotaSaida, { replace: true })
+    fecharMenu()
+    pedirSaidaDaConta(() => {
+      limparSessao()
+      navigate(rotaSaida, { replace: true })
+    })
   }
 
   function renderizarItem(item: ItemMenu) {

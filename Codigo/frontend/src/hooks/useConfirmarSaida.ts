@@ -2,9 +2,21 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useBlocker } from 'react-router'
 import { obterToken } from '../services/acesso/authService'
 
+const EVENTO_SAIR_DA_CONTA = 'eduka:sair-da-conta'
+
 /**
- * Pede confirmação antes de perder o que não foi salvo: ao sair da tela, ao
- * fechar a aba e nas trocas dentro da própria tela (passadas por `trocar`).
+ * O "Sair" da conta: roda `sair` na hora ou, com algo por salvar na tela, só
+ * depois da confirmação.
+ */
+export function pedirSaidaDaConta(sair: () => void) {
+  const livre = window.dispatchEvent(new CustomEvent(EVENTO_SAIR_DA_CONTA, { cancelable: true, detail: sair }))
+  if (livre) sair()
+}
+
+/**
+ * Pede confirmação antes de perder o que não foi salvo: ao sair da tela ou da
+ * conta, ao fechar a aba e nas trocas dentro da própria tela (passadas por
+ * `trocar`).
  */
 export function useConfirmarSaida() {
   const [pendente, setEstado] = useState(false)
@@ -14,8 +26,8 @@ export function useConfirmarSaida() {
     pendenteAgora.current = novo
     setEstado(novo)
   }, [])
-  // O "Sair" da conta já apagou a sessão antes de navegar: esse não é
-  // bloqueado, ou "Continuar editando" deixaria a tela sem sessão.
+  // Sem sessão não bloqueia: o "Sair" já perguntou antes de apagá-la (abaixo),
+  // e "Continuar editando" deixaria a tela sem sessão.
   const blocker = useBlocker(
     ({ currentLocation, nextLocation, historyAction }) =>
       pendenteAgora.current &&
@@ -32,6 +44,20 @@ export function useConfirmarSaida() {
     window.addEventListener('beforeunload', avisar)
     return () => window.removeEventListener('beforeunload', avisar)
   }, [pendente])
+
+  useEffect(() => {
+    function aoSairDaConta(evento: Event) {
+      if (!pendenteAgora.current) return
+      evento.preventDefault()
+      const sair = (evento as CustomEvent<() => void>).detail
+      setAoDescartar(() => () => {
+        setPendente(false)
+        sair()
+      })
+    }
+    window.addEventListener(EVENTO_SAIR_DA_CONTA, aoSairDaConta)
+    return () => window.removeEventListener(EVENTO_SAIR_DA_CONTA, aoSairDaConta)
+  }, [setPendente])
 
   function trocar(acao: () => void) {
     if (!pendente) return acao()
