@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Campo } from '../../../../components/formulario/Campo/Campo'
 import { Button } from '../../../../components/ui/Button/Button'
 import { Modal } from '../../../../components/modal/Modal/Modal'
 import { ApiError } from '../../../../services/api'
@@ -63,22 +64,22 @@ export function ModalCorrecaoDados({ onEnviado, onFechar }: ModalCorrecaoDadosPr
         </>
       }
     >
-      <label htmlFor="correcao-mensagem" className={styles.rotulo}>
-        O que está errado?
-      </label>
-      <textarea
-        id="correcao-mensagem"
-        className={styles.campo}
-        rows={5}
-        maxLength={MAX_MENSAGEM}
-        placeholder="Ex.: meu telefone mudou para (31) 99999-0000."
-        value={mensagem}
-        aria-invalid={erro !== null}
-        onChange={(e) => {
-          setMensagem(e.target.value)
-          setErro(null)
-        }}
-      />
+      <Campo label="O que está errado?" largo>
+        {(campo) => (
+          <textarea
+            {...campo}
+            rows={5}
+            maxLength={MAX_MENSAGEM}
+            placeholder="Ex.: meu telefone mudou para (31) 99999-0000."
+            value={mensagem}
+            aria-invalid={erro !== null}
+            onChange={(e) => {
+              setMensagem(e.target.value)
+              setErro(null)
+            }}
+          />
+        )}
+      </Campo>
       <span className={styles.contador}>
         {mensagem.length}/{MAX_MENSAGEM}
       </span>

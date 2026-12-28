@@ -461,7 +461,7 @@ describe('Chamada', () => {
     expect(await within(historico).findByText('3 aulas · frequência média 83%')).toBeInTheDocument()
     expect(within(historico).getByRole('heading', { name: 'Novembro 2026 · 2 aulas' })).toBeInTheDocument()
     const dia23 = within(historico).getByRole('button', { name: 'Abrir a aula de 23/11/2026' })
-    expect(dia23).toHaveTextContent('23Seg')
+    expect(dia23).toHaveTextContent('23/11Seg')
     expect(dia23).toHaveAccessibleDescription('Frações equivalentesTodos presentes')
     expect(within(historico).getByRole('button', { name: 'Abrir a aula de 18/11/2026' })).toHaveTextContent('1 falta')
     // Outubro só vem ao pedir, mês a mês.

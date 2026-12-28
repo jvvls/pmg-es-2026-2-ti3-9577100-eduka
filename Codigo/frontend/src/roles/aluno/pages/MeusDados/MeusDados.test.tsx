@@ -106,7 +106,7 @@ describe('MeusDados', () => {
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
   })
 
-  it('mostra todas as turmas no carrossel, cada uma com as disciplinas e os professores', async () => {
+  it('mostra as turmas, cada uma com as disciplinas e os professores', async () => {
     abrir({ status: 204 }, undefined, { corpo: TURMAS })
 
     // O resumo do topo mostra a turma que o aluno está cursando.
@@ -135,36 +135,24 @@ describe('MeusDados', () => {
     expect(anterior).toHaveTextContent(/rui lima · 80 h/i)
   })
 
-  it('navega entre as turmas pelas setas e pelos indicadores', async () => {
+  it('mostra todas as turmas de uma vez, sem setas', async () => {
     abrir({ status: 204 }, undefined, { corpo: TURMAS })
 
-    const carrossel = await screen.findByRole('region', { name: 'Minhas turmas' })
-    const anterior = await within(carrossel).findByRole('button', { name: 'Turma anterior' })
-    const proxima = within(carrossel).getByRole('button', { name: 'Próxima turma' })
-    expect(within(carrossel).getByText('1 de 2')).toBeInTheDocument()
-    expect(anterior).toBeDisabled()
-
-    await userEvent.click(proxima)
-    expect(within(carrossel).getByText('2 de 2')).toBeInTheDocument()
-    expect(proxima).toBeDisabled()
-    expect(within(carrossel).getByRole('button', { name: 'Ir para a turma 1º ano A' })).toHaveAttribute(
-      'aria-current',
-      'true',
-    )
-
-    await userEvent.click(within(carrossel).getByRole('button', { name: 'Ir para a turma 2º ano A' }))
-    expect(within(carrossel).getByText('1 de 2')).toBeInTheDocument()
+    const secao = await screen.findByRole('region', { name: 'Minhas turmas' })
+    expect(await within(secao).findAllByRole('article')).toHaveLength(2)
+    expect(within(secao).getByText(/^2 turmas com as disciplinas/)).toBeInTheDocument()
+    expect(within(secao).queryByRole('button')).not.toBeInTheDocument()
   })
 
-  it('com uma turma só, o carrossel não mostra setas', async () => {
+  it('com uma turma só, mostra só ela', async () => {
     abrir({ status: 204 }, undefined, { corpo: [TURMAS[0]] })
 
-    const carrossel = await screen.findByRole('region', { name: 'Minhas turmas' })
-    expect(await within(carrossel).findByRole('article', { name: 'Turma 2º ano A' })).toBeInTheDocument()
-    expect(within(carrossel).queryByRole('button', { name: 'Próxima turma' })).not.toBeInTheDocument()
+    const secao = await screen.findByRole('region', { name: 'Minhas turmas' })
+    expect(await within(secao).findByRole('article', { name: 'Turma 2º ano A' })).toBeInTheDocument()
+    expect(within(secao).getAllByRole('article')).toHaveLength(1)
   })
 
-  it('sem matrícula, o carrossel diz que ainda não há turma', async () => {
+  it('sem matrícula, a seção diz que ainda não há turma', async () => {
     abrir({ status: 204 })
 
     const carrossel = await screen.findByRole('region', { name: 'Minhas turmas' })

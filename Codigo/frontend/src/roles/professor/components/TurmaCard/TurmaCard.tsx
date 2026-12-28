@@ -1,6 +1,5 @@
 import { Badge } from '../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../components/ui/Button/Button'
-import { Icon } from '../../../../components/ui/Icon/Icon'
 import type { AvaliacaoResumo } from '../../../../types/dashboard/dashboard'
 import { descreverHorarios } from '../../../../types/academico/horario'
 import { ROTULOS_TURNO, type TurmaDoProfessor } from '../../../../types/academico/turmaProfessor'
@@ -24,13 +23,24 @@ export function TurmaCard({ turma, pendentes = [], onLancarNotas, onCriarAvaliac
   const quantidade = turma.disciplinas.length
 
   return (
-    <article className={`${styles.card} ${turma.ativa ? '' : styles.inativa}`}>
+    <article className={`${styles.turma} ${turma.ativa ? '' : styles.inativa}`}>
       <header className={styles.topo}>
         <div className={styles.titulo}>
           <h2 className={styles.nome}>{turma.nome}</h2>
           {turma.codigo && <span className={styles.codigo}>{turma.codigo}</span>}
+          {turma.ativa ? <Badge tone="success">Ativa</Badge> : <Badge tone="neutral">Encerrada</Badge>}
         </div>
-        {turma.ativa ? <Badge tone="success">Ativa</Badge> : <Badge tone="neutral">Encerrada</Badge>}
+        <div className={styles.acoes}>
+          <Button size="sm" onClick={() => onLancarNotas(turma)}>
+            Lançar notas
+          </Button>
+          <Button size="sm" onClick={() => onCriarAvaliacao(turma)}>
+            Criar avaliação
+          </Button>
+          <Button size="sm" onClick={() => onVerAlunos(turma)}>
+            Ver alunos
+          </Button>
+        </div>
       </header>
 
       <dl className={styles.detalhes}>
@@ -48,46 +58,26 @@ export function TurmaCard({ turma, pendentes = [], onLancarNotas, onCriarAvaliac
         </div>
       </dl>
 
-      <div className={styles.disciplinas}>
-        <h3 className={styles.rotulo}>
-          {quantidade === 1 ? 'Sua disciplina' : `Suas disciplinas (${quantidade})`}
-        </h3>
-        <ul>
-          {turma.disciplinas.map((disciplina) => {
-            const aLancar = pendentes.filter((p) => p.disciplinaId === disciplina.id).length
-            return (
-              <li key={disciplina.id} className={styles.disciplina}>
-                <span className={styles.icone} aria-hidden="true">
-                  <Icon name="book" size={15} />
-                </span>
-                <span className={styles.disciplinaNome}>
-                  {disciplina.nome}
-                  {disciplina.codigo && <small> · {disciplina.codigo}</small>}
-                  <small className={styles.horario}>{descreverHorarios(disciplina.horarios) ?? 'Horário a definir'}</small>
-                  {aLancar > 0 && (
-                    <small className={styles.pendente}>
-                      {aLancar} {plural(aLancar, 'avaliação com nota a lançar', 'avaliações com nota a lançar')}
-                    </small>
-                  )}
-                </span>
-                <span className={styles.carga}>{disciplina.cargaHoraria} h</span>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-
-      <div className={styles.acoes}>
-        <Button size="sm" variant="primary" icon="edit" onClick={() => onLancarNotas(turma)}>
-          Lançar notas
-        </Button>
-        <Button size="sm" icon="plus" onClick={() => onCriarAvaliacao(turma)}>
-          Criar avaliação
-        </Button>
-        <Button size="sm" icon="users" onClick={() => onVerAlunos(turma)}>
-          Ver alunos
-        </Button>
-      </div>
+      <h3 className={styles.rotulo}>{quantidade === 1 ? 'Sua disciplina' : `Suas disciplinas (${quantidade})`}</h3>
+      <ul className={styles.disciplinas}>
+        {turma.disciplinas.map((disciplina) => {
+          const aLancar = pendentes.filter((p) => p.disciplinaId === disciplina.id).length
+          return (
+            <li key={disciplina.id} className={styles.disciplina}>
+              <span className={styles.disciplinaNome}>
+                {disciplina.nome}
+                {disciplina.codigo && <small> · {disciplina.codigo}</small>}
+              </span>
+              <span className={styles.horario}>{descreverHorarios(disciplina.horarios) ?? 'Horário a definir'}</span>
+              <span className={styles.pendente}>
+                {aLancar > 0 &&
+                  `${aLancar} ${plural(aLancar, 'avaliação com nota a lançar', 'avaliações com nota a lançar')}`}
+              </span>
+              <span className={styles.carga}>{disciplina.cargaHoraria} h</span>
+            </li>
+          )
+        })}
+      </ul>
     </article>
   )
 }

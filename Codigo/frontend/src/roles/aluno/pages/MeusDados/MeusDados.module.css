@@ -1,396 +1,83 @@
-.pagina {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.estado {
+  padding: 8px 0;
 }
 
-/* ---- Resumo do perfil: uma faixa larga em vez da coluna alta de antes ---- */
-
-/* Nome e ação na primeira linha; a turma atual numa linha própria embaixo. */
 .perfil {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px 24px;
-  padding: 22px 24px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(90% 140% at 0% 0%, var(--color-primary-soft) 0%, transparent 55%),
-    var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .identidade {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  min-width: 0;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
 }
 
-.avatar {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 68px;
-  height: 68px;
-  border-radius: 20px;
-  background: var(--color-veil);
-  color: var(--color-primary-text);
-  font-family: var(--font-display);
-  font-size: 25px;
-  font-weight: 900;
-  box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.8),
-    0 4px 12px rgba(150, 103, 224, 0.15);
-}
-
-.identidadeTexto {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.nomeAluno {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 900;
-  letter-spacing: -0.3px;
-  color: var(--color-text);
-  word-break: break-word;
-}
-
-.identidadeLinha {
+.nomeLinha {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 4px 10px;
 }
 
-.matricula {
-  font-size: 13.5px;
-  color: var(--color-text-subtle);
+.nome {
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
+.matricula,
 .login {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 6px;
-  font-size: 13px;
   color: var(--color-text-muted);
-  word-break: break-word;
 }
 
 .login strong {
-  font-weight: 700;
   color: var(--color-text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
-.login svg {
-  flex-shrink: 0;
-  color: var(--color-primary-text);
-}
-
-/* Turma atual em quatro blocos lado a lado, separados do nome por uma linha. */
-.resumoAcademico {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px 18px;
-  margin: 0;
-  padding-top: 18px;
-  border-top: 1px solid var(--color-border);
-}
-
-.infoResumo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.infoIcone {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: var(--color-mist);
-  color: var(--color-primary-text);
-}
-
-.infoValor {
-  margin: 0;
-  font-size: 14.5px;
-  font-weight: 800;
-  color: var(--color-text);
-  word-break: break-word;
-}
-
-.acaoCorrecao {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.pedidoCorrecao {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 260px;
-  padding: 8px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-warning-bg);
+.pedido {
+  max-width: 360px;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--texto-sm);
 }
 
-.pedidoCorrecao svg {
-  flex-shrink: 0;
-  color: var(--color-warning);
-}
-
-/* ---- Dados pessoais à esquerda; responsáveis e acesso empilhados ao lado ---- */
-
-.grade {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
-  align-items: stretch;
-  gap: 20px;
-}
-
-.cartao {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-  padding: 22px 24px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
-}
-
-.tituloCartao {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 900;
-  color: var(--color-text);
-}
-
-.tituloIcone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  background: var(--color-veil);
-  color: var(--color-primary-text);
-}
-
-/* Seis colunas para encaixar campos curtos lado a lado e dar a linha toda ao e-mail. */
-.gridCampos {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-}
-
-.span2 {
-  grid-column: span 2;
-}
-
-.span3 {
-  grid-column: span 3;
-}
-
-.span4 {
-  grid-column: span 4;
-}
-
-.span6 {
-  grid-column: 1 / -1;
-}
-
-
-.listaCampos {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-}
-
-.campo {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: rgba(247, 244, 253, 0.75);
-  border: 1px solid rgba(235, 217, 252, 0.85);
-  transition:
-    border-color 0.15s,
-    background-color 0.15s;
-}
-
-.campo:hover {
-  background: rgba(242, 235, 251, 0.95);
-  border-color: var(--color-mauve);
-}
-
-.campoRotulo {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  color: var(--color-text-subtle);
-}
-
-.campoValor {
-  margin: 0;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--color-text);
-  word-break: break-word;
+/* O divisor separa o cabeçalho da seção dos dados. */
+.dados,
+.identidade + dl {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
 }
 
 .responsaveis {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
   margin: 0;
   padding: 0;
+  border-bottom: 1px solid var(--color-border);
   list-style: none;
 }
 
-.responsavel + .responsavel {
-  padding-top: 14px;
+.responsaveis li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
   border-top: 1px solid var(--color-border);
 }
 
-.responsavelTopo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
+.responsaveis strong {
+  font-weight: 600;
 }
 
-.responsavelAvatar {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: var(--color-mist);
-  color: var(--color-primary-text);
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 900;
-}
-
-.responsavelNome {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.responsavelNome strong {
-  font-size: 14.5px;
-  color: var(--color-text);
-  word-break: break-word;
-}
-
-.responsavelNome span {
-  font-size: 12.5px;
-  color: var(--color-text-muted);
-}
-
-.semDado {
-  font-size: 14px;
+.parentesco {
   color: var(--color-text-muted);
 }
 
 .aviso {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin-top: auto;
-  font-size: 12.5px;
+  margin-top: 12px;
   color: var(--color-text-muted);
-}
-
-.aviso svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--color-primary-text);
-}
-
-/* Carregando ou erro, no mesmo card de vidro das outras telas do aluno. */
-.mensagem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 36px 20px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow-sm);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-@media (max-width: 900px) {
-  .grade {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .perfil {
-    grid-template-columns: 1fr;
-    padding: 18px 16px;
-  }
-
-  .resumoAcademico {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .acaoCorrecao {
-    justify-content: stretch;
-  }
-
-  .acaoCorrecao > button {
-    width: 100%;
-  }
-
-  .pedidoCorrecao {
-    max-width: none;
-  }
-
-  .cartao {
-    padding: 18px 16px;
-  }
-
-  .gridCampos {
-    grid-template-columns: 1fr;
-  }
-
-  .span2,
-  .span3,
-  .span4 {
-    grid-column: 1 / -1;
-  }
+  font-size: var(--texto-sm);
 }

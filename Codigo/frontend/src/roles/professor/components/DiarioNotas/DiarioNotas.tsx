@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Badge } from '../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../components/ui/Button/Button'
+import { Estado } from '../../../../components/ui/Estado/Estado'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
+import { Moldura, Tabela } from '../../../../components/ui/Tabela/Tabela'
+import t from '../../../../components/ui/Tabela/Tabela.module.css'
 import { lancarNotas } from '../../../../services/portal/portalProfessorService'
 import type { AvaliacaoDoProfessor, LancamentoNota, NotaDoAluno } from '../../../../types/academico/avaliacaoProfessor'
 import { ROTULOS_STATUS_MATRICULA } from '../../../../types/academico/matricula'
@@ -32,7 +35,7 @@ function linhaDe(nota: NotaDoAluno): Linha {
 
 /** Etiqueta de resultado do aluno na avaliação; sem nota (ou nota inválida), nada. */
 function Situacao({ nota, valor }: { nota: number | null; valor: number }) {
-  if (nota === null || Number.isNaN(nota)) return <span className={styles.secundario}>—</span>
+  if (nota === null || Number.isNaN(nota)) return <span className={t.secundario}>—</span>
   return atingiuMedia(nota, valor) ? (
     <Badge tone="success">Aprovado na avaliação</Badge>
   ) : (
@@ -155,10 +158,9 @@ export function DiarioNotas({ avaliacao, notas, onPendente, onSalvo }: DiarioNot
     <>
       <section className={styles.cabecalho} aria-label="Avaliação">
         <div className={styles.avaliacao}>
-          <span className={styles.tipo}>{ROTULOS_TIPO_AVALIACAO[avaliacao.tipo]}</span>
           <h2 className={styles.titulo}>{avaliacao.titulo}</h2>
           <span className={styles.subtexto}>
-            {formatarData(avaliacao.data)} · vale {formatarPontos(avaliacao.valor)} pts
+            {ROTULOS_TIPO_AVALIACAO[avaliacao.tipo]} · {formatarData(avaliacao.data)} · vale {formatarPontos(avaliacao.valor)} pts
           </span>
           {!publicadas && (
             <Badge tone="warning">Rascunho: os alunos ainda não veem as notas</Badge>
@@ -179,20 +181,19 @@ export function DiarioNotas({ avaliacao, notas, onPendente, onSalvo }: DiarioNot
       </section>
 
       {notas.length === 0 ? (
-        <div className={styles.vazio}>
-          <strong>Nenhum aluno matriculado nesta turma.</strong>
-          <span>Quando a secretaria matricular os alunos, eles aparecem aqui para receber nota.</span>
-        </div>
+        <Estado tipo="vazio" className={styles.vazio} titulo="Nenhum aluno matriculado nesta turma.">
+          Quando a secretaria matricular os alunos, eles aparecem aqui para receber nota.
+        </Estado>
       ) : (
-        <section className={styles.card} aria-label="Notas dos alunos">
-          <div className={styles.rolagem}>
-            <table ref={tabelaRef} className={styles.tabela}>
+        <section aria-label="Notas dos alunos">
+          <Moldura>
+            <Tabela ref={tabelaRef} larguraMinima={680}>
               <thead>
                 <tr>
-                  <th>Aluno</th>
-                  <th className={styles.colunaNota}>Nota</th>
-                  <th className={styles.colunaSituacao}>Situação</th>
-                  <th>Observação</th>
+                  <th scope="col">Aluno</th>
+                  <th scope="col">Nota</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col">Observação</th>
                 </tr>
               </thead>
               <tbody>
@@ -203,22 +204,19 @@ export function DiarioNotas({ avaliacao, notas, onPendente, onSalvo }: DiarioNot
 
                   if (!editavel(n)) {
                     return (
-                      <tr key={n.alunoId} className={styles.inativo}>
-                        <td className={styles.celAluno}>
-                          <span className={styles.aluno}>{n.alunoNome}</span>{' '}
+                      <tr key={n.alunoId} className={t.inativa}>
+                        <td className={t.principal}>
+                          {n.alunoNome}{' '}
                           <Badge tone="neutral">
                             {n.situacaoMatricula ? ROTULOS_STATUS_MATRICULA[n.situacaoMatricula] : 'Saiu da turma'}
                           </Badge>
-                          <span className={styles.numero}>Nº {n.alunoNumeroMatricula}</span>
+                          <span className={t.subtexto}>Nº {n.alunoNumeroMatricula}</span>
                         </td>
-                        {/* data-rotulo: no card estreito, as colunas viram linhas e o rótulo vai junto. */}
-                        <td className={`${styles.colunaNota} ${styles.celNota}`} data-rotulo="Nota">
-                          {n.valor === null ? '—' : formatarPontos(n.valor)}
-                        </td>
-                        <td className={`${styles.colunaSituacao} ${styles.celSituacao}`}>
+                        <td data-rotulo="Nota">{n.valor === null ? '—' : formatarPontos(n.valor)}</td>
+                        <td data-rotulo="Situação">
                           <Situacao nota={n.valor} valor={avaliacao.valor} />
                         </td>
-                        <td className={`${styles.secundario} ${styles.celObservacao}`} data-rotulo="Observação">
+                        <td className={styles.celObservacao} data-rotulo="Observação">
                           {n.observacao ?? '—'}
                         </td>
                       </tr>
@@ -227,11 +225,11 @@ export function DiarioNotas({ avaliacao, notas, onPendente, onSalvo }: DiarioNot
 
                   return (
                     <tr key={n.alunoId} className={alterados.includes(n) ? styles.alterado : undefined}>
-                      <td className={styles.celAluno}>
-                        <span className={styles.aluno}>{n.alunoNome}</span>
-                        <span className={styles.numero}>Nº {n.alunoNumeroMatricula}</span>
+                      <td className={t.principal}>
+                        {n.alunoNome}
+                        <span className={t.subtexto}>Nº {n.alunoNumeroMatricula}</span>
                       </td>
-                      <td className={`${styles.colunaNota} ${styles.celNota}`} data-rotulo="Nota">
+                      <td data-rotulo="Nota">
                         <div className={styles.nota}>
                           <input
                             className={`${styles.campo} ${styles.campoNota}`}
@@ -253,7 +251,7 @@ export function DiarioNotas({ avaliacao, notas, onPendente, onSalvo }: DiarioNot
                           </span>
                         )}
                       </td>
-                      <td className={`${styles.colunaSituacao} ${styles.celSituacao}`}>
+                      <td data-rotulo="Situação">
                         <Situacao nota={lerPontos(linha.nota)} valor={avaliacao.valor} />
                       </td>
                       <td className={styles.celObservacao} data-rotulo="Observação">
@@ -271,8 +269,8 @@ export function DiarioNotas({ avaliacao, notas, onPendente, onSalvo }: DiarioNot
                   )
                 })}
               </tbody>
-            </table>
-          </div>
+            </Tabela>
+          </Moldura>
 
           <footer className={styles.rodape}>
             <div className={styles.status} aria-live="polite">
@@ -299,8 +297,7 @@ export function DiarioNotas({ avaliacao, notas, onPendente, onSalvo }: DiarioNot
               </Button>
               {/* Sem alteração, ainda publica o que estava em rascunho. */}
               <Button
-                variant="accent"
-                icon="check"
+                variant="primary"
                 disabled={(!pendente && publicadas) || salvando}
                 onClick={() => salvar(false)}
               >

@@ -1,7 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import { Colunas, Painel, PainelVazio } from '../../../../components/layout/Dashboard/Dashboard'
 import { Badge } from '../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../components/ui/Button/Button'
-import { Icon, type IconName } from '../../../../components/ui/Icon/Icon'
+import { Dados } from '../../../../components/ui/Dados/Dados'
+import { Estado } from '../../../../components/ui/Estado/Estado'
 import { buscarMeusDados } from '../../../../services/pessoas/alunoService'
 import { obterUsuarioLogado } from '../../../../services/acesso/authService'
 import { listarMinhasTurmas } from '../../../../services/portal/portalAlunoService'
@@ -11,10 +13,10 @@ import type { Aluno, Endereco } from '../../../../types/pessoas/aluno'
 import { ROTULOS_STATUS_MATRICULA } from '../../../../types/academico/matricula'
 import type { TurmaDoAluno } from '../../../../types/portal/portalAluno'
 import type { SolicitacaoCorrecao } from '../../../../types/pessoas/solicitacaoCorrecao'
-import { formatarCnpjCpf, iniciais, mascararCep, mascararTelefone } from '../../../../utils/formatters'
+import { formatarCnpjCpf, mascararCep, mascararTelefone } from '../../../../utils/formatters'
 import { formatarData } from '../../../../utils/formatacao'
-import { CarrosselTurmas } from '../../components/CarrosselTurmas/CarrosselTurmas'
 import { ModalCorrecaoDados } from '../../components/ModalCorrecaoDados/ModalCorrecaoDados'
+import { TurmasDoAluno } from '../../components/TurmasDoAluno/TurmasDoAluno'
 import { useDadosDoAluno } from '../../hooks/useDadosDoAluno'
 import { AlunoLayout } from '../../layouts/AlunoLayout'
 import styles from './MeusDados.module.css'
@@ -40,8 +42,8 @@ function buscarAlunoOuNulo(signal: AbortSignal): Promise<Aluno | null> {
 
 /**
  * Meus dados do ALUNO: o resumo com a turma atual no topo, os dados pessoais
- * com os responsáveis e o acesso ao lado e, embaixo, o carrossel com todas as
- * turmas. Tudo é só leitura; a correção é pedida à secretaria (IU15).
+ * com os responsáveis ao lado e, embaixo, todas as turmas. Tudo é só leitura;
+ * a correção é pedida à secretaria (IU15).
  */
 export function MeusDados() {
   const { dados: aluno, carregando, erro, recarregar } = useDadosDoAluno(buscarAlunoOuNulo, null)
@@ -64,31 +66,24 @@ export function MeusDados() {
   return (
     <AlunoLayout titulo="Meus dados" subtitulo="Confira suas informações. Só a secretaria pode alterá-las.">
       {carregando && (
-        <div className={styles.mensagem} role="status">
+        <Estado tipo="carregando" className={styles.estado}>
           Carregando seus dados…
-        </div>
+        </Estado>
       )}
 
       {!carregando && erro && (
-        <div className={styles.mensagem} role="alert">
-          <span>{erro}</span>
-          <Button size="sm" onClick={recarregar}>
-            Tentar novamente
-          </Button>
-        </div>
+        <Estado tipo="erro" className={styles.estado} onTentarDeNovo={recarregar}>
+          {erro}
+        </Estado>
       )}
 
       {!carregando && !erro && aluno && (
-        <div className={styles.pagina}>
+        <>
           <section className={styles.perfil} aria-label="Resumo do perfil">
             <div className={styles.identidade}>
-              <div className={styles.avatar} aria-hidden="true">
-                {iniciais(aluno.nome)}
-              </div>
-              <div className={styles.identidadeTexto}>
-                <h2 className={styles.nomeAluno}>{aluno.nome}</h2>
-                <div className={styles.identidadeLinha}>
-                  <span className={styles.matricula}>Matrícula {aluno.matricula}</span>
+              <div>
+                <div className={styles.nomeLinha}>
+                  <h2 className={styles.nome}>{aluno.nome}</h2>
                   {turma ? (
                     <Badge tone={turma.situacaoMatricula === 'ATIVA' ? 'success' : 'neutral'}>
                       {turma.situacaoMatricula === 'ATIVA'
@@ -99,57 +94,54 @@ export function MeusDados() {
                     <Badge tone="neutral">Sem turma</Badge>
                   )}
                 </div>
-                <span className={styles.login}>
-                  <Icon name="lock" size={13} />
+                <p className={styles.matricula}>Matrícula {aluno.matricula}</p>
+                <p className={styles.login}>
                   Login no Eduka: <strong>{login}</strong>
-                </span>
+                </p>
               </div>
-            </div>
-
-            {turma && (
-              <dl className={styles.resumoAcademico} aria-label="Turma atual">
-                <InfoResumo icone="users" rotulo="Turma" valor={turma.turmaNome} />
-                <InfoResumo icone="graduationCap" rotulo="Curso" valor={turma.cursoNome} />
-                <InfoResumo icone="calendar" rotulo="Período" valor={turma.periodoLetivoNome} />
-                <InfoResumo icone="clock" rotulo="Turno" valor={ROTULOS_TURNO[turma.turno]} />
-              </dl>
-            )}
-
-            <div className={styles.acaoCorrecao}>
               {pedido ? (
-                <p className={styles.pedidoCorrecao} role="status">
-                  <Icon name="clock" size={14} />
+                <p className={styles.pedido} role="status">
                   Pedido de correção enviado em {formatarData(pedido.criadoEm.slice(0, 10))}. Aguardando a secretaria.
                 </p>
               ) : (
-                <Button size="sm" icon="edit" onClick={() => setPedindoCorrecao(true)}>
-                  Pedir correção de dados
-                </Button>
+                <Button onClick={() => setPedindoCorrecao(true)}>Pedir correção de dados</Button>
               )}
             </div>
+
+            {turma && (
+              <Dados
+                rotulo="Turma atual"
+                colunas={4}
+                itens={[
+                  { rotulo: 'Turma', valor: turma.turmaNome },
+                  { rotulo: 'Curso', valor: turma.cursoNome },
+                  { rotulo: 'Período', valor: turma.periodoLetivoNome },
+                  { rotulo: 'Turno', valor: ROTULOS_TURNO[turma.turno] },
+                ]}
+              />
+            )}
           </section>
 
-          <div className={styles.grade}>
-            <Cartao titulo="Dados pessoais" icone="user">
+          <Colunas>
+            <Painel titulo="Dados pessoais">
               <DadosPessoais aluno={aluno} />
-            </Cartao>
+            </Painel>
 
-            <Cartao titulo="Responsáveis" icone="users">
+            <Painel titulo="Responsáveis">
               <Responsaveis aluno={aluno} />
               <p className={styles.aviso}>
-                <Icon name="info" size={14} />
                 Algum dado seu ou dos responsáveis mudou? Use “Pedir correção de dados” lá em cima.
               </p>
-            </Cartao>
-          </div>
+            </Painel>
+          </Colunas>
 
-          <CarrosselTurmas
+          <TurmasDoAluno
             turmas={turmas}
             carregando={carregandoTurmas}
             erro={erroTurmas}
             onTentarNovamente={recarregarTurmas}
           />
-        </div>
+        </>
       )}
 
       {pedindoCorrecao && (
@@ -168,85 +160,39 @@ export function MeusDados() {
 function DadosPessoais({ aluno }: { aluno: Aluno }) {
   const endereco = enderecoEmTexto(aluno.endereco)
   return (
-    <dl className={styles.gridCampos}>
-      <Campo rotulo="Nome completo" valor={aluno.nome} colunas={4} />
-      <Campo rotulo="Gênero" valor={aluno.genero ?? SEM_DADO} colunas={2} />
-      <Campo
-        rotulo="Data de nascimento"
-        valor={aluno.dataNascimento ? formatarData(aluno.dataNascimento) : SEM_DADO}
-        colunas={3}
-      />
-      <Campo rotulo="CPF" valor={aluno.cpf ? formatarCnpjCpf(aluno.cpf) : SEM_DADO} colunas={3} />
-      <Campo rotulo="E-mail" valor={aluno.email ?? SEM_DADO} colunas={6} />
-      <Campo rotulo="Endereço" valor={endereco.rua} colunas={3} />
-      <Campo rotulo="Cidade" valor={endereco.cidade} colunas={3} />
-    </dl>
+    <Dados
+      className={styles.dados}
+      itens={[
+        { rotulo: 'Nome completo', valor: aluno.nome, largo: true },
+        { rotulo: 'Gênero', valor: aluno.genero },
+        { rotulo: 'Data de nascimento', valor: aluno.dataNascimento && formatarData(aluno.dataNascimento) },
+        { rotulo: 'CPF', valor: aluno.cpf && formatarCnpjCpf(aluno.cpf) },
+        { rotulo: 'E-mail', valor: aluno.email },
+        { rotulo: 'Endereço', valor: endereco.rua },
+        { rotulo: 'Cidade', valor: endereco.cidade },
+      ]}
+    />
   )
 }
 
 function Responsaveis({ aluno }: { aluno: Aluno }) {
-  if (aluno.responsaveis.length === 0) {
-    return <p className={styles.semDado}>Nenhum responsável cadastrado.</p>
-  }
+  if (aluno.responsaveis.length === 0) return <PainelVazio>Nenhum responsável cadastrado.</PainelVazio>
   return (
     <ul className={styles.responsaveis}>
       {aluno.responsaveis.map((r) => (
-        <li key={r.pessoaId} className={styles.responsavel}>
-          <div className={styles.responsavelTopo}>
-            <span className={styles.responsavelAvatar} aria-hidden="true">
-              {iniciais(r.nome)}
-            </span>
-            <div className={styles.responsavelNome}>
-              <strong>{r.nome}</strong>
-              <span>{r.parentesco ?? 'Parentesco não informado'}</span>
-            </div>
-          </div>
-          <dl className={styles.listaCampos}>
-            <Campo rotulo="E-mail" valor={r.email ?? SEM_DADO} />
-            <Campo rotulo="Telefone" valor={r.telefone ? mascararTelefone(r.telefone) : SEM_DADO} />
-          </dl>
+        <li key={r.pessoaId}>
+          <p>
+            <strong>{r.nome}</strong>
+            <span className={styles.parentesco}> · {r.parentesco ?? 'Parentesco não informado'}</span>
+          </p>
+          <Dados
+            itens={[
+              { rotulo: 'E-mail', valor: r.email },
+              { rotulo: 'Telefone', valor: r.telefone && mascararTelefone(r.telefone) },
+            ]}
+          />
         </li>
       ))}
     </ul>
-  )
-}
-
-function Cartao({ titulo, icone, children }: { titulo: string; icone: IconName; children: ReactNode }) {
-  return (
-    <section className={styles.cartao} aria-label={titulo}>
-      <h3 className={styles.tituloCartao}>
-        <span className={styles.tituloIcone} aria-hidden="true">
-          <Icon name={icone} size={16} />
-        </span>
-        {titulo}
-      </h3>
-      {children}
-    </section>
-  )
-}
-
-function InfoResumo({ icone, rotulo, valor }: { icone: IconName; rotulo: string; valor: string }) {
-  return (
-    <div className={styles.infoResumo}>
-      <span className={styles.infoIcone} aria-hidden="true">
-        <Icon name={icone} size={16} />
-      </span>
-      <div>
-        <dt className={styles.campoRotulo}>{rotulo}</dt>
-        <dd className={styles.infoValor}>{valor}</dd>
-      </div>
-    </div>
-  )
-}
-
-const SPAN = { 2: styles.span2, 3: styles.span3, 4: styles.span4, 6: styles.span6 } as const
-
-/** `colunas` vale dentro da grade de seis colunas dos dados pessoais. */
-function Campo({ rotulo, valor, colunas }: { rotulo: string; valor: string; colunas?: keyof typeof SPAN }) {
-  return (
-    <div className={`${styles.campo} ${colunas ? SPAN[colunas] : ''}`}>
-      <dt className={styles.campoRotulo}>{rotulo}</dt>
-      <dd className={styles.campoValor}>{valor}</dd>
-    </div>
   )
 }

@@ -24,7 +24,7 @@ export function chamadaPendente(aula: AulaDaSemana, hoje: string): boolean {
 }
 
 /**
- * As aulas do professor nesta semana, uma coluna por dia (IU12): o que já
+ * As aulas do professor nesta semana, um dia embaixo do outro (IU12): o que já
  * teve chamada, o que falta registrar e o que ainda vem.
  */
 export function AulasDaSemana({ aulas, hoje, onFazerChamada }: AulasDaSemanaProps) {
@@ -59,16 +59,14 @@ export function AulasDaSemana({ aulas, hoje, onFazerChamada }: AulasDaSemanaProp
                     <strong className={styles.turma}>{aula.turmaNome}</strong>
                     <span className={styles.disciplina}>{aula.disciplinaNome}</span>
                     {onFazerChamada && aula.chamadaFeita && (
-                      <span className={styles.feita}>
+                      <span className={`${styles.chamada} ${styles.feita}`}>
                         <Icon name="check" size={13} /> Chamada feita
                       </span>
                     )}
                     {onFazerChamada && chamadaPendente(aula, hoje) && (
                       <Button
                         size="sm"
-                        variant={ehHoje ? 'primary' : 'outline'}
-                        icon="calendar"
-                        className={styles.botao}
+                        className={styles.chamada}
                         aria-label={`Fazer a chamada de ${aula.turmaNome} · ${aula.disciplinaNome}, ${dia.longo} às ${formatarHora(aula.horaInicio)}`}
                         onClick={() => onFazerChamada(aula)}
                       >

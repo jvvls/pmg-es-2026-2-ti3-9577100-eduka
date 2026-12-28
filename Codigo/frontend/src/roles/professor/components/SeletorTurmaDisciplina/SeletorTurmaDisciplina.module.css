@@ -1,23 +1,18 @@
-/* Rótulo ao lado da pílula; no celular, em cima dela. */
+/* Rótulo ao lado do seletor; no celular, em cima dele. */
 .campo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
+  gap: 4px 10px;
   min-width: 0;
 }
 
-/* Mesmo estilo dos rótulos de coluna das tabelas. */
 .rotulo {
-  color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
+  font-size: var(--texto-sm);
+  font-weight: 600;
 }
 
-/* Fechado: a pílula de vidro lilás, com a turma em destaque e a disciplina ao lado. */
+/* Fechado: o mesmo gatilho do Select nos filtros. */
 .gatilho {
   display: flex;
   align-items: center;
@@ -25,25 +20,24 @@
   gap: 12px;
   min-width: 300px;
   max-width: 100%;
-  min-height: 46px;
-  padding: 10px 16px 10px 20px;
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg-tint);
-  box-shadow: var(--glass-shadow-sm);
-  backdrop-filter: var(--glass-blur);
-  color: var(--color-primary-text);
-  font-family: var(--font-display);
-  font-size: 14.5px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--color-border-campo);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--texto-md);
   text-align: left;
-  cursor: pointer;
-  transition: box-shadow 0.15s;
+}
+
+.gatilho:hover {
+  background: var(--color-mist);
 }
 
 .gatilho:focus-visible,
 .gatilho[aria-expanded='true'] {
+  border-color: var(--color-primary);
   outline: 0;
-  box-shadow: 0 0 0 4px rgba(212, 187, 252, 0.5);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
 }
 
 .valor {
@@ -54,12 +48,11 @@
 }
 
 .valorTurma {
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .valorDetalhe {
   color: var(--color-text-muted);
-  font-weight: 700;
 }
 
 .seta {
@@ -72,22 +65,22 @@
   transform: rotate(180deg);
 }
 
-/* Mesmo menu opaco do Select e do SeletorProfessor: fixo na tela, para não ser cortado pelo painel. */
+/* Mesmo menu do Select e do SeletorProfessor: fixo na tela, para não ser cortado pelo painel. */
 .menu {
   position: fixed;
   z-index: 100;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   width: 360px;
   max-width: calc(100vw - 16px);
-  padding: 10px;
-  border: var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--glass-bg-opaque);
-  box-shadow: var(--glass-shadow-opaque);
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
   color: var(--color-text);
-  animation: var(--animacao-surgir);
+  animation: var(--animacao-aparecer);
 }
 
 .menu:focus {
@@ -98,11 +91,11 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 10px;
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-campo);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text-muted);
 }
@@ -119,7 +112,7 @@
   outline: 0;
   background: transparent;
   color: var(--color-text);
-  font-size: 14.5px;
+  font-size: var(--texto-md);
 }
 
 /* A lista, o botão das encerradas e as encerradas rolam juntos, abaixo da busca. */
@@ -131,9 +124,6 @@
 }
 
 .lista {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -143,42 +133,37 @@
   margin-top: 6px;
 }
 
-/* "Matemática · 2026": o mesmo rótulo pequeno das colunas, sem caixa alta para caber o período. */
+/* "Matemática · 2026". */
 .tituloGrupo {
   display: block;
-  padding: 6px 12px 4px;
+  padding: 6px 10px 4px;
   color: var(--color-text-subtle);
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: var(--texto-xs);
+  font-weight: 600;
 }
 
 .opcao {
   display: flex;
-  flex-shrink: 0;
   align-items: center;
   gap: 12px;
-  padding: 8px 12px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition:
-    background-color 0.12s,
-    border-color 0.12s;
 }
 
+/* A turma aberta na tela. */
+.escolhida {
+  background: var(--color-primary-soft);
+}
+
+.escolhida .nomeTurma {
+  color: var(--color-primary-text);
+}
+
+/* Sob o mouse ou o teclado: visível também em cima da escolhida. */
 .destacada {
-  border-color: rgba(255, 255, 255, 0.9);
-  background: var(--color-mist);
-}
-
-/* A turma aberta na tela: o lilás do vidro, com o texto em roxo. */
-.escolhida,
-.escolhida.destacada {
-  border-color: rgba(255, 255, 255, 0.9);
-  background: var(--glass-bg-tint);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 2px 8px rgba(150, 103, 224, 0.12);
+  background: var(--color-neutral-bg);
 }
 
 .texto {
@@ -190,69 +175,50 @@
 
 .nomeTurma {
   overflow: hidden;
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1.3;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .alunos {
   color: var(--color-text-muted);
-  font-size: 13px;
-}
-
-.escolhida .nomeTurma,
-.escolhida .alunos {
-  color: var(--color-primary-text);
+  font-size: var(--texto-sm);
 }
 
 /* Próxima aula: "Hoje 14:00", "Qui 08:00". */
-.proxima {
+.proxima,
+.agora {
   flex-shrink: 0;
   color: var(--color-text-muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--texto-sm);
   white-space: nowrap;
 }
 
-/* "Aula agora": a pílula verde dos Badges de sucesso. */
+/* "Aula agora". */
 .agora {
-  flex-shrink: 0;
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--color-success-bg);
   color: var(--color-success);
-  font-size: 12.5px;
-  font-weight: 700;
-  white-space: nowrap;
+  font-weight: 600;
 }
 
 .alternarEncerradas {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
+  gap: 8px;
+  min-height: 40px;
   margin-top: 6px;
-  padding: 8px 12px;
-  border: 1px solid transparent;
-  border-top-color: var(--color-border);
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  padding: 8px 10px;
+  border: 0;
+  border-top: 1px solid var(--color-border);
   background: transparent;
   color: var(--color-text-muted);
-  font: inherit;
-  font-size: 14px;
+  font-size: var(--texto-sm);
   font-weight: 600;
   text-align: left;
-  cursor: pointer;
 }
 
 .alternarEncerradas.destacada {
-  border-color: transparent;
-  border-top-color: var(--color-border);
-  border-radius: var(--radius-md);
+  background: var(--color-neutral-bg);
 }
 
 .textoEncerradas {
@@ -260,10 +226,17 @@
 }
 
 .vazio {
-  padding: 18px 14px;
+  padding: 12px 10px;
   color: var(--color-text-muted);
-  font-size: 14px;
-  text-align: center;
+}
+
+@media (pointer: coarse) {
+  .gatilho,
+  .busca,
+  .opcao,
+  .alternarEncerradas {
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 640px) {

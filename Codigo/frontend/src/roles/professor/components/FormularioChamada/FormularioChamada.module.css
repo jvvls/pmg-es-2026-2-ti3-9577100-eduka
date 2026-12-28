@@ -1,145 +1,52 @@
 .formulario {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
+  max-width: 880px;
 }
 
-/* A aula do dia e o resumo da chamada, lado a lado. */
-/* Um cartão de vidro: a aula à esquerda, um traço, e o resumo da chamada à direita. */
+/* A aula do dia, com o resumo da chamada numa linha de texto. */
 .cabecalho {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  padding: 22px 0;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow-sm);
-  backdrop-filter: var(--glass-blur);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .aula {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 6px;
-  min-width: 0;
-  padding: 0 26px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+}
+
+.titulo {
+  font-size: var(--texto-lg);
+  font-weight: 700;
 }
 
 .contexto {
-  max-width: 100%;
-  overflow: hidden;
+  flex-basis: 100%;
   color: var(--color-text-muted);
-  font-size: 14px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.aula > span:last-child {
-  margin-top: 4px;
+  font-size: var(--texto-sm);
 }
 
 .resumo {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  padding: 4px 26px;
-  border-left: 1px solid var(--color-border-strong);
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
 }
 
-.totais {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.presentes {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 16px;
-}
-
-.numeroPresentes {
-  margin-right: 4px;
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: 38px;
-  font-weight: 900;
-  letter-spacing: -1px;
-  line-height: 1;
-}
-
-.percentual {
-  color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 800;
-}
-
-/* Barra dividida: verde para os presentes, vermelho para as faltas. */
-.barra {
-  display: flex;
-  gap: 3px;
-  height: 10px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-mist);
-}
-
-.barraPresentes,
-.barraFaltas {
-  flex-basis: 0;
-  border-radius: var(--radius-pill);
-  transition: flex-grow 0.25s ease;
-}
-
-.barraPresentes {
-  background: linear-gradient(90deg, #2f9e63, var(--color-success));
-}
-
-.barraFaltas {
-  background: linear-gradient(90deg, #e0556f, var(--color-danger));
-}
-
-.semFaltas,
-.comFaltas {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 14px;
+.resumo strong {
   font-weight: 600;
-}
-
-.semFaltas {
-  color: var(--color-success);
 }
 
 .comFaltas {
   color: var(--color-danger);
 }
 
-.titulo {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 900;
-  letter-spacing: -0.4px;
-}
-
-.card {
+.chamada {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 20px 22px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
+  gap: 16px;
 }
 
 .topoLista {
@@ -147,20 +54,16 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 16px;
 }
 
 .subtitulo {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 900;
-  letter-spacing: -0.2px;
+  font-size: var(--texto-md);
+  font-weight: 600;
 }
 
 .lista {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
+  margin: -8px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -170,53 +73,54 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
-  padding: 10px 12px;
+  gap: 8px 16px;
+  padding: 8px 0;
   border-top: 1px solid var(--color-border);
 }
 
-.linhaFalta {
-  background: rgba(242, 235, 251, 0.6);
-}
-
 .aluno {
-  min-width: 0;
   flex: 1 1 200px;
+  min-width: 0;
 }
 
 .nome {
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .numero {
   display: block;
-  color: var(--color-text-subtle);
-  font-size: 12.5px;
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
 }
 
+/* Presente | Falta: dois botões colados, como as Opcoes dos filtros. */
 .presenca {
   display: inline-flex;
-  gap: 6px;
 }
 
 .opcao {
-  min-height: 38px;
-  padding: 6px 14px;
+  min-width: 84px;
+  min-height: 32px;
+  padding: 5px 12px;
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--color-surface);
   color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: 13.5px;
-  font-weight: 800;
-  cursor: pointer;
+  font-size: var(--texto-sm);
+  font-weight: 500;
+}
+
+.opcao:first-child {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.opcao:last-child {
+  margin-left: -1px;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
 .opcao:hover:not(:disabled) {
-  border-color: var(--color-mauve);
-  color: var(--color-text);
+  background: var(--color-mist);
 }
 
 .opcao:disabled {
@@ -224,18 +128,22 @@
   opacity: 0.7;
 }
 
+/* A borda inteira do escolhido fica por cima da do vizinho. */
 .opcaoPresente,
-.opcaoPresente:hover:not(:disabled) {
-  border-color: var(--color-success);
-  background: rgba(220, 242, 228, 0.95);
+.opcaoPresente:hover:not(:disabled),
+.opcaoFalta,
+.opcaoFalta:hover:not(:disabled) {
+  position: relative;
+  border-color: currentColor;
+  background: var(--color-success-bg);
   color: var(--color-success);
+  font-weight: 600;
 }
 
 .opcaoFalta,
 .opcaoFalta:hover:not(:disabled) {
-  border-color: var(--color-danger);
-  background: var(--color-danger);
-  color: #fff;
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
 }
 
 .rodape {
@@ -244,8 +152,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(212, 187, 252, 0.45);
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
 }
 
 .acoesAula,
@@ -253,45 +161,31 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .botoes {
-  margin-left: auto;
   justify-content: flex-end;
+  margin-left: auto;
 }
 
 .erroEnvio {
   color: var(--color-danger);
-  font-size: 14px;
-  font-weight: 500;
 }
 
-@media (max-width: 860px) {
-  .cabecalho {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-
-  .resumo {
-    padding-top: 18px;
-    border-top: 1px solid var(--color-border-strong);
-    border-left: 0;
-  }
-}
-
-@media (max-width: 520px) {
-  .card {
-    padding: 16px 14px;
-  }
-
-  .presenca,
+@media (pointer: coarse) {
   .opcao {
-    flex: 1;
+    min-height: 44px;
   }
+}
 
+@media (max-width: 640px) {
   .presenca {
     flex-basis: 100%;
+  }
+
+  .opcao {
+    flex: 1;
   }
 
   .botoes,

@@ -1,43 +1,6 @@
-.cartao {
-  margin-top: 24px;
-  padding: 24px;
-  border: var(--glass-border);
-  border-radius: var(--radius-lg, 24px);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow-sm);
-}
-
-.titulo {
-  margin: 0 0 16px;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.vazio {
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-.rolagem {
-  /* Relative: o que é absoluto na tabela (texto só para leitor de tela) rola junto, sem alargar a página. */
-  position: relative;
-  overflow-x: auto;
-}
-
+/* Os dias com a mesma largura. */
 .grade {
-  width: 100%;
-  min-width: 640px;
-  border-collapse: separate;
-  border-spacing: 8px;
   table-layout: fixed;
-}
-
-.grade th {
-  color: var(--color-text-subtle);
-  font-size: 12.5px;
-  font-weight: 700;
-  text-align: center;
 }
 
 .grade td {
@@ -45,90 +8,33 @@
 }
 
 .hora {
-  width: 64px;
-  text-align: left;
+  width: 80px;
+  font-variant-numeric: tabular-nums;
 }
 
 .aula {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-bottom: 4px;
-  padding: 8px 10px;
-  border-radius: var(--radius-md);
-  background: rgba(150, 103, 224, 0.14);
-  text-align: center;
-  font-size: 13px;
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
+}
+
+.aula + .aula {
+  margin-top: 6px;
+}
+
+.aula strong {
+  font-weight: 600;
 }
 
 .aula small {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: inherit;
 }
 
-.somenteLeitor {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-
-/* Celular: uma linha por horário, só com os dias que têm aula, sem rolagem lateral. */
+/* Celular: em cada horário, só os dias que têm aula. */
 @media (max-width: 640px) {
-  .cartao {
-    padding: 18px 16px;
-  }
-
-  .grade,
-  .grade tbody,
-  .grade tbody tr,
-  .grade tbody th,
-  .grade tbody td {
-    display: block;
-    width: auto;
-    min-width: 0;
-  }
-
-  .grade thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .grade tbody tr {
-    padding: 12px 0;
-    border-top: 1px solid var(--color-border);
-  }
-
-  .grade tbody tr:first-child {
-    border-top: 0;
-  }
-
-  .grade th.hora {
-    margin-bottom: 6px;
-    font-size: 14px;
-    text-align: left;
-  }
-
   .grade tbody td:empty {
     display: none;
-  }
-
-  .grade tbody td::before {
-    content: attr(data-rotulo);
-    display: block;
-    margin-bottom: 2px;
-    color: var(--color-text-subtle);
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  .aula {
-    text-align: left;
-    overflow-wrap: anywhere;
   }
 }

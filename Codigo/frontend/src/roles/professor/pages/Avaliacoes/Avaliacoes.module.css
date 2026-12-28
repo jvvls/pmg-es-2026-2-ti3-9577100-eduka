@@ -1,62 +1,28 @@
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.nova {
-  margin-left: auto;
-}
-
-.sucesso {
-  margin: 0;
-  padding: 14px 20px;
-  border: var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(145deg, rgba(220, 242, 228, 0.95), rgba(220, 242, 228, 0.7));
-  box-shadow: var(--glass-shadow-sm);
-  color: var(--color-success);
-  font-size: 14.5px;
-  font-weight: 500;
-  animation: var(--animacao-surgir);
-}
-
 /* Avaliações à esquerda, diário da escolhida à direita (como no protótipo). */
 .colunas {
   display: grid;
-  grid-template-columns: 290px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   align-items: start;
-  gap: 20px;
+  gap: 32px;
 }
 
 .avaliacoes {
   position: sticky;
   top: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 18px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
 }
 
 .avaliacoesTitulo {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 900;
-  letter-spacing: -0.2px;
+  margin-bottom: 8px;
+  font-size: var(--texto-lg);
+  font-weight: 700;
 }
 
 .lista {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   margin: 0;
   padding: 0;
+  border-bottom: 1px solid var(--color-border);
   list-style: none;
 }
 
@@ -64,19 +30,16 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.82);
-  transition: border-color 0.15s;
+  padding-right: 6px;
+  border-top: 1px solid var(--color-border);
 }
 
 .item:hover {
-  border-color: var(--color-mauve);
+  background: var(--color-mist);
 }
 
 .itemSelecionado,
 .itemSelecionado:hover {
-  border-color: var(--color-primary);
   background: var(--color-primary-soft);
 }
 
@@ -84,13 +47,16 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 2px;
   min-width: 0;
-  padding: 10px 4px 10px 14px;
+  padding: 8px 4px 8px 10px;
   border: 0;
   background: transparent;
-  color: var(--color-text);
   text-align: left;
+}
+
+/* Para dentro: a lista rola e cortaria o anel. */
+.escolher:focus-visible {
+  outline-offset: -3px;
 }
 
 .itemTopo {
@@ -101,91 +67,51 @@
 }
 
 .itemTitulo {
-  overflow: hidden;
-  font-family: var(--font-display);
-  font-size: 14.5px;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .valor {
   flex-shrink: 0;
-  color: var(--color-primary-text);
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .itemDetalhe {
-  color: var(--color-text-subtle);
-  font-size: 12.5px;
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
 }
 
 .itemAcoes {
   display: flex;
-  flex-direction: column;
   gap: 4px;
-  padding: 6px 6px 6px 0;
 }
 
 .nota {
+  margin-top: 8px;
   color: var(--color-text-muted);
-  font-size: 12.5px;
+  font-size: var(--texto-sm);
 }
 
 .diario {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 
-.mensagem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 36px 20px 30px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  color: var(--color-text-muted);
-  text-align: center;
+.estado {
+  padding: 8px 0;
 }
 
-.mensagem strong {
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 800;
-}
-
-.avisoSaida {
-  color: var(--color-text-muted);
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
   .colunas {
     grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
 
   .avaliacoes {
     position: static;
-  }
-}
-
-@media (max-width: 640px) {
-  .nova {
-    width: 100%;
-    margin-left: 0;
-  }
-
-  /* No celular o título aparece inteiro: é o que diferencia as avaliações. */
-  .itemTitulo {
-    white-space: normal;
-    overflow-wrap: anywhere;
+    max-height: none;
   }
 }

@@ -1,149 +1,47 @@
-/* Avaliação escolhida e o resumo das notas, lado a lado. */
 .cabecalho {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 18px;
-  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .avaliacao {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
   min-width: 0;
-  padding: 18px 22px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow-sm);
-  backdrop-filter: var(--glass-blur);
-}
-
-.tipo {
-  color: var(--color-primary-text);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
 }
 
 .titulo {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 900;
-  letter-spacing: -0.4px;
+  flex-basis: 100%;
+  font-size: var(--texto-lg);
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .subtexto {
   color: var(--color-text-muted);
-  font-size: 14px;
 }
 
 /* ---------- Tabela do diário ---------- */
 
-/* O card fica na coluna da direita, ao lado das avaliações: a tabela se
-   ajusta à largura dele em vez de rolar para o lado, e no card estreito cada
-   aluno vira um bloco (ver o @container no fim). */
-.card {
-  container-type: inline-size;
-  padding: 8px 10px 0;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
-}
-
-/* Rede de segurança: com o ajuste abaixo, nada deve passar da largura. */
-.rolagem {
-  overflow-x: auto;
-}
-
-.tabela {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.tabela th {
-  padding: 16px 14px 12px;
-  color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.6px;
-  text-align: left;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.tabela td {
-  padding: 10px 14px;
-  border-top: 1px solid var(--color-border);
-  color: var(--color-text);
-  font-size: 14.5px;
-  vertical-align: middle;
-}
-
-/* Nota e situação no tamanho do conteúdo; o nome e a observação dividem o resto. */
-.tabela .colunaNota,
-.tabela .colunaSituacao {
-  width: 1%;
-  white-space: nowrap;
-}
-
-/* A observação nunca fica espremida a ponto de não dar para ler o que se digita. */
-.celObservacao {
-  min-width: 150px;
-}
-
-/* Linha com alteração ainda não salva. */
-.alterado {
-  background: rgba(242, 235, 251, 0.6);
-}
-
-.inativo td {
-  color: var(--color-text-muted);
-}
-
-.secundario {
-  color: var(--color-text-muted);
-}
-
-.aluno {
-  font-family: var(--font-display);
-  font-weight: 800;
-}
-
-/* Número de matrícula embaixo do nome, como na tabela de matrículas da secretaria. */
-.numero {
-  display: block;
-  color: var(--color-text-subtle);
-  font-size: 12.5px;
-}
-
 .nota {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: var(--color-text-muted);
-  font-size: 13.5px;
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .campo {
   width: 100%;
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid var(--color-border-strong);
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--color-border-campo);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.82);
-  font: inherit;
-  font-size: 14.5px;
-  color: var(--color-text);
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+  background: var(--color-surface);
+  font-size: var(--texto-md);
 }
 
 .campo::placeholder {
@@ -151,13 +49,13 @@
 }
 
 .campo:hover {
-  border-color: var(--color-mauve);
+  border-color: var(--color-text-subtle);
 }
 
 .campo:focus {
   border-color: var(--color-primary);
   outline: 0;
-  box-shadow: 0 0 0 4px rgba(212, 187, 252, 0.5);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
 }
 
 .campo[aria-invalid='true'] {
@@ -165,168 +63,96 @@
 }
 
 .campoNota {
-  width: 76px;
+  width: 72px;
   text-align: right;
-  font-family: var(--font-display);
-  font-weight: 800;
+}
+
+/* Linha com alteração ainda não salva: uma marca na borda, sem tirar a cor do foco. */
+.alterado > :first-child {
+  box-shadow: inset 3px 0 0 var(--color-primary);
 }
 
 .erro {
   display: block;
   margin-top: 4px;
   color: var(--color-danger);
-  font-size: 12.5px;
-  font-weight: 500;
-  white-space: normal;
+  font-size: var(--texto-sm);
 }
 
+/* ---------- Salvar ---------- */
+
+/* Preso embaixo da tela enquanto a turma rola. */
 .rodape {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin: 0 -10px;
-  padding: 16px 24px 18px;
-  border-top: 1px solid rgba(212, 187, 252, 0.45);
+  gap: 8px 16px;
+  margin-top: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .status {
   color: var(--color-text-muted);
-  font-size: 14px;
 }
 
 .sucesso {
   color: var(--color-success);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .erroEnvio {
   color: var(--color-danger);
-  font-weight: 500;
 }
 
 .botoes {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .vazio {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 36px 20px 30px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  color: var(--color-text-muted);
-  text-align: center;
+  padding: 8px 0;
 }
 
-.vazio strong {
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 800;
-}
-
-/* Card estreito (celular): cada aluno vira um bloco, com os campos na largura toda. */
-@container (max-width: 600px) {
-  .tabela,
-  .tabela tbody {
-    display: block;
-  }
-
-  .tabela thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .tabela tbody tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'aluno situacao'
-      'nota nota'
-      'observacao observacao';
-    gap: 10px 12px;
-    padding: 14px;
-    border-top: 1px solid var(--color-border);
-  }
-
-  .tabela tbody tr > td {
-    display: block;
-    width: auto;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    white-space: normal;
-  }
-
-  .tabela tbody tr > .celAluno {
-    grid-area: aluno;
-  }
-
-  .tabela tbody tr > .celSituacao {
-    grid-area: situacao;
-    align-self: start;
-  }
-
-  .tabela tbody tr > .celNota {
-    grid-area: nota;
-  }
-
-  .tabela tbody tr > .celObservacao {
-    grid-area: observacao;
-  }
-
-  .tabela tbody tr > .celNota::before,
-  .tabela tbody tr > .celObservacao::before {
-    content: attr(data-rotulo);
-    display: block;
-    margin-bottom: 4px;
-    color: var(--color-text-subtle);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
+@media (pointer: coarse) {
+  .campo {
+    min-height: 44px;
   }
 }
 
-/* No celular de 360 px, o nome longo não divide a linha com a etiqueta. */
-@container (max-width: 420px) {
-  .tabela tbody tr {
-    grid-template-areas:
-      'aluno aluno'
-      'situacao situacao'
-      'nota nota'
-      'observacao observacao';
+@media (max-width: 640px) {
+  .alterado {
+    box-shadow: inset 3px 0 0 var(--color-primary);
   }
 
-  .tabela tbody tr > .celSituacao {
-    justify-self: start;
+  .alterado > :first-child {
+    box-shadow: none;
   }
-}
 
-@media (max-width: 860px) {
-  .cabecalho {
-    grid-template-columns: 1fr;
+  .celObservacao {
+    grid-column: 1 / -1;
   }
-}
 
-@media (max-width: 520px) {
+  /* No celular o rodapé acompanha a página: preso, taparia a lista com o teclado aberto. */
+  .rodape {
+    position: static;
+  }
+
   .botoes {
-    flex-direction: column-reverse;
     width: 100%;
   }
 
   .botoes > button {
-    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .botoes > button:last-child {
+    flex-basis: 100%;
   }
 }

@@ -1,11 +1,3 @@
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .dia {
   display: flex;
   align-items: center;
@@ -14,70 +6,24 @@
 
 .campoData {
   min-width: 150px;
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.82);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 14.5px;
 }
 
 .rotuloDia {
-  color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--texto-sm);
   font-weight: 600;
   white-space: nowrap;
 }
 
-.sucesso {
-  margin: 0;
-  padding: 14px 20px;
-  border: var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(145deg, rgba(220, 242, 228, 0.95), rgba(220, 242, 228, 0.7));
-  box-shadow: var(--glass-shadow-sm);
-  color: var(--color-success);
-  font-size: 14.5px;
-  font-weight: 500;
-  animation: var(--animacao-surgir);
+.estado {
+  padding: 8px 0;
 }
 
-.mensagem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 36px 20px 30px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-.mensagem strong {
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 800;
-}
-
-.avisoSaida {
-  color: var(--color-text-muted);
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-/* Celular: o campo de data ocupa a linha. */
+/* Celular: o rótulo em cima e o campo de data na linha toda, como o seletor de turma. */
 @media (max-width: 640px) {
   .dia {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
     width: 100%;
-  }
-
-  .campoData {
-    flex: 1;
   }
 }

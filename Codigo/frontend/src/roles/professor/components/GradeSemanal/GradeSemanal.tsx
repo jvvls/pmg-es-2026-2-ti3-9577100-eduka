@@ -1,4 +1,6 @@
-import { DIAS_SEMANA, formatarHora, horaCurta } from '../../../../types/academico/horario'
+import { Painel, PainelVazio } from '../../../../components/layout/Dashboard/Dashboard'
+import { Moldura, Tabela } from '../../../../components/ui/Tabela/Tabela'
+import { DIAS_SEMANA,formatarHora, horaCurta } from '../../../../types/academico/horario'
 import type { TurmaDoProfessor } from '../../../../types/academico/turmaProfessor'
 import styles from './GradeSemanal.module.css'
 
@@ -29,21 +31,18 @@ export function GradeSemanal({ turmas }: { turmas: TurmaDoProfessor[] }) {
   const { horas, dias, aulas } = montarGrade(turmas)
 
   return (
-    <section className={styles.cartao} aria-labelledby="titulo-horario">
-      <h2 id="titulo-horario" className={styles.titulo}>
-        Meu horário da semana
-      </h2>
+    <Painel titulo="Meu horário da semana">
       {horas.length === 0 ? (
-        <p className={styles.vazio}>
+        <PainelVazio>
           A secretaria ainda não definiu o horário das suas aulas. Quando definir, ele aparece aqui.
-        </p>
+        </PainelVazio>
       ) : (
-        <div className={styles.rolagem}>
-          <table className={styles.grade}>
+        <Moldura>
+          <Tabela larguraMinima={720} className={styles.grade}>
             <thead>
               <tr>
-                <th scope="col">
-                  <span className={styles.somenteLeitor}>Horário</span>
+                <th scope="col" className={styles.hora}>
+                  Horário
                 </th>
                 {dias.map((d) => (
                   <th key={d.dia} scope="col">
@@ -71,9 +70,9 @@ export function GradeSemanal({ turmas }: { turmas: TurmaDoProfessor[] }) {
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </Tabela>
+        </Moldura>
       )}
-    </section>
+    </Painel>
   )
 }

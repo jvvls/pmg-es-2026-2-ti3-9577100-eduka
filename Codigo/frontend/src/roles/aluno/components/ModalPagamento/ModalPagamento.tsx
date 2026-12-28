@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Badge } from '../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../components/ui/Button/Button'
 import { ModalComprovante } from '../../../../components/financeiro/Comprovante/ModalComprovante'
-import { Icon } from '../../../../components/ui/Icon/Icon'
 import { Modal, ModalAlerta, ModalAviso } from '../../../../components/modal/Modal/Modal'
 import { ApiError } from '../../../../services/api'
 import {
@@ -109,18 +108,16 @@ function nomeDoArquivo(descricao: string): string {
   return `boleto-${base || 'cobranca'}.pdf`
 }
 
-const OPCOES_FORMA: { forma: FormaPagamento; titulo: string; descricao: string; icone: 'card' | 'fileText' }[] = [
+const OPCOES_FORMA: { forma: FormaPagamento; titulo: string; descricao: string }[] = [
   {
     forma: 'PIX',
     titulo: 'PIX',
     descricao: 'QR Code ou copia e cola. Confirmação na hora.',
-    icone: 'card',
   },
   {
     forma: 'BOLETO',
     titulo: 'Boleto',
     descricao: 'PDF e código de barras. Confirmação em até 3 dias úteis.',
-    icone: 'fileText',
   },
 ]
 
@@ -455,9 +452,6 @@ export function ModalPagar({ pagavel, onPago, onFechar }: ModalPagarProps) {
         onFechar={onFechar}
         aviso={
           <div className={styles.pago}>
-            <span className={styles.pagoIcone}>
-              <Icon name="check" size={28} strokeWidth={3} />
-            </span>
             <strong>Pagamento confirmado!</strong>
             <span>
               {pagavel.descricao} está paga. {pagavel.avisoPago}
@@ -474,7 +468,7 @@ export function ModalPagar({ pagavel, onPago, onFechar }: ModalPagarProps) {
         <Button variant="outline" onClick={onFechar}>
           Cancelar
         </Button>
-        <Button variant="primary" icon={forma === 'PIX' ? 'card' : 'fileText'} onClick={pagar}>
+        <Button variant="primary" onClick={pagar}>
           {ROTULO_GERAR[forma]}
         </Button>
       </>
@@ -491,16 +485,17 @@ export function ModalPagar({ pagavel, onPago, onFechar }: ModalPagarProps) {
           </Button>
         )}
         {etapa.tipo === 'erro' && (
-          <Button variant="outline" icon="arrowRight" onClick={tentarDeNovo}>
+          <Button variant="outline" onClick={tentarDeNovo}>
             Tentar de novo
           </Button>
         )}
         {consultaRapida && (
-          <Button variant="outline" icon="clock" onClick={() => void verificarAgora()} disabled={verificando}>
+          <Button variant="outline" onClick={() => void verificarAgora()} disabled={verificando}>
             {verificando ? 'Verificando…' : 'Já paguei'}
           </Button>
         )}
-        <Button variant="primary" onClick={onFechar}>
+        {/* Com o PIX ou o boleto na tela, o botão principal é o de copiar ou baixar. */}
+        <Button variant={etapa.tipo === 'pronto' ? 'outline' : 'primary'} onClick={onFechar}>
           Fechar
         </Button>
       </>
@@ -533,9 +528,6 @@ export function ModalPagar({ pagavel, onPago, onFechar }: ModalPagarProps) {
                   onChange={() => setForma(opcao.forma)}
                   className={styles.formaRadio}
                 />
-                <span className={styles.formaIcone} aria-hidden="true">
-                  <Icon name={opcao.icone} size={20} />
-                </span>
                 <span className={styles.formaTexto}>
                   <strong>{opcao.titulo}</strong>
                   <span>{opcao.descricao}</span>
@@ -586,7 +578,7 @@ export function ModalPagar({ pagavel, onPago, onFechar }: ModalPagarProps) {
             {pixVencido ? (
               <div className={styles.boletoAcao}>
                 <ModalAlerta>Este QR Code venceu. Gere um novo para pagar.</ModalAlerta>
-                <Button variant="primary" icon="card" onClick={gerarNovoPix}>
+                <Button variant="primary" onClick={gerarNovoPix}>
                   Gerar novo QR Code
                 </Button>
               </div>
@@ -612,10 +604,7 @@ export function ModalPagar({ pagavel, onPago, onFechar }: ModalPagarProps) {
                   onCopiar={copiar}
                 />
 
-                <p className={styles.aguardando}>
-                  <span className={styles.pulso} aria-hidden="true" />
-                  Aguardando a confirmação do pagamento…
-                </p>
+                <p className={styles.aguardando}>Aguardando a confirmação do pagamento…</p>
               </>
             )}
           </>
@@ -654,6 +643,7 @@ export function ModalPagar({ pagavel, onPago, onFechar }: ModalPagarProps) {
               valor={formatarLinhaDigitavel(etapa.dados.boleto.linhaDigitavel)}
               valorCopiado={etapa.dados.boleto.linhaDigitavel.replace(/\D/g, '')}
               rotuloBotao="Copiar linha"
+              secundario={baixarBoleto !== undefined}
               copiado={copiado}
               onCopiar={copiar}
             />
@@ -670,12 +660,7 @@ export function ModalPagar({ pagavel, onPago, onFechar }: ModalPagarProps) {
             {pagoNoSandbox ? (
               <span className={styles.validade}>Pagamento enviado ao Asaas. Aguardando a confirmação…</span>
             ) : (
-              <Button
-                variant="accent"
-                icon="check"
-                onClick={() => void pagarNoSandbox()}
-                disabled={pagandoNoSandbox}
-              >
+              <Button onClick={() => void pagarNoSandbox()} disabled={pagandoNoSandbox}>
                 {pagandoNoSandbox ? 'Pagando…' : 'Pagar'}
               </Button>
             )}
@@ -696,6 +681,8 @@ type CampoCopiarProps = {
   valorCopiado?: string
   /** Texto do botão; o padrão é "Copiar código". */
   rotuloBotao?: string
+  /** O botão principal do modal é outro (ex.: baixar o PDF). */
+  secundario?: boolean
   copiado: 'sim' | 'falhou' | null
   onCopiar: (codigo: string) => Promise<void>
 }
@@ -707,6 +694,7 @@ function CampoCopiar({
   valor,
   valorCopiado,
   rotuloBotao = 'Copiar código',
+  secundario = false,
   copiado,
   onCopiar,
 }: CampoCopiarProps) {
@@ -718,8 +706,7 @@ function CampoCopiar({
       <div className={styles.copiaLinha}>
         <input id={id} className={styles.codigo} value={valor} readOnly onFocus={(e) => e.currentTarget.select()} />
         <Button
-          size="sm"
-          variant="accent"
+          variant={secundario ? 'outline' : 'primary'}
           icon={copiado === 'sim' ? 'check' : undefined}
           onClick={() => void onCopiar(valorCopiado ?? valor)}
         >

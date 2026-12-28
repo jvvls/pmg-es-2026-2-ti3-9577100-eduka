@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
-import { Button } from '../../../../components/ui/Button/Button'
-import { Icon, type IconName } from '../../../../components/ui/Icon/Icon'
+import { Badge } from '../../../../components/ui/Badge/Badge'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { Opcoes } from '../../../../components/ui/Filtros/Filtros'
+import { ItemLista, Lista } from '../../../../components/ui/Lista/Lista'
 import { listarMinhasAvaliacoes } from '../../../../services/portal/portalAlunoService'
-import { ROTULOS_TIPO_AVALIACAO, type AvaliacaoDoAluno, type TipoAvaliacao } from '../../../../types/portal/portalAluno'
+import { ROTULOS_TIPO_AVALIACAO, type AvaliacaoDoAluno } from '../../../../types/portal/portalAluno'
 import { formatarPontos, hojeIso, plural } from '../../../../utils/formatters'
 import { atingiuMedia } from '../../../professor/notas'
 import { useDadosDoAluno } from '../../hooks/useDadosDoAluno'
@@ -12,11 +14,8 @@ import styles from './AgendaAvaliacoes.module.css'
 
 const NENHUMA: AvaliacaoDoAluno[] = []
 
-const ICONE_DO_TIPO: Record<TipoAvaliacao, IconName> = {
-  PROVA: 'fileText',
-  TRABALHO: 'users',
-  TAREFA: 'list',
-}
+/** Valor da opção "Todos" no filtro de bimestre. */
+const TODOS = 0
 
 /**
  * Aba "Tarefas e provas" do boletim: o que vem pela frente e o que já foi
@@ -41,66 +40,53 @@ export function AgendaAvaliacoes() {
   const realizadas = doRecorte.filter((a) => a.data < hoje).reverse()
   const noRecorte = bimestre === null ? '' : ` no ${bimestre}º bimestre`
 
-  function escolher(numero: number | null) {
+  function escolher(numero: number) {
     const novos = new URLSearchParams(params)
-    if (numero === null) novos.delete('bimestre')
+    if (numero === TODOS) novos.delete('bimestre')
     else novos.set('bimestre', String(numero))
     setParams(novos, { replace: true })
   }
 
   if (carregando) {
     return (
-      <div className={styles.mensagem} role="status">
+      <Estado tipo="carregando" className={styles.estado}>
         Carregando suas avaliações…
-      </div>
+      </Estado>
     )
   }
 
   if (erro) {
     return (
-      <div className={styles.mensagem} role="alert">
-        <span>{erro}</span>
-        <Button size="sm" onClick={recarregar}>
-          Tentar novamente
-        </Button>
-      </div>
+      <Estado tipo="erro" className={styles.estado} onTentarDeNovo={recarregar}>
+        {erro}
+      </Estado>
     )
   }
 
   if (avaliacoes.length === 0) {
     return (
-      <div className={styles.mensagem}>
-        <strong>Nenhuma prova ou tarefa marcada.</strong>
-        <span>Quando os professores cadastrarem avaliações, elas aparecem aqui.</span>
-      </div>
+      <Estado tipo="vazio" className={styles.estado} titulo="Nenhuma prova ou tarefa marcada.">
+        Quando os professores cadastrarem avaliações, elas aparecem aqui.
+      </Estado>
     )
   }
 
   return (
     <>
       {bimestres.length > 0 && (
-        <div className={styles.filtro} role="group" aria-label="Filtrar por bimestre">
-          <button
-            type="button"
-            aria-pressed={bimestre === null}
-            className={`${styles.opcao} ${bimestre === null ? styles.opcaoAtiva : ''}`}
-            onClick={() => escolher(null)}
-          >
-            Todos <span className={styles.opcaoContador}>{avaliacoes.length}</span>
-          </button>
-          {bimestres.map((numero) => (
-            <button
-              key={numero}
-              type="button"
-              aria-pressed={bimestre === numero}
-              className={`${styles.opcao} ${bimestre === numero ? styles.opcaoAtiva : ''}`}
-              onClick={() => escolher(numero)}
-            >
-              {numero}º bimestre{' '}
-              <span className={styles.opcaoContador}>{avaliacoes.filter((a) => a.bimestre === numero).length}</span>
-            </button>
-          ))}
-        </div>
+        <Opcoes
+          rotulo="Filtrar por bimestre"
+          opcoes={[
+            { valor: TODOS, rotulo: 'Todos', quantidade: avaliacoes.length },
+            ...bimestres.map((numero) => ({
+              valor: numero,
+              rotulo: `${numero}º bimestre`,
+              quantidade: avaliacoes.filter((a) => a.bimestre === numero).length,
+            })),
+          ]}
+          valor={bimestre ?? TODOS}
+          onChange={escolher}
+        />
       )}
       <SecaoAvaliacoes
         titulo="Próximas"
@@ -125,14 +111,14 @@ type SecaoAvaliacoesProps = {
   avaliacoes: AvaliacaoDoAluno[]
   /** Linha com quantas provas, trabalhos e tarefas e os pontos em jogo. */
   resumo?: boolean
-  /** Botão no rodapé do painel (ex.: "Ver todas"). */
+  /** Botão à direita do título (ex.: "Ver todas"). */
   acao?: ReactNode
   /** Falso quando a lista já é de um bimestre só. */
   mostrarBimestre?: boolean
 }
 
 /**
- * Painel de avaliações agrupadas por dia, com quanto falta para cada dia;
+ * Avaliações agrupadas por dia, com quanto falta para cada dia;
  * também usado no Início do aluno.
  */
 export function SecaoAvaliacoes({
@@ -150,33 +136,36 @@ export function SecaoAvaliacoes({
   return (
     <section className={styles.secao} aria-label={titulo}>
       <header className={styles.secaoTopo}>
-        <h2 className={styles.secaoTitulo}>
-          {titulo} <span className={styles.contador}>{avaliacoes.length}</span>
-        </h2>
-        {resumo && avaliacoes.length > 0 && (
-          <p className={styles.resumo}>
-            {contarPorTipo(avaliacoes)} · <strong>{formatarPontos(pontos)} pts</strong> em jogo
-          </p>
-        )}
+        <div>
+          <h2 className={styles.secaoTitulo}>
+            {titulo} <span className={styles.contador}>{avaliacoes.length}</span>
+          </h2>
+          {resumo && avaliacoes.length > 0 && (
+            <p className={styles.resumo}>
+              {contarPorTipo(avaliacoes)} · <strong>{formatarPontos(pontos)} pts</strong> em jogo
+            </p>
+          )}
+        </div>
+        {acao}
       </header>
 
       {avaliacoes.length === 0 ? (
-        <div className={styles.vazio}>
-          <Icon name="check" size={20} />
-          <span>{vazio}</span>
-        </div>
+        <Estado tipo="vazio" className={styles.estado}>
+          {vazio}
+        </Estado>
       ) : (
         <ol className={styles.dias}>
           {dias.map((dia) => {
             const faltam = diasAte(hoje, dia.data)
-            const urgencia = faltam === 0 ? styles.hoje : faltam === 1 ? styles.amanha : faltam < 0 ? styles.passado : ''
             return (
-              <li key={dia.data} className={`${styles.dia} ${faltam < 0 ? styles.diaPassado : ''}`}>
+              <li key={dia.data}>
                 <div className={styles.diaTopo}>
                   <span className={styles.diaNome}>{diaPorExtenso(dia.data)}</span>
-                  <span className={`${styles.quando} ${urgencia}`}>{quando(faltam)}</span>
+                  <span className={`${styles.quando} ${faltam === 0 || faltam === 1 ? styles.perto : ''}`}>
+                    {quando(faltam)}
+                  </span>
                 </div>
-                <ul className={styles.itens}>
+                <Lista>
                   {dia.avaliacoes.map((avaliacao) => (
                     <ItemAvaliacao
                       key={avaliacao.id}
@@ -185,14 +174,12 @@ export function SecaoAvaliacoes({
                       mostrarBimestre={mostrarBimestre}
                     />
                   ))}
-                </ul>
+                </Lista>
               </li>
             )
           })}
         </ol>
       )}
-
-      {acao && <div className={styles.rodape}>{acao}</div>}
     </section>
   )
 }
@@ -201,40 +188,40 @@ export function SecaoAvaliacoes({
 type ItemAvaliacaoProps = { avaliacao: AvaliacaoDoAluno; passou: boolean; mostrarBimestre: boolean }
 
 function ItemAvaliacao({ avaliacao, passou, mostrarBimestre }: ItemAvaliacaoProps) {
-  const tipo = avaliacao.tipo.toLowerCase() as 'prova' | 'trabalho' | 'tarefa'
   const naMedia = avaliacao.nota !== null && atingiuMedia(avaliacao.nota, avaliacao.valor)
 
   return (
-    <li className={styles.item}>
-      <span className={`${styles.icone} ${styles[tipo]}`} aria-hidden="true">
-        <Icon name={ICONE_DO_TIPO[avaliacao.tipo]} size={18} />
-      </span>
-      <div className={styles.corpo}>
-        {/* A disciplina em destaque: os títulos se repetem ("Prova 2") de uma matéria para outra. */}
-        <span className={styles.linhaTitulo}>
-          <strong className={styles.titulo}>{avaliacao.disciplinaNome}</strong>
-          <span className={`${styles.tipo} ${styles[tipo]}`}>{ROTULOS_TIPO_AVALIACAO[avaliacao.tipo]}</span>
+    <ItemLista
+      titulo={
+        // A disciplina em destaque: os títulos se repetem ("Prova 2") de uma matéria para outra.
+        <span className={styles.titulo}>
+          <span>{avaliacao.disciplinaNome}</span>
+          <Badge tone="neutral">{ROTULOS_TIPO_AVALIACAO[avaliacao.tipo]}</Badge>
         </span>
-        <span className={styles.disciplina}>
+      }
+      detalhe={
+        <>
           {avaliacao.titulo}
-          {mostrarBimestre && avaliacao.bimestre !== null && <span className={styles.bimestre}> · {avaliacao.bimestre}º bimestre</span>}
-        </span>
-        {avaliacao.descricao && <p className={styles.descricao}>{avaliacao.descricao}</p>}
-      </div>
-      <div className={styles.pontos}>
-        {avaliacao.nota === null ? (
+          {mostrarBimestre && avaliacao.bimestre !== null && <span> · {avaliacao.bimestre}º bimestre</span>}
+        </>
+      }
+      fim={
+        avaliacao.nota === null ? (
           <>
-            <strong>{formatarPontos(avaliacao.valor)}</strong>
-            <span>{plural(avaliacao.valor, 'ponto', 'pontos')}</span>
+            <span className={styles.pontos}>
+              <strong>{formatarPontos(avaliacao.valor)}</strong> {plural(avaliacao.valor, 'ponto', 'pontos')}
+            </span>
             {passou && <span className={styles.aguardando}>sem nota</span>}
           </>
         ) : (
-          <span className={`${styles.nota} ${naMedia ? styles.naMedia : styles.abaixo}`}>
-            <strong>{formatarPontos(avaliacao.nota)}</strong>
-            <span>de {formatarPontos(avaliacao.valor)}</span>
+          <span className={styles.pontos}>
+            <strong className={naMedia ? styles.naMedia : styles.abaixo}>{formatarPontos(avaliacao.nota)}</strong> de{' '}
+            {formatarPontos(avaliacao.valor)}
           </span>
-        )}
-      </div>
-    </li>
+        )
+      }
+    >
+      {avaliacao.descricao && <p className={styles.descricao}>{avaliacao.descricao}</p>}
+    </ItemLista>
   )
 }
