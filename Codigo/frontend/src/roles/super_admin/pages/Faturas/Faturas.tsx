@@ -133,6 +133,7 @@ export function Faturas() {
           titulo="Cancelar fatura"
           nome={`${cancelando.competencia} · ${cancelando.descricao}`}
           rotuloConfirmar="Cancelar fatura"
+          rotuloFechar="Voltar"
           iconeConfirmar="close"
           traduzirErro={traduzirErroCancelar}
           onFechar={() => {

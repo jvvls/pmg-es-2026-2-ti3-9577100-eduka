@@ -4,6 +4,7 @@ import { Campo } from '../../../../../components/formulario/Campo/Campo'
 import { Modal, ModalAlerta } from '../../../../../components/modal/Modal/Modal'
 import { Select } from '../../../../../components/formulario/Select/Select'
 import { Switch } from '../../../../../components/ui/Switch/Switch'
+import { useAlterado } from '../../../../../hooks/useAlterado'
 import { ApiError } from '../../../../../services/api'
 import {
   OPCOES_PLANO,
@@ -171,24 +172,27 @@ export function CadastroEscolaModal({ onFechar, onSalvar, onCadastrada }: Cadast
     }
   }
 
+  const alterado = useAlterado(campos)
+
   return (
     <Modal
       titulo="Cadastrar nova instituição"
       tamanho="grande"
       ocupado={salvando}
+      alterado={alterado}
       onFechar={onFechar}
       onEnviar={handleSubmit}
       dialogRef={dialogRef}
-      rodape={
+      rodape={(fechar) => (
         <>
-          <Button disabled={salvando} onClick={onFechar}>
+          <Button disabled={salvando} onClick={fechar}>
             Cancelar
           </Button>
           <Button type="submit" variant="accent" disabled={salvando}>
             {salvando ? 'Salvando…' : campos.ativo ? 'Salvar e ativar' : 'Salvar como inativa'}
           </Button>
         </>
-      }
+      )}
     >
       <Secao titulo="Dados básicos">
         <Campo label="Razão social" erro={erros.nome} obrigatorio>

@@ -165,6 +165,7 @@ export function FaturasPlataforma() {
           titulo="Cancelar fatura"
           nome={`${cancelando.escolaNome} · ${cancelando.competencia}`}
           rotuloConfirmar="Cancelar fatura"
+          rotuloFechar="Voltar"
           iconeConfirmar="close"
           traduzirErro={traduzirErroCancelar}
           onFechar={() => {

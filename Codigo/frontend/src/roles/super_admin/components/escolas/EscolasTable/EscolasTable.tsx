@@ -11,7 +11,7 @@ import { Paginacao } from '../../../../../components/ui/Paginacao/Paginacao'
 import type { OpcaoSelect } from '../../../../../components/formulario/Select/Select'
 import { usePaginacao } from '../../../../../hooks/usePaginacao'
 import { OPCOES_PLANO, ROTULOS_PLANO, type Escola, type PlanoEscola, type UsoEscola as Uso } from '../../../../../types/escola/escola'
-import { formatarCnpjCpf, somenteDigitos } from '../../../../../utils/formatters'
+import { formatarCnpjCpf, paraBusca, somenteDigitos } from '../../../../../utils/formatters'
 import { FiltroDropdown } from '../FiltroDropdown/FiltroDropdown'
 import { UsoEscola } from '../UsoEscola/UsoEscola'
 import styles from './EscolasTable.module.css'
@@ -28,14 +28,15 @@ const OPCOES_FILTRO_PLANO: OpcaoSelect<FiltroPlano>[] = [
 ]
 
 function correspondeBusca(escola: Escola, busca: string): boolean {
-  const termo = busca.trim().toLowerCase()
+  const termo = paraBusca(busca)
   if (!termo) return true
 
-  const digitos = somenteDigitos(termo)
+  // Só compara com o CNPJ o termo que pode ser um: "Escola 2" não traz todo CNPJ com 2.
+  const digitos = /^[\d./\s-]+$/.test(termo) ? somenteDigitos(termo) : ''
   return (
-    escola.nome.toLowerCase().includes(termo) ||
-    (escola.email?.toLowerCase().includes(termo) ?? false) ||
-    (digitos.length > 0 && (escola.cnpjCpf?.includes(digitos) ?? false))
+    paraBusca(escola.nome).includes(termo) ||
+    (escola.email !== null && paraBusca(escola.email).includes(termo)) ||
+    (digitos !== '' && (escola.cnpjCpf?.includes(digitos) ?? false))
   )
 }
 

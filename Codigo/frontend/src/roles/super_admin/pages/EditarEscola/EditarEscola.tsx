@@ -29,7 +29,7 @@ import {
 import {
   cnpjValido,
   mascararCnpj,
-  mascararInteiro,
+  lerInteiro,
   mascararTelefone,
   somenteDigitos,
 } from '../../../../utils/formatters'
@@ -120,7 +120,7 @@ type Campos = ValoresEndereco & {
   /** AAAA-MM-DD, como o input date entrega. Só leitura: definido no cadastro. */
   inicioVigencia: string
   fimVigencia: string
-  /** Com separador de milhar, ex.: "1.500". */
+  /** Vazio: sem limite. */
   limiteUsuarios: string
   modulos: ModuloEscola[]
 }
@@ -131,7 +131,7 @@ type Erros = Partial<Record<keyof Campos, string>>
 const MAX_NOME = 150
 const MAX_EMAIL = 150
 // Cabe folgado no INTEGER da coluna LIMITE_USUARIOS.
-const MAX_DIGITOS_LIMITE = 7
+const MAX_LIMITE = 9_999_999
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -146,7 +146,7 @@ function camposDaEscola(escola: Escola): Campos {
     ativo: escola.ativo,
     inicioVigencia: escola.inicioVigencia ?? '',
     fimVigencia: escola.fimVigencia ?? '',
-    limiteUsuarios: mascararInteiro(String(escola.limiteUsuarios ?? ''), MAX_DIGITOS_LIMITE),
+    limiteUsuarios: String(escola.limiteUsuarios ?? ''),
     modulos: escola.modulos,
   }
 }
@@ -179,15 +179,15 @@ function validar(campos: Campos, escola: Escola): Erros {
     erros.fimVigencia = 'O término deve ser igual ou posterior ao início.'
   }
 
-  if (!campos.limiteUsuarios && escola.limiteUsuarios !== null) {
-    erros.limiteUsuarios = 'Informe o limite de usuários.'
+  const limite = lerInteiro(campos.limiteUsuarios)
+  if (campos.limiteUsuarios.trim() && !(limite >= 1 && limite <= MAX_LIMITE)) {
+    erros.limiteUsuarios = 'Use um número inteiro a partir de 1, ou deixe vazio para não ter limite.'
   }
 
   return erros
 }
 
 function paraRequest(campos: Campos): EscolaUpdateRequest {
-  const limite = somenteDigitos(campos.limiteUsuarios)
   return {
     nome: campos.nome.trim(),
     cnpjCpf: somenteDigitos(campos.cnpj),
@@ -199,7 +199,7 @@ function paraRequest(campos: Campos): EscolaUpdateRequest {
     ativo: campos.ativo,
     // Sem inicioVigencia: o início é fixado no cadastro e a API não o altera.
     fimVigencia: campos.fimVigencia || undefined,
-    limiteUsuarios: limite ? Number(limite) : undefined,
+    limiteUsuarios: campos.limiteUsuarios.trim() ? lerInteiro(campos.limiteUsuarios) : null,
     modulos: MODULOS_ESCOLA.filter((m) => campos.modulos.includes(m)),
   }
 }
@@ -362,7 +362,7 @@ function FormularioEdicao({ escola, onCancelar, onSalva }: FormularioEdicaoProps
         </SecaoFormulario>
 
         <SecaoFormulario titulo="Configurações de acesso">
-            <Campo label="Limite de usuários" erro={erros.limiteUsuarios}>
+            <Campo label="Limite de usuários" erro={erros.limiteUsuarios} dica="Deixe vazio para não ter limite.">
               {(props) => (
                 <input
                   {...props}
@@ -370,9 +370,7 @@ function FormularioEdicao({ escola, onCancelar, onSalva }: FormularioEdicaoProps
                   inputMode="numeric"
                   placeholder="Ex.: 500"
                   value={campos.limiteUsuarios}
-                  onChange={(e) =>
-                    alterar('limiteUsuarios', mascararInteiro(e.target.value, MAX_DIGITOS_LIMITE))
-                  }
+                  onChange={(e) => alterar('limiteUsuarios', e.target.value)}
                 />
               )}
             </Campo>
