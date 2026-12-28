@@ -1,9 +1,13 @@
 package br.pucminas.eduka.backend.service.acesso;
 
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
@@ -46,6 +50,15 @@ import br.pucminas.eduka.backend.security.RotasPorModulo;
  */
 @Service
 public class AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
+
+    /**
+     * Quantas escolas podem ter a mesma matricula e ainda entrar por ela. Cada
+     * uma custa uma comparacao de senha, feita sempre, exista ou nao a
+     * matricula: aumentar deixa todo login por matricula mais lento.
+     */
+    static final int MAX_CONTAS_POR_MATRICULA = 3;
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
@@ -170,18 +183,41 @@ public class AuthService {
         return emitirTokens(usuario);
     }
 
-    /** Login inexistente, senha errada e usuario inativo sao indistinguiveis. */
+    /**
+     * {@code login} e o e-mail ou, para o aluno, o numero de matricula, que
+     * pode existir em mais de uma escola (ver {@link ContasPorIdentificador}):
+     * entra so quem acerta a senha de exatamente uma conta. Uma conta inativa
+     * tambem conta para a ambiguidade, porque quem digita pode ser o dono dela.
+     *
+     * <p>
+     * Login inexistente, senha errada, usuario inativo e matricula ambigua sao
+     * indistinguiveis: mesma excecao e o mesmo numero de comparacoes de senha,
+     * que so depende de o texto ter {@code @}, nunca do que ha no banco.
+     * </p>
+     */
     private Usuario autenticar(String login, String senha) {
-        Usuario usuario = usuarioRepository
-                .findByLogin(UsuarioService.normalizarLogin(login))
-                .orElse(null);
+        List<Usuario> contas = ContasPorIdentificador.buscar(usuarioRepository, login);
+        int comparacoes = ContasPorIdentificador.podeSerMatricula(login) ? MAX_CONTAS_POR_MATRICULA : 1;
+        if (contas.size() > comparacoes) {
+            // Sem comparar todas nao da para saber se a senha e de uma so.
+            log.warn("Matricula em {} contas (limite {}): login recusado, so entra pelo e-mail", contas.size(),
+                    comparacoes);
+            contas = List.of();
+        }
 
-        String hash = usuario != null ? usuario.getSenhaHash() : hashSentinela;
-        boolean senhaConfere = passwordEncoder.matches(senha, hash);
+        List<Usuario> conferem = new ArrayList<>();
+        for (int i = 0; i < comparacoes; i++) {
+            Usuario conta = i < contas.size() ? contas.get(i) : null;
+            boolean senhaConfere = passwordEncoder.matches(senha, conta != null ? conta.getSenhaHash() : hashSentinela);
+            if (conta != null && senhaConfere) {
+                conferem.add(conta);
+            }
+        }
 
-        if (usuario == null || !senhaConfere || !usuario.isAtivo()) {
+        if (conferem.size() != 1 || !conferem.getFirst().isAtivo()) {
             throw new CredenciaisInvalidasException();
         }
+        Usuario usuario = conferem.getFirst();
         exigirEscolaAtiva(usuario);
         return usuario;
     }

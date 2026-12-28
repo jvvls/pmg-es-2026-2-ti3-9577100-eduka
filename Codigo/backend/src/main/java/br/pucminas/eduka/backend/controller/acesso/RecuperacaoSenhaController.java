@@ -32,7 +32,8 @@ public class RecuperacaoSenhaController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(summary = "Envia por e-mail um codigo para redefinir a senha",
             description = "Responde 202 com o mesmo corpo para qualquer login, exista ou nao, para nao revelar "
-                    + "quais estao cadastrados. Pedidos repetidos antes do intervalo minimo, ou alem do limite "
+                    + "quais estao cadastrados. `login` e o e-mail ou a matricula do aluno; matricula que existe em "
+                    + "mais de uma escola nao envia nada (use o e-mail). Pedidos repetidos antes do intervalo minimo, ou alem do limite "
                     + "de envios, nao enviam outro codigo.")
     public RecuperacaoSenhaResponse solicitar(@Valid @RequestBody SolicitarRecuperacaoSenhaRequest request) {
         return recuperacaoSenhaService.solicitar(request.login());

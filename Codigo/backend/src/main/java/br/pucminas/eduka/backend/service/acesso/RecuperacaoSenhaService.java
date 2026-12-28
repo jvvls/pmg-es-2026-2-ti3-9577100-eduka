@@ -4,6 +4,7 @@ import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -24,7 +25,8 @@ import br.pucminas.eduka.backend.repository.acesso.VerificacaoLoginRepository;
 import br.pucminas.eduka.backend.repository.pessoas.PessoaRepository;
 
 /**
- * "Esqueceu sua senha?": o usuario informa o login, recebe no e-mail do
+ * "Esqueceu sua senha?": o usuario informa o login (ou o aluno, a matricula,
+ * ver {@link ContasPorIdentificador}), recebe no e-mail do
  * cadastro um codigo de 6 digitos de validade curta e, com ele, define uma
  * senha nova.
  *
@@ -169,10 +171,14 @@ public class RecuperacaoSenhaService {
         log.info("Senha do usuario {} redefinida pela recuperacao por e-mail", usuario.getId());
     }
 
+    /**
+     * Conta do e-mail ou da matricula informada. Aqui nao ha senha para
+     * separar alunos de escolas diferentes com a mesma matricula: com mais de
+     * uma conta, vale como login desconhecido e o aluno precisa do e-mail.
+     */
     private Usuario usuarioAtivo(String login) {
-        return usuarioRepository.findByLogin(UsuarioService.normalizarLogin(login))
-                .filter(Usuario::isAtivo)
-                .orElse(null);
+        List<Usuario> contas = ContasPorIdentificador.buscar(usuarioRepository, login);
+        return contas.size() == 1 && contas.getFirst().isAtivo() ? contas.getFirst() : null;
     }
 
     private void abrirJanela(RecuperacaoSenha recuperacao, Instant agora) {

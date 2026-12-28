@@ -31,7 +31,9 @@ public class AuthController {
 
     @PostMapping("/login")
     @Operation(summary = "Autentica o usuario",
-            description = "Devolve access e refresh token. Se `trocaSenhaObrigatoria` vier verdadeiro, "
+            description = "`login` e o e-mail ou o numero de matricula do aluno. A matricula pode se repetir "
+                    + "entre escolas: so entra se a senha conferir com uma conta so; senao, 401 como credencial "
+                    + "errada. Devolve access e refresh token. Se `trocaSenhaObrigatoria` vier verdadeiro, "
                     + "os tokens vem nulos e e preciso chamar `POST /primeiro-acesso` antes. Se `verificacao` "
                     + "vier preenchida, os tokens vem nulos e saem em `POST /login/codigo`, com o codigo "
                     + "enviado por e-mail.")
@@ -42,7 +44,7 @@ public class AuthController {
     /** Publica como o login: quem chega aqui ainda nao tem token. */
     @PostMapping("/primeiro-acesso")
     @Operation(summary = "Troca a senha provisoria pela definitiva",
-            description = "Usado no primeiro acesso. Devolve os tokens ja autenticados.")
+            description = "Usado no primeiro acesso. `login` como no `POST /login`. Devolve os tokens ja autenticados.")
     public LoginResponse primeiroAcesso(@Valid @RequestBody PrimeiroAcessoRequest request) {
         return authService.definirSenhaDefinitiva(request.login(), request.senhaProvisoria(), request.novaSenha());
     }
