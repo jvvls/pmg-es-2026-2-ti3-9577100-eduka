@@ -1,10 +1,10 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { problema, simularApi, type ChamadaApi, type RespostaApi } from '../../../../test/api'
 import type { ContaRecebimento } from '../../../../types/financeiro/contaRecebimento'
 import { Recebimentos } from './Recebimentos'
+import { renderNaRota } from '../../../../test/rota'
 
 const CONTA = '/config-pagamento/conta'
 
@@ -56,11 +56,7 @@ const APROVADA: ContaRecebimento = {
 
 function abrir(responder: (chamada: ChamadaApi) => RespostaApi | undefined) {
   const chamadas = simularApi(responder)
-  render(
-    <MemoryRouter>
-      <Recebimentos />
-    </MemoryRouter>,
-  )
+  renderNaRota(<Recebimentos />)
   return chamadas
 }
 

@@ -69,6 +69,7 @@ export function ModalLancarFatura({ escolaNome, onFechar, onLancar }: ModalLanca
       titulo={escolaNome ? `Lançar fatura · ${escolaNome}` : 'Lançar fatura'}
       rotuloSalvar="Lançar fatura"
       onFechar={onFechar}
+      valores={campos}
       validar={validar}
       traduzirErro={traduzirErroLancar}
       onEnviar={() =>

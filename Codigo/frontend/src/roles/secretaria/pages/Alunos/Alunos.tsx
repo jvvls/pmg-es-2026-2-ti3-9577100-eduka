@@ -264,7 +264,7 @@ export function Alunos() {
       return
     }
 
-    const cadastrado = `"${aluno.nome}" foi cadastrado. O acesso foi enviado para ${aluno.email}.`
+    const cadastrado = `Cadastro de "${aluno.nome}" concluído. O acesso foi enviado para ${aluno.email}.`
     if (turmaId === null) {
       setSucesso(cadastrado)
       lista.recarregar()
@@ -277,7 +277,7 @@ export function Alunos() {
       turmas.atualizar((atuais) =>
         atuais.map((t) => (t.id === matricula.turmaId ? { ...t, matriculasAtivas: t.matriculasAtivas + 1 } : t)),
       )
-      setSucesso(`${cadastrado} Matriculado na turma ${matricula.turmaNome}.`)
+      setSucesso(`${cadastrado} Matrícula feita na turma ${matricula.turmaNome}.`)
     } catch (e) {
       setSucesso(cadastrado)
       setErroAcao(`Não foi possível matricular "${aluno.nome}" na turma: ${mensagemErroMatricula(e)}`)
@@ -319,8 +319,8 @@ export function Alunos() {
       await (inativo ? ativarAluno(aluno.id) : inativarAluno(aluno.id))
       setSucesso(
         inativo
-          ? `"${aluno.nome}" foi reativado e já pode entrar no portal e ser matriculado.`
-          : `"${aluno.nome}" foi inativado. Os dados continuam guardados e ele não entra mais no portal.`,
+          ? `Cadastro de "${aluno.nome}" reativado. O acesso ao portal e a matrícula estão liberados de novo.`
+          : `Cadastro de "${aluno.nome}" inativado. Os dados continuam guardados e o acesso ao portal fica bloqueado.`,
       )
       lista.recarregar()
     } catch (e) {

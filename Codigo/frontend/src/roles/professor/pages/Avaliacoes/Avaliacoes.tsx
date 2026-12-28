@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useBlocker, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '../../../../components/ui/Button/Button'
 import { ConfirmarExclusao } from '../../../../components/modal/ConfirmarExclusao/ConfirmarExclusao'
-import { Modal } from '../../../../components/modal/Modal/Modal'
+import { ConfirmarSaida } from '../../../../components/modal/Modal/Modal'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
+import { useConfirmarSaida } from '../../../../hooks/useConfirmarSaida'
 import type { EstadoNovaAvaliacao } from '../../../../routes/paths'
-import { obterToken } from '../../../../services/acesso/authService'
 import {
   atualizarAvaliacao,
   cadastrarAvaliacao,
@@ -102,41 +102,7 @@ export function Avaliacoes() {
   }, [location.state, location.pathname, location.search, navigate])
 
   // Alterações não salvas no diário: pede confirmação antes de perdê-las.
-  const [pendente, setPendente] = useState(false)
-  // O "Sair" da conta já apagou a sessão antes de navegar: esse não é
-  // bloqueado, ou "Continuar editando" deixaria a tela sem sessão.
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      pendente && obterToken() !== null && currentLocation.pathname !== nextLocation.pathname,
-  )
-  // Troca de turma ou de avaliação esperando o "Sair sem salvar".
-  const [aoDescartar, setAoDescartar] = useState<(() => void) | null>(null)
-  const confirmandoSaida = blocker.state === 'blocked' || aoDescartar !== null
-  useEffect(() => {
-    if (!pendente) return
-    const avisar = (e: BeforeUnloadEvent) => e.preventDefault()
-    window.addEventListener('beforeunload', avisar)
-    return () => window.removeEventListener('beforeunload', avisar)
-  }, [pendente])
-
-  function trocar(acao: () => void) {
-    if (!pendente) return acao()
-    setAoDescartar(() => () => {
-      setPendente(false)
-      acao()
-    })
-  }
-
-  function descartar() {
-    if (blocker.state === 'blocked') blocker.proceed()
-    else aoDescartar?.()
-    setAoDescartar(null)
-  }
-
-  function continuarEditando() {
-    if (blocker.state === 'blocked') blocker.reset()
-    setAoDescartar(null)
-  }
+  const { setPendente, trocar, confirmando, descartar, continuarEditando } = useConfirmarSaida()
 
   if (!selecionada) {
     return (
@@ -318,22 +284,10 @@ export function Avaliacoes() {
         />
       )}
 
-      {confirmandoSaida && (
-        <Modal
-          titulo="Sair sem salvar?"
-          tamanho="pequeno"
-          onFechar={continuarEditando}
-          rodape={
-            <>
-              <Button onClick={continuarEditando}>Continuar editando</Button>
-              <Button variant="danger" onClick={descartar}>
-                Sair sem salvar
-              </Button>
-            </>
-          }
-        >
-          <p>Há notas alteradas que ainda não foram salvas e elas serão perdidas.</p>
-        </Modal>
+      {confirmando && (
+        <ConfirmarSaida onContinuar={continuarEditando} onSair={descartar}>
+          Há notas alteradas que ainda não foram salvas e elas serão perdidas.
+        </ConfirmarSaida>
       )}
     </ProfessorLayout>
   )

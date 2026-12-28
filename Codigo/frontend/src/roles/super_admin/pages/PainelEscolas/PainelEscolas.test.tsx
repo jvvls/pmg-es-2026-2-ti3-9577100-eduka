@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { problema, simularApi, type RespostaApi } from '../../../../test/api'
@@ -25,6 +26,11 @@ function escola(id: string, nome: string): Escola {
 
 const ESCOLAS = [escola('e1', 'Colégio Bandeirantes'), escola('e2', 'Escola Anglo')]
 
+const ESCOLAS_PARA_BUSCA = [
+  { ...escola('e1', 'Colégio Ipê'), cnpjCpf: '11222333000181' },
+  { ...escola('e2', 'Escola 2'), cnpjCpf: '99888777000166' },
+]
+
 const USO: UsoEscola[] = [
   {
     escolaId: 'e1',
@@ -37,9 +43,9 @@ const USO: UsoEscola[] = [
   { escolaId: 'e2', alunos: 0, usuariosAtivos: 1, mes: '2026-11', cobrancasNoMes: 0, ultimaAtividade: null },
 ]
 
-function abrir(uso: RespostaApi) {
+function abrir(uso: RespostaApi, escolas = ESCOLAS) {
   simularApi(({ caminho }) => {
-    if (caminho === '/escolas') return { corpo: ESCOLAS }
+    if (caminho === '/escolas') return { corpo: escolas }
     if (caminho === '/escolas/uso') return uso
     return undefined
   })
@@ -57,6 +63,20 @@ function linhaDa(nome: string): HTMLElement {
 }
 
 describe('Painel de Escolas', () => {
+  it.each([
+    ['colegio ipe', 'Colégio Ipê', 'Escola 2'],
+    ['Escola 2', 'Escola 2', 'Colégio Ipê'],
+    ['11.222.333', 'Colégio Ipê', 'Escola 2'],
+  ])('a busca por "%s" acha só %s', async (termo, acha, some) => {
+    abrir({ corpo: USO }, ESCOLAS_PARA_BUSCA)
+    await screen.findByText('Colégio Ipê')
+
+    await userEvent.type(screen.getByRole('searchbox'), termo)
+
+    expect(screen.getByText(acha)).toBeInTheDocument()
+    expect(screen.queryByText(some)).not.toBeInTheDocument()
+  })
+
   it('mostra alunos, usuários ativos, cobranças do mês e última atividade de cada escola', async () => {
     abrir({ corpo: USO })
 

@@ -22,6 +22,15 @@ type CampoProps = {
   children: (props: PropsControle) => ReactNode
 }
 
+/** Marca de campo obrigatório; quem ouve a tela sabe pelo `required` do controle. */
+export function Asterisco() {
+  return (
+    <span className={styles.required} aria-hidden="true">
+      *
+    </span>
+  )
+}
+
 /** Rótulo + controle (input/select) + mensagem de erro, com a ligação de acessibilidade feita. */
 export function Campo({ label, erro, dica, obrigatorio = false, largo = false, className, children }: CampoProps) {
   const id = useId()
@@ -34,11 +43,7 @@ export function Campo({ label, erro, dica, obrigatorio = false, largo = false, c
     <div className={classes}>
       <label className={styles.label} htmlFor={id}>
         {label}
-        {obrigatorio && (
-          <span className={styles.required} aria-hidden="true">
-            *
-          </span>
-        )}
+        {obrigatorio && <Asterisco />}
       </label>
       {children({
         id,

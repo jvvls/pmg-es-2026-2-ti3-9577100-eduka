@@ -134,7 +134,7 @@ class EscolaServiceTest {
                 "Escola A Renomeada", "98.765.432/0001-10",
                 new EnderecoDto("Av. Nova", "200", "Savassi", "Belo Horizonte", "mg", "30140071"),
                 "novo@escola.com", "(31) 5000-0000", PlanoEscola.ENTERPRISE, false,
-                LocalDate.of(2027, 2, 1), 1500,
+                LocalDate.of(2027, 2, 1), Optional.of(1500),
                 Set.of(ModuloEscola.GESTAO_FINANCEIRA, ModuloEscola.PORTAL_PROFESSOR));
         when(escolaRepository.findById(id)).thenReturn(Optional.of(escola));
         when(escolaRepository.save(escola)).thenReturn(escola);

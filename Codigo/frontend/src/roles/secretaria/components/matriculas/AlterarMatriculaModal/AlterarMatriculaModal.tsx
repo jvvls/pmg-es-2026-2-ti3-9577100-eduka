@@ -135,6 +135,7 @@ export function AlterarMatriculaModal({
       titulo="Alterar matrícula"
       rotuloSalvar="Salvar alteração"
       onFechar={onFechar}
+      valores={{ acao, destinoId, observacao }}
       validar={validar}
       onEnviar={enviar}
       traduzirErro={mensagemErroMatricula}

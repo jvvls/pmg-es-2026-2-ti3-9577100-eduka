@@ -43,10 +43,15 @@ function situacao(valor: SituacaoCadastral | null): string {
   return valor ? ROTULOS_SITUACAO[valor] : '—'
 }
 
+/** O Eduka está sem a chave do provedor: o envio falhou, mas não por causa dos dados da escola. */
+function semProvedor(conta: ContaRecebimento): boolean {
+  return /provedor de pagamento n[aã]o configurado/i.test(conta.ultimoErro ?? '')
+}
+
 /** Rótulo do botão que abre o cadastro: a primeira vez, ou de novo depois de uma recusa ou sem resposta. */
-function rotuloEnvio(status: StatusContaRecebimento): string {
-  if (status === 'NAO_INICIADA') return 'Ativar recebimentos'
-  if (status === 'ERRO_CRIACAO') return 'Corrigir e reenviar'
+function rotuloEnvio(conta: ContaRecebimento): string {
+  if (conta.status === 'NAO_INICIADA') return 'Ativar recebimentos'
+  if (conta.status === 'ERRO_CRIACAO' && !semProvedor(conta)) return 'Corrigir e reenviar'
   return 'Enviar de novo'
 }
 
@@ -104,7 +109,7 @@ export function PainelContaRecebimento({
       )}
       {conta.podeAtivar && (
         <Button variant="primary" icon="card" onClick={onAtivar}>
-          {rotuloEnvio(conta.status)}
+          {rotuloEnvio(conta)}
         </Button>
       )}
     </div>
@@ -113,12 +118,18 @@ export function PainelContaRecebimento({
   const criada = conta.status !== 'NAO_INICIADA'
 
   return (
-    <Painel titulo="Recebimentos online" descricao={EXPLICACAO[conta.status]} acao={acao}>
+    <Painel titulo="Recebimentos online" descricao={semProvedor(conta) ? undefined : EXPLICACAO[conta.status]} acao={acao}>
       <div className={styles.conteudo}>
         <p>
           <Badge tone={TOM_STATUS[conta.status]}>{ROTULOS_STATUS_CONTA[conta.status]}</Badge>
         </p>
-        {conta.ultimoErro && conta.status === 'ERRO_CRIACAO' ? (
+        {semProvedor(conta) && conta.status !== 'APROVADA' ? (
+          <Aviso tom="erro">
+            <strong className={styles.recusa}>Pagamentos online indisponíveis no momento</strong>
+            <span className={styles.recusa}>O problema é no Eduka, não nos dados da escola: não precisa corrigir nada.</span>
+            <span className={styles.recusa}>Fale com o suporte do Eduka e, quando o serviço voltar, use Enviar de novo.</span>
+          </Aviso>
+        ) : conta.ultimoErro && conta.status === 'ERRO_CRIACAO' ? (
           <Aviso tom="erro">
             <strong className={styles.recusa}>O Asaas recusou o cadastro</strong>
             <span className={styles.recusa}>{conta.ultimoErro}</span>

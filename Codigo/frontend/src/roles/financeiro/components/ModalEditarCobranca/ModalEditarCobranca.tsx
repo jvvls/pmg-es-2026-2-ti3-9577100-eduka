@@ -74,6 +74,7 @@ export function ModalEditarCobranca({ cobranca, onFechar, onSalva }: ModalEditar
       titulo="Editar cobrança"
       rotuloSalvar="Salvar alterações"
       onFechar={onFechar}
+      valores={campos}
       validar={validar}
       onEnviar={enviar}
       traduzirErro={mensagemErro}

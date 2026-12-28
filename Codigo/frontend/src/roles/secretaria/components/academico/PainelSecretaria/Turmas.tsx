@@ -16,10 +16,10 @@ import {
   type TurmaRequest,
 } from '../../../../../types/academico/academico'
 import { ROTULOS_TURNO, type Turno } from '../../../../../types/academico/alocacao'
-import { mascararInteiro } from '../../../../../utils/formatters'
+import { lerInteiro } from '../../../../../utils/formatters'
 import { AcoesLinha, CabecalhoAba, TabelaDoBackend } from './comum'
 import { ConfirmarExclusao } from '../../../../../components/modal/ConfirmarExclusao/ConfirmarExclusao'
-import { mensagemErroAcademico } from './erros'
+import { erroDeFormulario, mensagemErroAcademico } from './erros'
 import { opcional } from '../../../../../utils/formatacao'
 import { ModalCadastro } from '../../../../../components/modal/ModalCadastro/ModalCadastro'
 import styles from './PainelSecretaria.module.css'
@@ -28,6 +28,7 @@ import tabela from '../../../../../components/ui/Tabela/Tabela.module.css'
 // Limites das colunas de TURMA (V14).
 const MAX_NOME = 100
 const MAX_CODIGO = 50
+const MAX_VAGAS = 9999
 
 type TurmasProps = {
   periodos: PeriodoLetivo[]
@@ -277,7 +278,12 @@ function FormularioTurma({
     if (!campos.periodoLetivoId) novos.periodoLetivoId = 'Selecione o período letivo.'
     if (!campos.cursoId) novos.cursoId = 'Selecione o curso.'
     if (!campos.turno) novos.turno = 'Selecione o turno.'
-    if (campos.vagas === '') novos.vagas = 'Informe a quantidade de vagas.'
+    const vagas = lerInteiro(campos.vagas)
+    if (!campos.vagas.trim()) novos.vagas = 'Informe a quantidade de vagas.'
+    // O valor já gravado passa, para um registro antigo não travar a edição dos outros campos.
+    else if (vagas !== turma?.vagas && !(vagas <= MAX_VAGAS)) {
+      novos.vagas = `Use um número inteiro de 0 a ${MAX_VAGAS}.`
+    }
     setErros(novos)
     return Object.keys(novos).length === 0
   }
@@ -287,8 +293,9 @@ function FormularioTurma({
       titulo={turma ? 'Editar turma' : 'Nova turma'}
       rotuloSalvar={turma ? 'Salvar alterações' : 'Salvar turma'}
       onFechar={onFechar}
+      valores={campos}
       validar={validar}
-      traduzirErro={mensagemErroAcademico}
+      traduzirErro={(e) => erroDeFormulario(e, (campo, mensagem) => setErros({ [campo]: mensagem }))}
       onEnviar={() =>
         onSalvar({
           nome: campos.nome.trim(),
@@ -297,7 +304,7 @@ function FormularioTurma({
           cursoId: Number(campos.cursoId),
           // validar() já garante que um turno foi escolhido.
           turno: campos.turno as Turno,
-          vagas: Number(campos.vagas),
+          vagas: lerInteiro(campos.vagas),
           disciplinaIds: campos.disciplinaIds,
         })
       }
@@ -371,7 +378,7 @@ function FormularioTurma({
             inputMode="numeric"
             placeholder="Ex.: 35"
             value={campos.vagas}
-            onChange={(e) => alterar('vagas', mascararInteiro(e.target.value, 4))}
+            onChange={(e) => alterar('vagas', e.target.value)}
           />
         )}
       </Campo>

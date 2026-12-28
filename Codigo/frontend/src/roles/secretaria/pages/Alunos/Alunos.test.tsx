@@ -272,7 +272,7 @@ describe('Alunos', () => {
       const linhaDoCaio = (await screen.findByText('Caio Dias')).closest('tr') as HTMLElement
       await escolherNoMenu(linhaDoCaio, 'Caio Dias', /^inativar/i)
 
-      expect(await screen.findByRole('status')).toHaveTextContent('"Caio Dias" foi inativado.')
+      expect(await screen.findByRole('status')).toHaveTextContent('Cadastro de "Caio Dias" inativado.')
       expect(chamadas.find((c) => c.metodo === 'PATCH')).toMatchObject({ caminho: '/alunos/caio/inativar' })
       const linha = (await screen.findByText('Inativo')).closest('tr') as HTMLElement
       // Inativo não entra no portal: no "⋯", só reativar; reenviar o acesso não faz sentido.
@@ -295,7 +295,7 @@ describe('Alunos', () => {
       expect(within(linha).getByText('Inativo')).toBeInTheDocument()
       await escolherNoMenu(linha, 'Caio Dias', /^reativar/i)
 
-      expect(await screen.findByRole('status')).toHaveTextContent('"Caio Dias" foi reativado')
+      expect(await screen.findByRole('status')).toHaveTextContent('Cadastro de "Caio Dias" reativado')
       expect(chamadas.find((c) => c.metodo === 'PATCH')).toMatchObject({ caminho: '/alunos/caio/ativar' })
       await waitFor(() => expect(within(linha).queryByText('Inativo')).not.toBeInTheDocument())
       await userEvent.click(maisAcoes(linha, 'Caio Dias'))

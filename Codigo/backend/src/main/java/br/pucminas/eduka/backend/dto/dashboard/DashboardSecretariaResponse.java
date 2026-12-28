@@ -14,8 +14,8 @@ import br.pucminas.eduka.backend.domain.academico.Turno;
  *                               quando nao ha nenhuma)
  * @param matriculasUltimos30Dias matriculas com data nos ultimos 30 dias,
  *                               em qualquer situacao
- * @param alunosSemTurma         alunos cadastrados sem nenhuma matricula
- *                               ATIVA
+ * @param alunosSemTurma         alunos ativos sem matricula ATIVA nem
+ *                               TRANCADA, como na listagem de alunos
  * @param turmas                 turmas ativas, da mais cheia para a mais
  *                               vazia
  */

@@ -8,6 +8,7 @@ import { useCarregamento } from '../../../../hooks/useCarregamento'
 import { listarAlunosDaTurma } from '../../../../services/portal/portalProfessorService'
 import { ROTULOS_STATUS_MATRICULA } from '../../../../types/academico/matricula'
 import type { AlunoDaTurma, TurmaDoProfessor } from '../../../../types/academico/turmaProfessor'
+import { plural } from '../../../../utils/formatters'
 
 const SEM_ALUNOS: AlunoDaTurma[] = []
 
@@ -20,11 +21,16 @@ export function ModalAlunosDaTurma({ turma, onFechar }: { turma: TurmaDoProfesso
     'Turma não encontrada entre as suas.',
   )
   const ativos = alunos.filter((a) => a.situacao === 'ATIVA').length
+  // Turma encerrada: a lista traz quem concluiu, e ninguém está ativo.
+  const resumo =
+    ativos === 0 && alunos.length > 0
+      ? `${alunos.length} ${plural(alunos.length, 'aluno', 'alunos')}, nenhum com matrícula ativa`
+      : `${ativos} ${plural(ativos, 'aluno ativo', 'alunos ativos')}`
 
   return (
     <Modal
       titulo={`Alunos · ${turma.nome}`}
-      subtitulo={carregando || erro ? turma.cursoNome : `${ativos} ${ativos === 1 ? 'aluno ativo' : 'alunos ativos'}`}
+      subtitulo={carregando || erro ? turma.cursoNome : resumo}
       tamanho="medio"
       onFechar={onFechar}
       rodape={

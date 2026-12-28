@@ -135,7 +135,8 @@ public class Escola {
 
     /**
      * Atualiza termino da vigencia, limite de usuarios e modulos habilitados.
-     * Campo nulo mantem o valor atual; a lista de modulos, quando informada,
+     * Campo nulo mantem o valor atual (para tirar o limite, ver
+     * {@link #removerLimiteUsuarios}); a lista de modulos, quando informada,
      * substitui a anterior. O inicio da vigencia nao e alteravel.
      */
     public void atualizarAssinatura(LocalDate fimVigencia, Integer limiteUsuarios,
@@ -155,6 +156,11 @@ public class Escola {
             this.modulos.clear();
             this.modulos.addAll(modulos.isEmpty() ? Set.of() : EnumSet.copyOf(modulos));
         }
+    }
+
+    /** A escola volta a ser "sem limite", como nasce no cadastro. */
+    public void removerLimiteUsuarios() {
+        this.limiteUsuarios = null;
     }
 
     public void ativar() {

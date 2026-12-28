@@ -1,19 +1,22 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterAll, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { problema, simularApi, type ChamadaApi, type RespostaApi } from '../../../../test/api'
+import { logarComo } from '../../../../test/sessao'
 import type { Aula, AulaResumo, ChamadaDoDia } from '../../../../types/academico/aula'
 import type { TurmaDoProfessor } from '../../../../types/academico/turmaProfessor'
 import { hojeIso } from '../../../../utils/formatters'
 import { Chamada } from './Chamada'
 
 // Relógio fixo numa quarta (dia de aula de Matemática no fixture), para a tela abrir sempre em hoje.
-vi.useFakeTimers({ toFake: ['Date'] })
-vi.setSystemTime(new Date('2026-11-25T15:00:00Z'))
-afterAll(() => {
-  vi.useRealTimers()
-})
+// Também antes de cada teste: o afterEach de src/test/setup.ts volta para o relógio de verdade.
+function fixarRelogio() {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-25T15:00:00Z'))
+}
+fixarRelogio()
+beforeEach(fixarRelogio)
 
 const HOJE = hojeIso()
 /** Uma segunda: dia de aula de Matemática. */
@@ -84,7 +87,11 @@ type Backend = {
   extra?: (chamada: ChamadaApi) => RespostaApi | undefined
 }
 
-function abrir({ dias = {}, aulas = [], historico = [], extra }: Backend = {}, url = '/') {
+function abrir(backend: Backend = {}, url = '/') {
+  return abrirComRota(url, backend).chamadas
+}
+
+function abrirComRota(url: string, { dias = {}, aulas = [], historico = [], extra }: Backend = {}) {
   const chamadas = simularApi((chamada) => {
     const especifica = extra?.(chamada)
     if (especifica) return especifica
@@ -125,18 +132,15 @@ function abrir({ dias = {}, aulas = [], historico = [], extra }: Backend = {}, u
     if (aula && chamada.metodo === 'GET') return { corpo: aula }
     return undefined
   })
-  render(
-    <RouterProvider
-      router={createMemoryRouter(
-        [
-          { path: '/', element: <Chamada /> },
-          { path: '/outra', element: <p>Outra tela</p> },
-        ],
-        { initialEntries: [url] },
-      )}
-    />,
+  const router = createMemoryRouter(
+    [
+      { path: '/', element: <Chamada /> },
+      { path: '/outra', element: <p>Outra tela</p> },
+    ],
+    { initialEntries: [url] },
   )
-  return chamadas
+  render(<RouterProvider router={router} />)
+  return { chamadas, router }
 }
 
 function presenca(nome: string) {
@@ -185,7 +189,7 @@ describe('Chamada', () => {
     await userEvent.type(await screen.findByRole('textbox', { name: /Conteúdo da aula/ }), 'Frações')
     await userEvent.click(presenca('Bia').getByRole('button', { name: 'Falta' }))
     const painel = screen.getByRole('region', { name: 'Resumo da chamada' })
-    expect(painel).toHaveTextContent('1 de 2 presente')
+    expect(painel).toHaveTextContent('1 de 2 presentes')
     expect(painel).toHaveTextContent('50%')
     expect(painel).toHaveTextContent('1 falta')
     expect(screen.getByRole('region', { name: 'Aula do dia' })).toHaveTextContent('Quarta-feira · 1A · Matemática')
@@ -327,6 +331,20 @@ describe('Chamada', () => {
 
     expect(await screen.findByText('Chamada por registrar')).toBeInTheDocument()
     expect(chamadas.find((c) => c.metodo === 'DELETE')?.caminho).toBe('/portal/professor/aulas/hoje')
+  })
+
+  it('o voltar do navegador para outro dia da mesma tela também pergunta', async () => {
+    logarComo('PROFESSOR')
+    const { router } = abrirComRota('/?turma=1&disciplina=10&data=2026-11-23')
+    await screen.findAllByRole('button', { name: 'Falta' })
+    await act(() => router.navigate(`/?turma=1&disciplina=10&data=${HOJE}`))
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Falta' }))[0])
+
+    await act(() => router.navigate(-1))
+
+    expect(await screen.findByRole('dialog', { name: 'Sair sem salvar?' })).toBeInTheDocument()
+    expect(router.state.location.search).toContain(HOJE)
+    localStorage.clear()
   })
 
   it('pede confirmação antes de trocar de aula com alteração não salva', async () => {

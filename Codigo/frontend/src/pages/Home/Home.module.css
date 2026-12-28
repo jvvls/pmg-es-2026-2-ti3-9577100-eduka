@@ -300,8 +300,12 @@
   gap: 16px;
 }
 
-.contato form label {
+.contato form > div {
   width: 100%;
+}
+
+.contato form > p {
+  color: var(--color-text-muted);
 }
 
 /* ---------- Rodapé ---------- */

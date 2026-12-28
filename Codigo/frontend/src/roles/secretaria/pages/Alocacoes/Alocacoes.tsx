@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useBlocker } from 'react-router'
-import { Button } from '../../../../components/ui/Button/Button'
 import { Medidor } from '../../../../components/layout/Dashboard/Dashboard'
-import { Modal } from '../../../../components/modal/Modal/Modal'
+import { ConfirmarSaida } from '../../../../components/modal/Modal/Modal'
 import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Estado } from '../../../../components/ui/Estado/Estado'
 import { Rolagem } from '../../../../components/ui/Rolagem/Rolagem'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
-import { obterToken } from '../../../../services/acesso/authService'
+import { useConfirmarSaida } from '../../../../hooks/useConfirmarSaida'
 import { listarHorarioDaTurma } from '../../../../services/academico/horarioService'
 import type { DisciplinaDaTurma, Turma } from '../../../../types/academico/alocacao'
 import type { HorarioTurma } from '../../../../types/academico/horario'
@@ -37,11 +35,12 @@ export function Alocacoes() {
 
   const alocadasPorTurma = new Map<number, number>()
   // O que cada professor já leciona, para a secretaria distribuir a carga.
-  const cargaPorProfessor = new Map<string, { disciplinas: number; turmas: Set<number> }>()
+  const cargaPorProfessor = new Map<string, { disciplinas: Set<number>; turmas: Set<number> }>()
   for (const alocacao of alocacoes) {
     alocadasPorTurma.set(alocacao.turmaId, (alocadasPorTurma.get(alocacao.turmaId) ?? 0) + 1)
-    const carga = cargaPorProfessor.get(alocacao.professorId) ?? { disciplinas: 0, turmas: new Set() }
-    carga.disciplinas += 1
+    const carga = cargaPorProfessor.get(alocacao.professorId) ?? { disciplinas: new Set(), turmas: new Set() }
+    // A mesma disciplina em várias turmas conta uma vez.
+    carga.disciplinas.add(alocacao.disciplinaId)
     carga.turmas.add(alocacao.turmaId)
     cargaPorProfessor.set(alocacao.professorId, carga)
   }
@@ -49,7 +48,7 @@ export function Alocacoes() {
   function descricaoDaCarga(professorId: string): string {
     const carga = cargaPorProfessor.get(professorId)
     if (!carga) return 'Ainda sem turma'
-    const disciplinasDele = carga.disciplinas === 1 ? '1 disciplina' : `${carga.disciplinas} disciplinas`
+    const disciplinasDele = carga.disciplinas.size === 1 ? '1 disciplina' : `${carga.disciplinas.size} disciplinas`
     const turmasDele = carga.turmas.size === 1 ? '1 turma' : `${carga.turmas.size} turmas`
     return `${disciplinasDele} em ${turmasDele}`
   }
@@ -112,16 +111,8 @@ export function Alocacoes() {
   // tela, como o diário de notas do professor. O "Sair" da conta já apagou a
   // sessão antes de navegar: esse não é bloqueado, ou a tela ficaria sem sessão.
   const pendente = turmasComRascunho.size > 0
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      pendente && obterToken() !== null && currentLocation.pathname !== nextLocation.pathname,
-  )
-  useEffect(() => {
-    if (!pendente) return
-    const avisar = (e: BeforeUnloadEvent) => e.preventDefault()
-    window.addEventListener('beforeunload', avisar)
-    return () => window.removeEventListener('beforeunload', avisar)
-  }, [pendente])
+  const { setPendente, ...saida } = useConfirmarSaida()
+  useEffect(() => setPendente(pendente), [pendente, setPendente])
 
   function limparAvisos() {
     setSucesso(null)
@@ -268,24 +259,10 @@ export function Alocacoes() {
         />
       )}
 
-      {blocker.state === 'blocked' && (
-        <Modal
-          titulo="Sair sem salvar?"
-          tamanho="pequeno"
-          onFechar={() => blocker.reset()}
-          rodape={
-            <>
-              <Button onClick={() => blocker.reset()}>Continuar editando</Button>
-              <Button variant="danger" onClick={() => blocker.proceed()}>
-                Sair sem salvar
-              </Button>
-            </>
-          }
-        >
-          <p className={styles.avisoSaida}>
-            Há professores escolhidos que ainda não foram salvos e essas escolhas serão perdidas.
-          </p>
-        </Modal>
+      {saida.confirmando && (
+        <ConfirmarSaida onContinuar={saida.continuarEditando} onSair={saida.descartar}>
+          Há professores escolhidos que ainda não foram salvos e essas escolhas serão perdidas.
+        </ConfirmarSaida>
       )}
     </SecretariaLayout>
   )

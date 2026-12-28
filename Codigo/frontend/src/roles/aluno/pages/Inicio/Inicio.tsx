@@ -5,7 +5,7 @@ import { Button } from '../../../../components/ui/Button/Button'
 import { Dados } from '../../../../components/ui/Dados/Dados'
 import { Estado } from '../../../../components/ui/Estado/Estado'
 import { paths } from '../../../../routes/paths'
-import { temModulo } from '../../../../services/acesso/modulosSessao'
+import { useModulos } from '../../../../services/acesso/modulosSessao'
 import { buscarHistoricoFinanceiro } from '../../../../services/financeiro/pagamentoAlunoService'
 import { buscarBoletim, listarMinhasAvaliacoes } from '../../../../services/portal/portalAlunoService'
 import { podePagar, type CobrancaDoHistorico, type HistoricoFinanceiro } from '../../../../types/financeiro/pagamentoAluno'
@@ -39,7 +39,7 @@ function somarDias(iso: string, dias: number): string {
  * Cada bloco carrega sozinho: uma falha não esconde os outros.
  */
 export function Inicio() {
-  const comFinanceiro = temModulo('GESTAO_FINANCEIRA')
+  const comFinanceiro = useModulos()('GESTAO_FINANCEIRA')
   return (
     <AlunoLayout
       titulo="Início"
@@ -128,7 +128,7 @@ function Metrica({ valor, sufixo, descricao, alerta = false }: MetricaProps) {
 function Desempenho() {
   const navigate = useNavigate()
   // Sem o controle de frequência contratado, a escola não registra chamada.
-  const comFrequencia = temModulo('CONTROLE_FREQUENCIA')
+  const comFrequencia = useModulos()('CONTROLE_FREQUENCIA')
   const { dados: turmas, carregando, erro, recarregar } = useDadosDoAluno(buscarBoletim, SEM_TURMAS)
 
   if (carregando) {
@@ -143,6 +143,18 @@ function Desempenho() {
   const ativas = turmas.filter((t) => t.situacaoMatricula === 'ATIVA')
   const disciplinas = ativas.flatMap((t) => t.disciplinas)
   if (disciplinas.length === 0) {
+    const trancada = turmas.find((t) => t.situacaoMatricula === 'TRANCADA')
+    if (ativas.length === 0 && trancada) {
+      return (
+        <Estado
+          tipo="vazio"
+          className={styles.estado}
+          titulo={`Sua matrícula na turma ${trancada.turmaNome} está trancada.`}
+        >
+          Suas notas anteriores continuam no Boletim. Para voltar a cursar, fale com a secretaria da escola.
+        </Estado>
+      )
+    }
     return (
       <Estado tipo="vazio" className={styles.estado} titulo="Você ainda não está cursando nenhuma turma.">
         Assim que a secretaria fizer sua matrícula, suas notas aparecem aqui.

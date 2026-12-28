@@ -106,4 +106,16 @@ class HorarioEAlunosDaTurmaBancoRealTest extends BancoRealTest {
         assertThatThrownBy(() -> portalProfessorService.alunosDaTurma(outraTurma))
                 .isInstanceOf(RecursoNaoEncontradoException.class);
     }
+
+    @Test
+    void quemConcluiuSoApareceDepoisQueATurmaEncerra() {
+        UUID ana = dados.aluno(escola, "Ana Lima");
+        dados.matricula(escola, ana, turma, StatusMatricula.CONCLUIDA, LocalDate.now());
+
+        assertThat(portalProfessorService.alunosDaTurma(turma)).isEmpty();
+
+        jdbc.update("UPDATE turma SET ativa = FALSE WHERE id = ?", turma);
+
+        assertThat(portalProfessorService.alunosDaTurma(turma)).extracting(a -> a.nome()).containsExactly("Ana Lima");
+    }
 }

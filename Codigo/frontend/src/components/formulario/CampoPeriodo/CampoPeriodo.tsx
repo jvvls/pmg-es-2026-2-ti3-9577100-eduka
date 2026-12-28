@@ -1,11 +1,11 @@
 import { useEffect, useId, useState, type KeyboardEvent } from 'react'
 import { DayPicker, type DateRange } from 'react-day-picker'
-import { ptBR } from 'react-day-picker/locale'
 import 'react-day-picker/style.css'
 import { POPOVER, usePopoverFlutuante } from '../../../hooks/usePopoverFlutuante'
 import { Button } from '../../ui/Button/Button'
 import { DropdownCalendario } from '../CampoData/CampoData'
 import estilosCalendario from '../CampoData/CampoData.module.css'
+import { LOCALE_CALENDARIO } from '../CampoData/localeCalendario'
 import { paraData, paraIso, rotuloDoPeriodo } from '../CampoData/datas'
 import { Icon } from '../../ui/Icon/Icon'
 import styles from './CampoPeriodo.module.css'
@@ -131,7 +131,7 @@ export function CampoPeriodo({
         >
           <DayPicker
             mode="range"
-            locale={ptBR}
+            locale={LOCALE_CALENDARIO}
             autoFocus
             selected={rascunho}
             onSelect={setRascunho}

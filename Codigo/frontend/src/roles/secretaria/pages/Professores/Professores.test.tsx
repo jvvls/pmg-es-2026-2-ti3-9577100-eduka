@@ -148,7 +148,7 @@ describe('Professores', () => {
     await escolherNoMenu(linha, 'Professor 02', /^inativar/i)
 
     await waitFor(() => expect(resumo).toHaveTextContent(/Professores ativos\s*1\s*De 2/))
-    expect(screen.getByRole('status')).toHaveTextContent('"Professor 02" foi inativado.')
+    expect(screen.getByRole('status')).toHaveTextContent('Cadastro de "Professor 02" inativado.')
   })
 
   it('Reenviar acesso aparece só para o professor ativo que ainda não entrou', async () => {

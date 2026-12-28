@@ -112,6 +112,7 @@ export function ModalRegistrarPagamento({
       titulo="Registrar pagamento"
       rotuloSalvar="Registrar pagamento"
       onFechar={onFechar}
+      valores={campos}
       validar={validar}
       onEnviar={enviar}
       traduzirErro={mensagemErro}

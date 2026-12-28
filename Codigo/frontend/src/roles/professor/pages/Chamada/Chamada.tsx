@@ -8,7 +8,7 @@ import f from '../../../../components/ui/Filtros/Filtros.module.css'
 import { CampoData } from '../../../../components/formulario/CampoData/CampoData'
 import { paraData, paraIso } from '../../../../components/formulario/CampoData/datas'
 import { ConfirmarExclusao } from '../../../../components/modal/ConfirmarExclusao/ConfirmarExclusao'
-import { Modal } from '../../../../components/modal/Modal/Modal'
+import { ConfirmarSaida } from '../../../../components/modal/Modal/Modal'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
 import {
   atualizarAula,
@@ -25,7 +25,7 @@ import { EstadoTurmas } from '../../components/EstadoTurmas/EstadoTurmas'
 import { FormularioChamada } from '../../components/FormularioChamada/FormularioChamada'
 import { HistoricoDeAulas } from '../../components/HistoricoDeAulas/HistoricoDeAulas'
 import { SeletorTurmaDisciplina } from '../../components/SeletorTurmaDisciplina/SeletorTurmaDisciplina'
-import { useConfirmarSaida } from '../../hooks/useConfirmarSaida'
+import { useConfirmarSaida } from '../../../../hooks/useConfirmarSaida'
 import { useTurmaDisciplina } from '../../hooks/useTurmaDisciplina'
 import { ProfessorLayout } from '../../layouts/ProfessorLayout'
 import styles from './Chamada.module.css'
@@ -321,21 +321,9 @@ export function Chamada() {
       )}
 
       {saida.confirmando && (
-        <Modal
-          titulo="Sair sem salvar?"
-          tamanho="pequeno"
-          onFechar={saida.continuarEditando}
-          rodape={
-            <>
-              <Button onClick={saida.continuarEditando}>Continuar editando</Button>
-              <Button variant="danger" onClick={saida.descartar}>
-                Sair sem salvar
-              </Button>
-            </>
-          }
-        >
-          <p>A chamada tem alterações que ainda não foram salvas e elas serão perdidas.</p>
-        </Modal>
+        <ConfirmarSaida onContinuar={saida.continuarEditando} onSair={saida.descartar}>
+          A chamada tem alterações que ainda não foram salvas e elas serão perdidas.
+        </ConfirmarSaida>
       )}
     </ProfessorLayout>
   )

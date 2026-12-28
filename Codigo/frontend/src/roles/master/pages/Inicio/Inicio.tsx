@@ -21,7 +21,7 @@ import { useCarregamento } from '../../../../hooks/useCarregamento'
 import { paths, type EstadoAbrirCadastro } from '../../../../routes/paths'
 import { obterDashboardEscola, obterDashboardFinanceiro } from '../../../../services/dashboard/dashboardService'
 import type { DashboardEscola, DashboardFinanceiro } from '../../../../types/dashboard/dashboard'
-import { temModulo } from '../../../../services/acesso/modulosSessao'
+import { useModulos } from '../../../../services/acesso/modulosSessao'
 import { formatarMoeda, plural } from '../../../../utils/formatters'
 import { MasterLayout } from '../../layouts/MasterLayout'
 
@@ -29,19 +29,22 @@ import { MasterLayout } from '../../layouts/MasterLayout'
 type DadosInicio = { escola: DashboardEscola; financeiro: DashboardFinanceiro | null }
 
 /** Os dois resumos juntos: a tela só aparece com os dois carregados. */
-async function obterDadosInicio(signal: AbortSignal): Promise<DadosInicio> {
-  const [escola, financeiro] = await Promise.all([
-    obterDashboardEscola(signal),
-    temModulo('GESTAO_FINANCEIRA') ? obterDashboardFinanceiro(signal) : Promise.resolve(null),
-  ])
+async function obterComFinanceiro(signal: AbortSignal): Promise<DadosInicio> {
+  const [escola, financeiro] = await Promise.all([obterDashboardEscola(signal), obterDashboardFinanceiro(signal)])
   return { escola, financeiro }
+}
+
+async function obterSemFinanceiro(signal: AbortSignal): Promise<DadosInicio> {
+  return { escola: await obterDashboardEscola(signal), financeiro: null }
 }
 
 /** Início do MASTER: resumo da escola (pessoas, dinheiro, estrutura, vagas e desempenho). */
 export function Inicio() {
   const navigate = useNavigate()
+  // Os módulos de agora podem chegar depois de a tela abrir (relerModulosDaSessao): aí busca de novo.
+  const comFinanceiro = useModulos()('GESTAO_FINANCEIRA')
   const { dados, carregando, erro, recarregar } = useCarregamento<DadosInicio | null>(
-    obterDadosInicio,
+    comFinanceiro ? obterComFinanceiro : obterSemFinanceiro,
     null,
     'Não foi possível encontrar os dados da escola.',
   )
@@ -50,7 +53,7 @@ export function Inicio() {
     <MasterLayout
       titulo="Início"
       subtitulo={
-        temModulo('GESTAO_FINANCEIRA')
+        comFinanceiro
           ? 'O resumo da sua escola: alunos, dinheiro, turmas, vagas e desempenho.'
           : 'O resumo da sua escola: alunos, turmas, vagas e desempenho.'
       }
@@ -156,7 +159,7 @@ function ResumoSemFinanceiro({ escola }: { escola: DashboardEscola }) {
         <StatCard
           label="Alunos sem turma"
           value={pessoas.alunosSemTurma}
-          descricao="Cadastrados sem matrícula ativa"
+          descricao="Sem matrícula ativa nem trancada"
           alerta={pessoas.alunosSemTurma > 0}
         />
       </StatCards>

@@ -22,8 +22,18 @@ public interface AlunoRepository extends JpaRepository<Aluno, UUID> {
 
     long countByEscolaId(UUID escolaId);
 
-    /** Alunos que ainda contam na escola: o anonimizado ja saiu e nao e "sem turma". */
+    /** Alunos que ainda contam na escola: o anonimizado ja saiu. */
     long countByEscolaIdAndAnonimizadoEmIsNull(UUID escolaId);
+
+    /**
+     * Alunos na situacao SEM_TURMA de {@code AlunoResponse.Situacao}: ativos
+     * no cadastro e sem matricula ATIVA nem TRANCADA (o trancado tem turma).
+     */
+    @Query("SELECT COUNT(a) FROM Aluno a WHERE a.escolaId = :escolaId AND a.anonimizadoEm IS NULL AND a.ativo = true "
+            + "AND NOT EXISTS (SELECT 1 FROM MatriculaTurma m WHERE m.escolaId = :escolaId AND m.aluno.id = a.id "
+            + "AND m.status IN (br.pucminas.eduka.backend.domain.academico.StatusMatricula.ATIVA, "
+            + "br.pucminas.eduka.backend.domain.academico.StatusMatricula.TRANCADA))")
+    long contarSemTurma(@Param("escolaId") UUID escolaId);
 
     /** Alunos que podem receber matricula: nem anonimizados nem inativados pela escola. */
     long countByEscolaIdAndAnonimizadoEmIsNullAndAtivoTrue(UUID escolaId);
@@ -33,7 +43,8 @@ public interface AlunoRepository extends JpaRepository<Aluno, UUID> {
     /** Aluno dono do login (portal do aluno). */
     Optional<Aluno> findByUsuarioIdAndEscolaId(UUID usuarioId, UUID escolaId);
 
-    boolean existsByEscolaIdAndMatricula(UUID escolaId, String matricula);
+    // Sem diferenciar maiusculas, como o login por matricula (UsuarioRepository.findAllByMatriculaDoAluno).
+    boolean existsByEscolaIdAndMatriculaIgnoreCase(UUID escolaId, String matricula);
 
-    boolean existsByEscolaIdAndMatriculaAndIdNot(UUID escolaId, String matricula, UUID id);
+    boolean existsByEscolaIdAndMatriculaIgnoreCaseAndIdNot(UUID escolaId, String matricula, UUID id);
 }

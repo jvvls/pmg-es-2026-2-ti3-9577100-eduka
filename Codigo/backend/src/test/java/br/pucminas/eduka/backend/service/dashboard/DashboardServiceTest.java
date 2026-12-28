@@ -219,6 +219,7 @@ class DashboardServiceTest {
         // 3 alunos: 2 com matricula ativa (uma em cada turma) e 1 so com matricula concluida.
         when(alunoRepository.countByEscolaIdAndAnonimizadoEmIsNull(ESCOLA)).thenReturn(3L);
         when(matriculaRepository.contarAlunosComMatriculaAtiva(ESCOLA)).thenReturn(2L);
+        when(alunoRepository.contarSemTurma(ESCOLA)).thenReturn(1L);
         Turma encerrada = turma(3L, "3C", 30, false);
         when(matriculaRepository.contarAtivasPorTurma(ESCOLA)).thenReturn(List.of(ativas(turmaA, 1), ativas(turmaB, 1)));
         when(professorRepository.countByEscolaId(ESCOLA)).thenReturn(2L);
@@ -265,13 +266,12 @@ class DashboardServiceTest {
     @Test
     void secretariaResumeMatriculasEVagasDaMaisCheiaParaAMaisVazia() {
         // 4 alunos: 3 ativos (2 na 1A, 1 na 2B) e 1 so com matricula cancelada.
-        when(alunoRepository.countByEscolaIdAndAnonimizadoEmIsNull(ESCOLA)).thenReturn(4L);
+        when(alunoRepository.contarSemTurma(ESCOLA)).thenReturn(1L);
         when(matriculaRepository.contarPorSituacao(ESCOLA)).thenReturn(List.of(
                 naSituacao(StatusMatricula.ATIVA, 3), naSituacao(StatusMatricula.CANCELADA, 1)));
         // Ultimos 30 dias incluem o 30o dia para tras.
         when(matriculaRepository.countByEscolaIdAndDataMatriculaGreaterThanEqual(ESCOLA, HOJE.minusDays(30)))
                 .thenReturn(2L);
-        when(matriculaRepository.contarAlunosComMatriculaAtiva(ESCOLA)).thenReturn(3L);
         when(matriculaRepository.contarAtivasPorTurma(ESCOLA)).thenReturn(List.of(ativas(turmaA, 2), ativas(turmaB, 1)));
         when(turmaRepository.findAllByEscolaId(ESCOLA)).thenReturn(List.of(turmaB, turmaA));
 

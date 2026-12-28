@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { problema, simularApi } from '../../../../../test/api'
 import type { HorarioTurma } from '../../../../../types/academico/horario'
 import { ModalHorarioDisciplina } from './ModalHorarioDisciplina'
+import { renderNaRota } from '../../../../../test/rota'
 
 const SEGUNDA: HorarioTurma = {
   id: 'h1',
@@ -20,7 +21,7 @@ const SEGUNDA: HorarioTurma = {
 
 function renderizar(horarios: HorarioTurma[] = [SEGUNDA]) {
   const onSalvo = vi.fn()
-  render(
+  renderNaRota(
     <ModalHorarioDisciplina
       turmaId={7}
       turmaNome="2º ano A"

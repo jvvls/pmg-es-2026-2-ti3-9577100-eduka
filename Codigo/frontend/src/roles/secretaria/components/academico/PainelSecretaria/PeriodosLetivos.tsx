@@ -8,7 +8,7 @@ import type { PeriodoLetivo, PeriodoLetivoRequest } from '../../../../../types/a
 import { hojeIso } from '../../../../../utils/formatters'
 import { AcoesLinha, CabecalhoAba, Tabela } from './comum'
 import { ConfirmarExclusao } from '../../../../../components/modal/ConfirmarExclusao/ConfirmarExclusao'
-import { mensagemErroAcademico } from './erros'
+import { erroDeFormulario, mensagemErroAcademico } from './erros'
 import { formatarData } from '../../../../../utils/formatacao'
 import { ModalCadastro } from '../../../../../components/modal/ModalCadastro/ModalCadastro'
 import styles from './PainelSecretaria.module.css'
@@ -255,8 +255,9 @@ function FormularioPeriodo({
       titulo={periodo ? 'Editar período letivo' : 'Novo período letivo'}
       rotuloSalvar={periodo ? 'Salvar alterações' : 'Salvar período'}
       onFechar={onFechar}
+      valores={campos}
       validar={validar}
-      traduzirErro={mensagemErroAcademico}
+      traduzirErro={(e) => erroDeFormulario(e, (campo, mensagem) => setErros({ [campo]: mensagem }))}
       onEnviar={() => onSalvar({ nome: campos.nome.trim(), dataInicio: campos.dataInicio, dataFim: campos.dataFim })}
     >
       <Campo label="Nome" erro={erros.nome} obrigatorio largo>

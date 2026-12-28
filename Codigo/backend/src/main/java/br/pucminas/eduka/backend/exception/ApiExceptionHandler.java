@@ -33,6 +33,7 @@ import br.pucminas.eduka.backend.exception.acesso.SenhaProvisoriaExpiradaExcepti
 import br.pucminas.eduka.backend.exception.acesso.SessaoExpiradaException;
 import br.pucminas.eduka.backend.exception.acesso.VerificacaoLoginEncerradaException;
 import br.pucminas.eduka.backend.exception.comum.RecursoNaoEncontradoException;
+import br.pucminas.eduka.backend.exception.comum.RegistroDuplicadoException;
 import br.pucminas.eduka.backend.exception.comum.RegistroEmUsoException;
 import br.pucminas.eduka.backend.exception.escola.CnpjJaCadastradoException;
 import br.pucminas.eduka.backend.exception.escola.EscolaSuspensaException;
@@ -186,7 +187,8 @@ public class ApiExceptionHandler {
             ProfessorComHistoricoException.class, AlocacaoJaExisteException.class,
             MatriculaJaExisteException.class, TurmaSemVagasException.class,
             NumeroMatriculaJaCadastradoException.class, AvaliacaoComNotasException.class,
-            RegistroEmUsoException.class, CategoriaDespesaJaExisteException.class })
+            RegistroEmUsoException.class, RegistroDuplicadoException.class,
+            CategoriaDespesaJaExisteException.class })
     public ResponseEntity<ProblemDetail> recursoDuplicado(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(problema(HttpStatus.CONFLICT, ex.getMessage()));

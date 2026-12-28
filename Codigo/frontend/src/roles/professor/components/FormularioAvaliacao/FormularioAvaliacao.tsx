@@ -7,7 +7,7 @@ import { ROTULOS_TIPO_AVALIACAO, type TipoAvaliacao } from '../../../../types/po
 import { opcional } from '../../../../utils/formatacao'
 import { ModalCadastro } from '../../../../components/modal/ModalCadastro/ModalCadastro'
 import type { TurmaDisciplina } from '../../hooks/useTurmaDisciplina'
-import { lerPontos, mascararPontos, mensagemErroAvaliacao, pontosParaCampo } from '../../notas'
+import { lerPontos, pontosDigitados, mensagemErroAvaliacao, pontosParaCampo } from '../../notas'
 
 // Limites das colunas de AVALIACAO (V19).
 const MAX_TITULO = 150
@@ -93,7 +93,9 @@ export function FormularioAvaliacao({ opcoes, inicial, avaliacao, onFechar, onSa
     if (!campos.tipo) novos.tipo = 'Escolha o tipo.'
     if (!campos.titulo.trim()) novos.titulo = 'Informe o título.'
     if (!campos.data) novos.data = 'Informe a data.'
-    if (!((lerPontos(campos.valor) ?? 0) > 0)) novos.valor = 'Informe quantos pontos a avaliação vale.'
+    const valor = lerPontos(campos.valor)
+    if (valor === null) novos.valor = 'Informe quantos pontos a avaliação vale.'
+    else if (!(valor > 0)) novos.valor = 'Use um valor maior que zero, até 999,99.'
     setErros(novos)
     return Object.keys(novos).length === 0
   }
@@ -111,6 +113,7 @@ export function FormularioAvaliacao({ opcoes, inicial, avaliacao, onFechar, onSa
       titulo={avaliacao ? 'Editar avaliação' : 'Nova avaliação'}
       rotuloSalvar={avaliacao ? 'Salvar alterações' : 'Salvar avaliação'}
       onFechar={onFechar}
+      valores={campos}
       validar={validar}
       traduzirErro={mensagemErroAvaliacao}
       onEnviar={() =>
@@ -196,7 +199,7 @@ export function FormularioAvaliacao({ opcoes, inicial, avaliacao, onFechar, onSa
             inputMode="decimal"
             placeholder="Ex.: 10"
             value={campos.valor}
-            onChange={(e) => alterar('valor', mascararPontos(e.target.value))}
+            onChange={(e) => alterar('valor', pontosDigitados(e.target.value))}
           />
         )}
       </Campo>

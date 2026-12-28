@@ -159,7 +159,7 @@ export function FormularioChamada({
 
         <div className={styles.resumo} role="region" aria-label="Resumo da chamada">
           <strong>
-            {presentes} de {linhas.length} {plural(presentes, 'presente', 'presentes')}
+            {presentes} de {linhas.length} {plural(linhas.length, 'presente', 'presentes')}
           </strong>
           {' · '}
           {faltas === 0 ? (

@@ -1,11 +1,11 @@
 import { useEffect, useId, useState, type ChangeEvent, type KeyboardEvent } from 'react'
 import { DayPicker, type DropdownProps } from 'react-day-picker'
-import { ptBR } from 'react-day-picker/locale'
 import 'react-day-picker/style.css'
 import { POPOVER, usePopoverFlutuante } from '../../../hooks/usePopoverFlutuante'
 import { Icon } from '../../ui/Icon/Icon'
 import { Select } from '../Select/Select'
 import styles from './CampoData.module.css'
+import { LOCALE_CALENDARIO } from './localeCalendario'
 import { formatarIso as formatar, paraData, paraIso } from './datas'
 
 type CampoDataProps = {
@@ -174,7 +174,7 @@ export function CampoData({
         >
           <DayPicker
             mode="single"
-            locale={ptBR}
+            locale={LOCALE_CALENDARIO}
             autoFocus
             selected={selecionada}
             defaultMonth={selecionada ?? (mesInicial ? paraData(mesInicial) : minima)}

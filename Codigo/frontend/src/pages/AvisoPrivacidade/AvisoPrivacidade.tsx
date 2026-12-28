@@ -4,6 +4,7 @@ import { TelaAcesso } from '../../components/acesso/TelaAcesso/TelaAcesso'
 import { Button } from '../../components/ui/Button/Button'
 import { Icon } from '../../components/ui/Icon/Icon'
 import { Modal, ModalAlerta } from '../../components/modal/Modal/Modal'
+import { useSaidaPorSuspensao } from '../../hooks/useSaidaPorSuspensao'
 import { formatarData } from '../../utils/formatacao'
 import { registrarAceitePrivacidade, type EstadoAvisoPrivacidade } from '../../routes/aceitePrivacidade'
 import { paths, rotaInicialPorPerfil } from '../../routes/paths'
@@ -22,6 +23,7 @@ export function AvisoPrivacidade() {
   const navigate = useNavigate()
   const location = useLocation()
   const usuario = obterUsuarioLogado()
+  const suspensa = useSaidaPorSuspensao()
   const [aviso, setAviso] = useState<Aviso | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [leu, setLeu] = useState(false)
@@ -47,12 +49,12 @@ export function AvisoPrivacidade() {
         setAviso(dados)
       })
       .catch((e: unknown) => {
-        if (!controller.signal.aborted) {
+        if (!controller.signal.aborted && !suspensa.current) {
           setErro(e instanceof ApiError ? e.message : 'Não foi possível carregar o aviso de privacidade.')
         }
       })
     return () => controller.abort()
-  }, [versao, destino, navigate])
+  }, [versao, destino, navigate, suspensa])
 
   if (!usuario || !obterToken()) return <Navigate to={paths.login} replace />
 

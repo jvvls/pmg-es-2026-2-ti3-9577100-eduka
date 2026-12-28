@@ -1,6 +1,7 @@
 package br.pucminas.eduka.backend.service.escola;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -112,7 +113,12 @@ public class EscolaService {
         escola.atualizarDados(request.nome(), request.cnpjCpf(),
                 request.endereco() == null ? null : request.endereco().paraDominio(),
                 request.email(), request.telefone(), request.plano());
-        escola.atualizarAssinatura(request.fimVigencia(), request.limiteUsuarios(), request.modulos());
+        Optional<Integer> limite = request.limiteUsuarios();
+        escola.atualizarAssinatura(request.fimVigencia(), limite == null ? null : limite.orElse(null),
+                request.modulos());
+        if (limite != null && limite.isEmpty()) {
+            escola.removerLimiteUsuarios();
+        }
         auditar(OperacaoAuditoria.EDITAR, id);
         if (request.ativo() != null) {
             // So entra no log quando a situacao muda de fato.

@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Campo } from '../../../../components/formulario/Campo/Campo'
 import { Button } from '../../../../components/ui/Button/Button'
-import { Modal } from '../../../../components/modal/Modal/Modal'
+import { Modal, ModalAlerta } from '../../../../components/modal/Modal/Modal'
+import { useAlterado } from '../../../../hooks/useAlterado'
 import { ApiError } from '../../../../services/api'
 import { pedirCorrecao } from '../../../../services/pessoas/solicitacaoCorrecaoService'
 import type { SolicitacaoCorrecao } from '../../../../types/pessoas/solicitacaoCorrecao'
@@ -45,24 +46,27 @@ export function ModalCorrecaoDados({ onEnviado, onFechar }: ModalCorrecaoDadosPr
     }
   }
 
+  const alterado = useAlterado(mensagem)
+
   return (
     <Modal
       titulo="Pedir correção de dados"
       subtitulo="A secretaria recebe o pedido e corrige o seu cadastro."
       tamanho="medio"
       ocupado={enviando}
+      alterado={alterado}
       onFechar={onFechar}
       onEnviar={enviar}
-      rodape={
+      rodape={(fechar) => (
         <>
-          <Button onClick={onFechar} disabled={enviando}>
+          <Button onClick={fechar} disabled={enviando}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" disabled={enviando}>
             {enviando ? 'Enviando…' : 'Enviar pedido'}
           </Button>
         </>
-      }
+      )}
     >
       <Campo label="O que está errado?" largo>
         {(campo) => (
@@ -83,11 +87,7 @@ export function ModalCorrecaoDados({ onEnviado, onFechar }: ModalCorrecaoDadosPr
       <span className={styles.contador}>
         {mensagem.length}/{MAX_MENSAGEM}
       </span>
-      {erro && (
-        <p className={styles.erro} role="alert">
-          {erro}
-        </p>
-      )}
+      {erro && <ModalAlerta>{erro}</ModalAlerta>}
     </Modal>
   )
 }

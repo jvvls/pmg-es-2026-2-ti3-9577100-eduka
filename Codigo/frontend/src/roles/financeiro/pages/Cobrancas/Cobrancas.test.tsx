@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { Route, Routes, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { problema, simularApi, type ChamadaApi, type RespostaApi } from '../../../../test/api'
 import { rotuloDoDia } from '../../../../test/calendario'
@@ -9,6 +9,7 @@ import type { Cobranca, PaginaCobrancas, StatusCobranca } from '../../../../type
 import type { RiscoAtraso } from '../../../../types/financeiro/riscoAtraso'
 import { hojeIso } from '../../../../utils/formatters'
 import { Cobrancas } from './Cobrancas'
+import { renderNaRota } from '../../../../test/rota'
 
 function cobranca(n: number, status: StatusCobranca = 'PENDENTE'): Cobranca {
   return {
@@ -145,14 +146,10 @@ function abrir(
     if (caminho === '/alunos/aluno-2') return { corpo: { id: 'aluno-2', nome: 'Aluno 02', matricula: '20262' } }
     return undefined
   })
-  render(
-    <MemoryRouter initialEntries={[rota]}>
-      <Routes>
+  renderNaRota(<Routes>
         <Route path="/financeiro/cobrancas" element={<Cobrancas />} />
         <Route path="*" element={<Destino />} />
-      </Routes>
-    </MemoryRouter>,
-  )
+      </Routes>, rota)
   return chamadas
 }
 
@@ -408,11 +405,7 @@ describe('Cobrancas', () => {
       }
       return undefined
     })
-    render(
-      <MemoryRouter>
-        <Cobrancas />
-      </MemoryRouter>,
-    )
+    renderNaRota(<Cobrancas />)
 
     await userEvent.click(await screen.findByRole('button', { name: /Aluno 01/ }))
     await userEvent.click(screen.getByRole('button', { name: /cancelar cobrança/i }))
@@ -429,11 +422,7 @@ describe('Cobrancas', () => {
       if (metodo === 'PATCH') return problema(409, 'COBRANCA_JA_PAGA')
       return undefined
     })
-    render(
-      <MemoryRouter>
-        <Cobrancas />
-      </MemoryRouter>,
-    )
+    renderNaRota(<Cobrancas />)
 
     await userEvent.click(await screen.findByRole('button', { name: /Aluno 01/ }))
     await userEvent.click(screen.getByRole('button', { name: /cancelar cobrança/i }))
@@ -453,11 +442,7 @@ describe('Cobrancas', () => {
       }
       return undefined
     })
-    render(
-      <MemoryRouter>
-        <Cobrancas />
-      </MemoryRouter>,
-    )
+    renderNaRota(<Cobrancas />)
 
     await userEvent.click(await screen.findByRole('button', { name: /Aluno 01/ }))
     await userEvent.click(screen.getByRole('button', { name: /registrar pagamento/i }))
@@ -484,11 +469,7 @@ describe('Cobrancas', () => {
     const chamadas = simularApi(({ caminho }) =>
       caminho.startsWith('/cobrancas/pagina?') ? { corpo: paginaDe([cobranca(1)], caminho) } : undefined,
     )
-    render(
-      <MemoryRouter>
-        <Cobrancas />
-      </MemoryRouter>,
-    )
+    renderNaRota(<Cobrancas />)
 
     await userEvent.click(await screen.findByRole('button', { name: /Aluno 01/ }))
     await userEvent.click(screen.getByRole('button', { name: /registrar pagamento/i }))
@@ -509,11 +490,7 @@ describe('Cobrancas', () => {
       if (metodo === 'PATCH') return problema(409, 'COBRANCA_JA_PAGA')
       return undefined
     })
-    render(
-      <MemoryRouter>
-        <Cobrancas />
-      </MemoryRouter>,
-    )
+    renderNaRota(<Cobrancas />)
 
     await userEvent.click(await screen.findByRole('button', { name: /Aluno 01/ }))
     await userEvent.click(screen.getByRole('button', { name: /registrar pagamento/i }))

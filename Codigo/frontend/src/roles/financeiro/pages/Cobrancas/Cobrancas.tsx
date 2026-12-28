@@ -380,6 +380,7 @@ export function Cobrancas() {
           titulo="Cancelar cobrança"
           nome={cancelando.descricao}
           rotuloConfirmar="Cancelar cobrança"
+          rotuloFechar="Voltar"
           onFechar={() => setCancelando(null)}
           traduzirErro={mensagemErroCancelar}
           onConfirmar={async () => {

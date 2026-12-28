@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Icon } from '../../../../components/ui/Icon/Icon'
 import { POPOVER, usePopoverFlutuante } from '../../../../hooks/usePopoverFlutuante'
 import { agoraNaEscola, proximaAula, rotuloDaProximaAula, type ProximaAula } from '../../../../types/academico/horario'
-import { plural } from '../../../../utils/formatters'
+import { correspondeBusca, plural } from '../../../../utils/formatters'
 import type { TurmaDisciplina } from '../../hooks/useTurmaDisciplina'
 import styles from './SeletorTurmaDisciplina.module.css'
 
@@ -20,10 +20,8 @@ type Item = { tipo: 'opcao'; opcao: TurmaDisciplina; proxima: ProximaAula | null
 type Grupo = { titulo: string; itens: Extract<Item, { tipo: 'opcao' }>[] }
 
 function corresponde(opcao: TurmaDisciplina, termo: string): boolean {
-  if (!termo) return true
-  return [opcao.turma.nome, opcao.turma.codigo, opcao.turma.cursoNome, opcao.disciplina.nome, opcao.turma.periodoLetivoNome]
-    .filter(Boolean)
-    .some((texto) => (texto as string).toLowerCase().includes(termo))
+  const { turma, disciplina } = opcao
+  return correspondeBusca(termo, turma.nome, turma.codigo, turma.cursoNome, disciplina.nome, turma.periodoLetivoNome)
 }
 
 /**
@@ -98,7 +96,7 @@ export function SeletorTurmaDisciplina({ opcoes, selecionada, onChange }: Seleto
   const buscaRef = useRef<HTMLInputElement>(null)
   const idBase = useId()
 
-  const termo = busca.trim().toLowerCase()
+  const termo = busca.trim()
   const totalEncerradas = opcoes.filter((o) => !o.turma.ativa).length
   const { ativas, encerradas, quantasEncerradas, mostrarEncerradas, itens } = montarLista(
     opcoes,

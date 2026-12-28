@@ -57,6 +57,26 @@ describe('PainelContaRecebimento', () => {
     expect(onAprovar).toHaveBeenCalledOnce()
   })
 
+  it('provedor não configurado: diz que não é culpa dos dados da escola', () => {
+    render(
+      <PainelContaRecebimento
+        conta={{
+          ...conta('ERRO_CRIACAO'),
+          ultimoErro: 'Provedor de pagamento nao configurado',
+          podeAtivar: true,
+        }}
+        sincronizando={false}
+        erroSincronizar={null}
+        onAtivar={vi.fn()}
+        onSincronizar={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Pagamentos online indisponíveis no momento')
+    expect(screen.queryByText(/Asaas recusou|nao configurado|Corrija/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Enviar de novo' })).toBeInTheDocument()
+  })
+
   it('sem o atalho ou com a conta já aprovada, o botão não aparece', () => {
     renderizar('AGUARDANDO_APROVACAO')
     expect(screen.queryByRole('button', { name: APROVAR })).not.toBeInTheDocument()

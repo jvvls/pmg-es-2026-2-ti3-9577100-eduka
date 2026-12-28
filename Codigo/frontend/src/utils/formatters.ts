@@ -94,10 +94,29 @@ export function cnpjValido(valor: string): boolean {
   return digitos.endsWith(`${primeiro}${segundo}`)
 }
 
-/** Máscara de inteiro com separador de milhar: "1500" -> "1.500". */
-export function mascararInteiro(valor: string, maxDigitos: number): string {
-  const digitos = somenteDigitos(valor).replace(/^0+/, '').slice(0, maxDigitos)
-  return digitos.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+/**
+ * Inteiro sem sinal como foi digitado: "80" -> 80, "1.500" -> 1500. Qualquer
+ * outra coisa ("-5", "2.5", "abc", vazio) é NaN: o campo mostra o erro em vez de
+ * virar outro número.
+ */
+export function lerInteiro(texto: string): number {
+  const limpo = texto.trim()
+  return /^(\d+|\d{1,3}(\.\d{3})+)$/.test(limpo) ? Number(limpo.replace(/\./g, '')) : NaN
+}
+
+/** Texto para comparar numa busca: sem acento e em minúsculas ("São José" -> "sao jose"). */
+export function paraBusca(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim()
+}
+
+/** Se algum dos textos contém o que foi digitado na busca, sem ligar para acento nem maiúscula; busca vazia, todos. */
+export function correspondeBusca(busca: string, ...textos: (string | null | undefined)[]): boolean {
+  const termo = paraBusca(busca)
+  return !termo || textos.some((texto) => texto && paraBusca(texto).includes(termo))
 }
 
 /** Máscara de CPF: "12345678909" -> "123.456.789-09". */

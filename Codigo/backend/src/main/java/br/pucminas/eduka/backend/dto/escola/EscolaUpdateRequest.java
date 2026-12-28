@@ -1,6 +1,7 @@
 package br.pucminas.eduka.backend.dto.escola;
 
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.Set;
 
 import br.pucminas.eduka.backend.domain.escola.ModuloEscola;
@@ -12,6 +13,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 /**
  * Edicao de escola (IU03). Campo nulo mantem o valor atual; {@code endereco}
@@ -21,6 +26,11 @@ import jakarta.validation.constraints.Size;
  * CNPJ, e-mail e telefone podem ser omitidos, mas nao apagados (enviados em
  * branco), e o endereco, quando enviado, precisa vir completo — as mesmas
  * regras do cadastro.
+ * </p>
+ *
+ * <p>
+ * Excecao: {@code limiteUsuarios} com {@code null} explicito tira o limite da
+ * escola. Omitido, mantem o atual como os demais.
  * </p>
  *
  * <p>
@@ -42,9 +52,29 @@ public record EscolaUpdateRequest(
         PlanoEscola plano,
         Boolean ativo,
         LocalDate fimVigencia,
-        @Positive(message = "limiteUsuarios deve ser maior que zero") Integer limiteUsuarios,
+        @JsonDeserialize(using = LimiteUsuariosDeserializer.class)
+        Optional<@Positive(message = "limiteUsuarios deve ser maior que zero") Integer> limiteUsuarios,
         Set<ModuloEscola> modulos) {
 
     /** Aceita nulo (mantem o valor atual), mas rejeita texto vazio ou so com espacos. */
     private static final String NAO_EM_BRANCO = "(?s).*\\S.*";
+
+    /** Separa o campo omitido (nulo) do {@code null} explicito (vazio), que o Jackson trata igual. */
+    static final class LimiteUsuariosDeserializer extends ValueDeserializer<Optional<Integer>> {
+
+        @Override
+        public Optional<Integer> deserialize(JsonParser parser, DeserializationContext contexto) {
+            return Optional.ofNullable(contexto.readValue(parser, Integer.class));
+        }
+
+        @Override
+        public Object getNullValue(DeserializationContext contexto) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Object getAbsentValue(DeserializationContext contexto) {
+            return null;
+        }
+    }
 }

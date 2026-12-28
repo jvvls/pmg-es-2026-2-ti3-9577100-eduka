@@ -21,6 +21,8 @@ export function Pilha({ children }: { children: ReactNode }) {
 }
 
 type PainelProps = {
+  /** Para um link levar direto a esta seção (ex.: #meu-horario). */
+  id?: string
   titulo: string
   descricao?: ReactNode
   /** Botão ou link no canto do cabeçalho. */
@@ -29,9 +31,9 @@ type PainelProps = {
 }
 
 /** Seção da página com título, sem moldura: o conteúdo traz a própria (Moldura) ou divisórias (Lista, Linhas). */
-export function Painel({ titulo, descricao, acao, children }: PainelProps) {
+export function Painel({ id, titulo, descricao, acao, children }: PainelProps) {
   return (
-    <section className={styles.painel} aria-label={titulo}>
+    <section id={id} className={styles.painel} aria-label={titulo} tabIndex={id ? -1 : undefined}>
       <header className={styles.cabecalho}>
         <div>
           <h2 className={styles.titulo}>{titulo}</h2>

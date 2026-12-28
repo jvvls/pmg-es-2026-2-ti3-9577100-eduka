@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
+import { ACCESS_TOKEN_KEY } from '../../../../services/api'
 import { gravarSessao } from '../../../../services/acesso/modulosSessao'
 import { problema, simularApi, type RespostaApi } from '../../../../test/api'
 import type { DashboardEscola, DashboardFinanceiro } from '../../../../types/dashboard/dashboard'
@@ -104,6 +105,28 @@ describe('Início do master', () => {
     expect(screen.queryByRole('button', { name: /lançar uma cobrança/i })).not.toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'A escola em números' })).toBeInTheDocument()
     expect(chamadas.map((c) => c.caminho)).not.toContain('/dashboard/financeiro')
+  })
+
+  it('módulo que muda com a tela aberta: some e volta sem recarregar', async () => {
+    gravarSessao('gestor@escola.com', ['GESTAO_FINANCEIRA'])
+    renderizar({ corpo: FINANCEIRO })
+    expect(await screen.findByText('Recebido este mês')).toBeInTheDocument()
+
+    act(() => gravarSessao('gestor@escola.com', []))
+    expect(await screen.findByText('Sem matrícula ativa nem trancada')).toBeInTheDocument()
+    expect(screen.queryByText('Recebido este mês')).not.toBeInTheDocument()
+
+    act(() => gravarSessao('gestor@escola.com', ['GESTAO_FINANCEIRA']))
+    expect(await screen.findByText('Recebido este mês')).toBeInTheDocument()
+  })
+
+  it('sessão com o módulo que já foi tirado: mostra o resumo sem o financeiro, não o erro', async () => {
+    gravarSessao('gestor@escola.com', ['GESTAO_FINANCEIRA'])
+    localStorage.setItem(ACCESS_TOKEN_KEY, 'cabecalho.e30.assinatura')
+    renderizar({ status: 403, corpo: { status: 403, codigo: 'MODULO_NAO_CONTRATADO', modulo: 'GESTAO_FINANCEIRA' } })
+
+    expect(await screen.findByText('Sem matrícula ativa nem trancada')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('junta o resumo da escola com o financeiro', async () => {

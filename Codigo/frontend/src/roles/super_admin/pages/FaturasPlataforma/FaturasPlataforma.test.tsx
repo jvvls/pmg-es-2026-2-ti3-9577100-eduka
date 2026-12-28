@@ -1,6 +1,5 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { simularApi } from '../../../../test/api'
 import type { Escola } from '../../../../types/escola/escola'
@@ -8,6 +7,8 @@ import type { FaturaPlataforma } from '../../../../types/escola/faturaPlataforma
 import { hojeIso } from '../../../../utils/formatters'
 import { competenciaDaReferencia } from '../../components/faturas/FormLancarFatura/regrasFatura'
 import { FaturasPlataforma } from './FaturasPlataforma'
+import { logarComo } from '../../../../test/sessao'
+import { renderNaRota } from '../../../../test/rota'
 
 function escola(id: string, nome: string, ativo = true): Escola {
   return {
@@ -65,11 +66,7 @@ function abrir() {
     }
     return undefined
   })
-  render(
-    <MemoryRouter>
-      <FaturasPlataforma />
-    </MemoryRouter>,
-  )
+  renderNaRota(<FaturasPlataforma />)
   return chamadas
 }
 
@@ -94,6 +91,17 @@ describe('FaturasPlataforma', () => {
     expect(screen.queryByText('Colégio Bandeirantes')).not.toBeInTheDocument()
   })
 
+  it('fatura preenchida e não lançada: sair da tela pergunta antes', async () => {
+    logarComo('SUPER_ADMIN')
+    abrir()
+    await userEvent.type(await screen.findByLabelText(/Valor/), '100')
+
+    await userEvent.click(screen.getByRole('link', { name: 'Escolas' }))
+
+    expect(await screen.findByRole('dialog', { name: 'Sair sem salvar?' })).toBeInTheDocument()
+    localStorage.clear()
+  })
+
   it('trocar o filtro volta para a primeira página', async () => {
     const muitas = Array.from({ length: 12 }, (_, i) => fatura(`p${i}`, 'e1', `Escola ${String(i + 1).padStart(2, '0')}`, 'PENDENTE'))
     simularApi(({ caminho }) => {
@@ -101,11 +109,7 @@ describe('FaturasPlataforma', () => {
       if (caminho === '/escolas') return { corpo: ESCOLAS }
       return undefined
     })
-    render(
-      <MemoryRouter>
-        <FaturasPlataforma />
-      </MemoryRouter>,
-    )
+    renderNaRota(<FaturasPlataforma />)
     await userEvent.click(await screen.findByRole('button', { name: /próxima/i }))
     expect(await screen.findByText('Página 2 de 2')).toBeInTheDocument()
 

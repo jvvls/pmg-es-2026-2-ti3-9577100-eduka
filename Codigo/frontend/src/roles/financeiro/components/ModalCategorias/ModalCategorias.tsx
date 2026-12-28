@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Campo } from '../../../../components/formulario/Campo/Campo'
-import { Modal } from '../../../../components/modal/Modal/Modal'
+import { Modal, ModalAlerta } from '../../../../components/modal/Modal/Modal'
 import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../components/ui/Button/Button'
+import { useAlterado } from '../../../../hooks/useAlterado'
 import { ApiError } from '../../../../services/api'
 import { criarCategoriaDespesa } from '../../../../services/financeiro/despesaService'
 import type { CategoriaDespesa } from '../../../../types/financeiro/despesa'
@@ -54,24 +55,27 @@ export function ModalCategorias({ categorias, onCriada, onFechar }: ModalCategor
 
   const ordenadas = [...categorias].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 
+  const alterado = useAlterado(nome.trim())
+
   return (
     <Modal
       titulo="Categorias de despesa"
       subtitulo="As categorias aparecem no lançamento e nos relatórios."
       tamanho="medio"
       ocupado={salvando}
+      alterado={alterado}
       onFechar={onFechar}
       onEnviar={enviar}
-      rodape={
+      rodape={(fechar) => (
         <>
-          <Button onClick={onFechar} disabled={salvando}>
+          <Button onClick={fechar} disabled={salvando}>
             Fechar
           </Button>
           <Button type="submit" variant="primary" icon="plus" disabled={salvando}>
             {salvando ? 'Salvando…' : 'Adicionar categoria'}
           </Button>
         </>
-      }
+      )}
     >
       <div className={styles.conteudo}>
         <ul className={styles.lista} aria-label="Categorias da escola">
@@ -94,7 +98,7 @@ export function ModalCategorias({ categorias, onCriada, onFechar }: ModalCategor
             />
           )}
         </Campo>
-        {erro && <Aviso tom="erro">{erro}</Aviso>}
+        {erro && <ModalAlerta>{erro}</ModalAlerta>}
         {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
       </div>
     </Modal>

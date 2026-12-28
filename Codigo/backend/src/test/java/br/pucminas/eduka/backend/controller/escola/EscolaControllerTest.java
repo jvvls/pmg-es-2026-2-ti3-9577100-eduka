@@ -237,6 +237,16 @@ class EscolaControllerTest {
     }
 
     @Test
+    void retorna400AoAtualizarComLimiteDeUsuariosZerado() throws Exception {
+        mockMvc.perform(put("/escolas/{id}", UUID.randomUUID())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenComPerfil("SUPER_ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nome\": \"Escola A\", \"limiteUsuarios\": 0}"))
+                .andExpect(status().isBadRequest());
+        verify(escolaService, never()).atualizar(any(), any());
+    }
+
+    @Test
     void retorna409AoAtualizarComCnpjDeOutraEscola() throws Exception {
         UUID id = UUID.randomUUID();
         when(escolaService.atualizar(eq(id), any())).thenThrow(new CnpjJaCadastradoException("98765432000110"));

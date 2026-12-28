@@ -20,6 +20,16 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID>, JpaSpec
 
     Optional<Usuario> findByLogin(String login);
 
+    /**
+     * Logins dos alunos com o numero de matricula, de todas as escolas, sem
+     * diferenciar maiusculas ({@code matricula} ja vem em minusculas). Nativo
+     * porque {@code Aluno} e filtrado pela escola do token, e no login ainda
+     * nao ha token. So para {@code ContasPorIdentificador}.
+     */
+    @Query(value = "SELECT u.* FROM USUARIO u JOIN alunos a ON a.usuario_id = u.ID_USUARIO "
+            + "WHERE LOWER(a.numero_matricula) = :matricula", nativeQuery = true)
+    List<Usuario> findAllByMatriculaDoAluno(@Param("matricula") String matricula);
+
     boolean existsByLogin(String login);
 
     List<Usuario> findAllByEscolaIdAndPerfil(UUID escolaId, PerfilUsuario perfil);

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router'
+import { logarComo } from '../../../../test/sessao'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { escolherDia } from '../../../../test/calendario'
 import { problema, simularApi, type ChamadaApi, type RespostaApi } from '../../../../test/api'
@@ -66,7 +67,7 @@ describe('EditarEscola', () => {
     expect(campo(/CNPJ/)).toHaveValue('11.222.333/0001-81')
     expect(campo(/Telefone/)).toHaveValue('(31) 3333-4444')
     expect(campo(/CEP/)).toHaveValue('30140-071')
-    expect(campo(/Limite de usuários/)).toHaveValue('1.500')
+    expect(campo(/Limite de usuários/)).toHaveValue('1500')
     expect(screen.getByRole('combobox', { name: /Plano contratado/ })).toHaveTextContent('Avançado')
     expect(screen.getByRole('combobox', { name: /Estado/ })).toHaveTextContent('MG')
     expect(screen.getByRole('switch', { name: 'Status da assinatura' })).toBeChecked()
@@ -154,14 +155,43 @@ describe('EditarEscola', () => {
     expect(chamadas.some((c) => c.metodo === 'PUT')).toBe(false)
   })
 
-  it('não deixa apagar o limite de usuários já salvo', async () => {
+  it('Cancelar com alteração pergunta antes; sem alteração, sai direto', async () => {
+    logarComo('SUPER_ADMIN')
+    abrir()
+    await userEvent.type(await screen.findByDisplayValue('Colégio Ipê Amarelo'), ' X')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Continuar editando' }))
+    expect(screen.getByDisplayValue('Colégio Ipê Amarelo X')).toBeInTheDocument()
+
+    await userEvent.type(screen.getByDisplayValue('Colégio Ipê Amarelo X'), '{Backspace}{Backspace}')
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Salvar alterações' })).not.toBeInTheDocument())
+    localStorage.clear()
+  })
+
+  it('limite de usuários vazio volta a "sem limite"', async () => {
     const chamadas = abrir()
     await screen.findByDisplayValue('Colégio Ipê Amarelo')
 
     await userEvent.clear(campo(/Limite de usuários/))
     await salvar()
 
-    expect(screen.getByText('Informe o limite de usuários.')).toBeInTheDocument()
+    await vi.waitFor(() =>
+      expect(chamadas.find((c) => c.metodo === 'PUT')?.corpo).toMatchObject({ limiteUsuarios: null }),
+    )
+  })
+
+  it.each(['2.5', '0', '-3', 'dez'])('limite de usuários "%s" mostra erro em vez de virar outro número', async (texto) => {
+    const chamadas = abrir()
+    await screen.findByDisplayValue('Colégio Ipê Amarelo')
+
+    await userEvent.clear(campo(/Limite de usuários/))
+    await userEvent.type(campo(/Limite de usuários/), texto)
+    await salvar()
+
+    expect(campo(/Limite de usuários/)).toHaveValue(texto)
+    expect(screen.getByText(/Use um número inteiro a partir de 1/)).toBeInTheDocument()
     expect(chamadas.some((c) => c.metodo === 'PUT')).toBe(false)
   })
 

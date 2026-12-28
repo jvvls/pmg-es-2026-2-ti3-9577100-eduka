@@ -12,7 +12,7 @@ import { paths, type EstadoNovaAvaliacao } from '../../../../routes/paths'
 import { obterDashboardProfessor } from '../../../../services/portal/portalProfessorService'
 import type { AvaliacaoResumo } from '../../../../types/dashboard/dashboard'
 import type { TurmaDoProfessor } from '../../../../types/academico/turmaProfessor'
-import { plural } from '../../../../utils/formatters'
+import { correspondeBusca, plural } from '../../../../utils/formatters'
 import { EstadoTurmas } from '../../components/EstadoTurmas/EstadoTurmas'
 import { GradeSemanal }from '../../components/GradeSemanal/GradeSemanal'
 import { ModalAlunosDaTurma } from '../../components/ModalAlunosDaTurma/ModalAlunosDaTurma'
@@ -24,16 +24,14 @@ import styles from './MinhasTurmas.module.css'
 const TODOS_PERIODOS = ''
 
 // Busca pelo nome/código da turma, pelo curso ou por uma das disciplinas.
-function correspondeBusca(turma: TurmaDoProfessor, busca: string): boolean {
-  const termo = busca.trim().toLowerCase()
-  if (!termo) return true
-  const textos = [
+function corresponde(turma: TurmaDoProfessor, busca: string): boolean {
+  return correspondeBusca(
+    busca,
     turma.nome,
     turma.codigo,
     turma.cursoNome,
     ...turma.disciplinas.flatMap((d) => [d.nome, d.codigo]),
-  ]
-  return textos.some((texto) => texto?.toLowerCase().includes(termo))
+  )
 }
 
 function opcoesDePeriodo(turmas: TurmaDoProfessor[]): OpcaoSelect<string>[] {
@@ -84,7 +82,7 @@ export function MinhasTurmas() {
   const opcoesPeriodo = opcoesDePeriodo(turmas)
   const visiveis = turmas.filter(
     (t) =>
-      (periodo === TODOS_PERIODOS || String(t.periodoLetivoId) === periodo) && correspondeBusca(t, busca),
+      (periodo === TODOS_PERIODOS || String(t.periodoLetivoId) === periodo) && corresponde(t, busca),
   )
   const temTurmas = !carregando && !erro && turmas.length > 0
   const { paginacao, topo } = usePaginacao<TurmaDoProfessor, HTMLElement>(visiveis, { reiniciarCom: `${busca}|${periodo}` })

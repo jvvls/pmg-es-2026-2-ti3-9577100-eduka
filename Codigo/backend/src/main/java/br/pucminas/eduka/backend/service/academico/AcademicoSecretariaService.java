@@ -7,9 +7,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
@@ -22,6 +24,7 @@ import br.pucminas.eduka.backend.domain.academico.Disciplina;
 import br.pucminas.eduka.backend.domain.academico.PeriodoLetivo;
 import br.pucminas.eduka.backend.domain.academico.StatusMatricula;
 import br.pucminas.eduka.backend.domain.academico.Turma;
+import br.pucminas.eduka.backend.domain.comum.TextoComparavel;
 import br.pucminas.eduka.backend.domain.escola.Escola;
 import br.pucminas.eduka.backend.dto.academico.CursoRequest;
 import br.pucminas.eduka.backend.dto.academico.CursoResponse;
@@ -35,6 +38,7 @@ import br.pucminas.eduka.backend.dto.comum.Ordenacao;
 import br.pucminas.eduka.backend.dto.comum.PaginaResponse;
 import br.pucminas.eduka.backend.dto.comum.Paginacao;
 import br.pucminas.eduka.backend.exception.comum.RecursoNaoEncontradoException;
+import br.pucminas.eduka.backend.exception.comum.RegistroDuplicadoException;
 import br.pucminas.eduka.backend.exception.comum.RegistroEmUsoException;
 import br.pucminas.eduka.backend.repository.academico.AlocacaoProfessorRepository;
 import br.pucminas.eduka.backend.repository.academico.AulaRepository;
@@ -57,7 +61,8 @@ import jakarta.persistence.criteria.Predicate;
  * sao aceitos se forem da mesma escola.
  *
  * <p>
- * Edicao substitui o registro inteiro. Exclusao so passa se nada depende do
+ * Edicao substitui o registro inteiro. Cadastro ou edicao que repete outro
+ * registro da escola responde 409 ({@link RegistroDuplicadoException}). Exclusao so passa se nada depende do
  * registro; senao responde 409 ({@link RegistroEmUsoException}) dizendo o
  * que impede. Assim nenhum historico (matricula, avaliacao, alocacao) some
  * por tabela.
@@ -106,6 +111,7 @@ public class AcademicoSecretariaService {
     @Transactional
     public PeriodoLetivoResponse cadastrarPeriodoLetivo(UUID escolaId, PeriodoLetivoRequest request) {
         exigirDatasEmOrdem(request);
+        exigirPeriodoNovo(escolaId, null, request.getNome());
         PeriodoLetivo periodo = PeriodoLetivo.builder()
                 .escola(escola(escolaId))
                 .nome(request.getNome().trim())
@@ -121,6 +127,7 @@ public class AcademicoSecretariaService {
 
     @Transactional
     public CursoResponse cadastrarCurso(UUID escolaId, CursoRequest request) {
+        exigirCursoNovo(escolaId, null, request);
         Curso curso = Curso.builder()
                 .escola(escola(escolaId))
                 .nome(request.getNome().trim())
@@ -135,6 +142,7 @@ public class AcademicoSecretariaService {
     @Transactional
     public DisciplinaResponse cadastrarDisciplina(UUID escolaId, DisciplinaRequest request) {
         Curso curso = request.getCursoId() == null ? null : cursoDaEscola(request.getCursoId(), escolaId);
+        exigirDisciplinaNova(escolaId, null, request);
         Disciplina disciplina = Disciplina.builder()
                 .escola(escola(escolaId))
                 .curso(curso)
@@ -152,6 +160,7 @@ public class AcademicoSecretariaService {
     public TurmaResponse cadastrarTurma(UUID escolaId, TurmaRequest request) {
         PeriodoLetivo periodo = periodoDaEscola(request.getPeriodoLetivoId(), escolaId);
         Curso curso = cursoDaEscola(request.getCursoId(), escolaId);
+        exigirTurmaNova(escolaId, null, request);
         Turma turma = Turma.builder()
                 .escola(escola(escolaId))
                 .periodoLetivo(periodo)
@@ -214,6 +223,7 @@ public class AcademicoSecretariaService {
     public PeriodoLetivoResponse atualizarPeriodoLetivo(UUID escolaId, Long id, PeriodoLetivoRequest request) {
         exigirDatasEmOrdem(request);
         PeriodoLetivo periodo = periodoDaEscola(id, escolaId);
+        exigirPeriodoNovo(escolaId, periodo, request.getNome());
         periodo.setNome(request.getNome().trim());
         periodo.setDataInicio(request.getDataInicio());
         periodo.setDataFim(request.getDataFim());
@@ -225,6 +235,7 @@ public class AcademicoSecretariaService {
     @Transactional
     public CursoResponse atualizarCurso(UUID escolaId, Long id, CursoRequest request) {
         Curso curso = cursoDaEscola(id, escolaId);
+        exigirCursoNovo(escolaId, curso, request);
         curso.setNome(request.getNome().trim());
         curso.setCodigo(opcional(request.getCodigo()));
         curso.setDescricao(opcional(request.getDescricao()));
@@ -236,6 +247,7 @@ public class AcademicoSecretariaService {
     @Transactional
     public DisciplinaResponse atualizarDisciplina(UUID escolaId, Long id, DisciplinaRequest request) {
         Disciplina disciplina = disciplinaDaEscola(id, escolaId);
+        exigirDisciplinaNova(escolaId, disciplina, request);
         disciplina.setCurso(request.getCursoId() == null ? null : cursoDaEscola(request.getCursoId(), escolaId));
         disciplina.setNome(request.getNome().trim());
         disciplina.setCodigo(opcional(request.getCodigo()));
@@ -278,8 +290,11 @@ public class AcademicoSecretariaService {
             }
         }
 
-        turma.setPeriodoLetivo(periodoDaEscola(request.getPeriodoLetivoId(), escolaId));
-        turma.setCurso(cursoDaEscola(request.getCursoId(), escolaId));
+        PeriodoLetivo periodo = periodoDaEscola(request.getPeriodoLetivoId(), escolaId);
+        Curso curso = cursoDaEscola(request.getCursoId(), escolaId);
+        exigirTurmaNova(escolaId, turma, request);
+        turma.setPeriodoLetivo(periodo);
+        turma.setCurso(curso);
         turma.setNome(request.getNome().trim());
         turma.setCodigo(opcional(request.getCodigo()));
         turma.setVagas(request.getVagas());
@@ -385,6 +400,95 @@ public class AcademicoSecretariaService {
         if (request.getDataFim().isBefore(request.getDataInicio())) {
             throw new IllegalArgumentException("A data de fim deve ser igual ou posterior a data de inicio");
         }
+    }
+
+    // ----- Registro repetido (409) -----
+    // Comparado aqui, e nao por UNIQUE no banco: escolas ja podem ter repetidos
+    // de antes da regra. Por isso a edicao so confere o que mudou.
+
+    /** Nome e codigo que identificam curso e disciplina, prontos para comparar. */
+    private record Identificacao(String nome, String codigo) {
+
+        static Identificacao de(String nome, String codigo) {
+            return new Identificacao(TextoComparavel.de(nome), TextoComparavel.de(codigo));
+        }
+    }
+
+    private void exigirCursoNovo(UUID escolaId, Curso atual, CursoRequest request) {
+        exigirIdentificacaoNova("curso", "nesta escola", Identificacao.de(request.getNome(), request.getCodigo()),
+                atual == null ? null : Identificacao.de(atual.getNome(), atual.getCodigo()),
+                cursoRepository.findAllByEscolaId(escolaId).stream()
+                        .filter(outro -> atual == null || !outro.getId().equals(atual.getId()))
+                        .map(outro -> Identificacao.de(outro.getNome(), outro.getCodigo())));
+    }
+
+    /**
+     * A disciplina e do curso: "Matematica" pode existir no Fundamental e no
+     * Medio. As sem curso se comparam entre si. Trocar de curso confere tudo
+     * de novo, como um cadastro no curso novo.
+     */
+    private void exigirDisciplinaNova(UUID escolaId, Disciplina atual, DisciplinaRequest request) {
+        boolean mesmoCurso = atual != null && Objects.equals(cursoId(atual), request.getCursoId());
+        exigirIdentificacaoNova("disciplina", "neste curso",
+                Identificacao.de(request.getNome(), request.getCodigo()),
+                mesmoCurso ? Identificacao.de(atual.getNome(), atual.getCodigo()) : null,
+                disciplinaRepository.findAllByEscolaId(escolaId).stream()
+                        .filter(outra -> atual == null || !outra.getId().equals(atual.getId()))
+                        .filter(outra -> Objects.equals(cursoId(outra), request.getCursoId()))
+                        .map(outra -> Identificacao.de(outra.getNome(), outra.getCodigo())));
+    }
+
+    private static Long cursoId(Disciplina disciplina) {
+        return disciplina.getCurso() == null ? null : disciplina.getCurso().getId();
+    }
+
+    /**
+     * Dois registros com codigo se distinguem por ele; se falta em um dos
+     * dois, pelo nome. {@code atual} nulo confere tudo (cadastro). Dar codigo a
+     * um registro nao confere o nome: e como se desfaz um nome repetido antigo.
+     */
+    private static void exigirIdentificacaoNova(String tipo, String onde, Identificacao nova, Identificacao atual,
+            Stream<Identificacao> outros) {
+        boolean codigoMudou = atual == null || !Objects.equals(nova.codigo(), atual.codigo());
+        boolean nomeMudou = atual == null || !nova.nome().equals(atual.nome())
+                || codigoMudou && nova.codigo() == null;
+        outros.forEach(outro -> {
+            if (nova.codigo() != null && outro.codigo() != null) {
+                if (codigoMudou && nova.codigo().equals(outro.codigo())) {
+                    throw new RegistroDuplicadoException("Ja existe %s com este codigo %s".formatted(tipo, onde));
+                }
+            } else if (nomeMudou && nova.nome().equals(outro.nome())) {
+                throw new RegistroDuplicadoException("Ja existe %s com este nome %s".formatted(tipo, onde));
+            }
+        });
+    }
+
+    private void exigirPeriodoNovo(UUID escolaId, PeriodoLetivo atual, String nome) {
+        String novo = TextoComparavel.de(nome);
+        if (atual != null && novo.equals(TextoComparavel.de(atual.getNome()))) {
+            return;
+        }
+        boolean repetido = periodoLetivoRepository.findAllByEscolaId(escolaId).stream()
+                .anyMatch(outro -> novo.equals(TextoComparavel.de(outro.getNome())));
+        if (repetido) {
+            throw new RegistroDuplicadoException("Ja existe periodo letivo com este nome nesta escola");
+        }
+    }
+
+    private void exigirTurmaNova(UUID escolaId, Turma atual, TurmaRequest request) {
+        if (atual != null && mesmaTurma(atual, request)) {
+            return;
+        }
+        if (turmaRepository.findAllByEscolaId(escolaId).stream().anyMatch(outra -> mesmaTurma(outra, request))) {
+            throw new RegistroDuplicadoException("Ja existe turma com este nome no mesmo curso, periodo letivo e turno");
+        }
+    }
+
+    private static boolean mesmaTurma(Turma turma, TurmaRequest request) {
+        return turma.getPeriodoLetivo().getId().equals(request.getPeriodoLetivoId())
+                && turma.getCurso().getId().equals(request.getCursoId())
+                && turma.getTurno() == request.getTurno()
+                && Objects.equals(TextoComparavel.de(turma.getNome()), TextoComparavel.de(request.getNome()));
     }
 
     private Set<Disciplina> disciplinasDaEscola(Set<Long> ids, UUID escolaId) {

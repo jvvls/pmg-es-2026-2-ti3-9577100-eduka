@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -132,6 +134,36 @@ class AuthServiceTest {
         assertThat(response.perfil()).isEqualTo(PerfilUsuario.FINANCEIRO);
         // O acesso conta como atividade da escola no Painel de Escolas.
         verify(usuarioRepository).registrarAcesso(usuario.getId(), AGORA);
+    }
+
+    /**
+     * O tempo do login e o da comparacao da senha: ela roda o mesmo numero de
+     * vezes exista a matricula em nenhuma, uma ou varias escolas.
+     */
+    @Test
+    void numeroDeComparacoesNaoRevelaSeAMatriculaExiste() {
+        assertThat(comparacoesNoLogin("2026001", List.of())).isEqualTo(3);
+        assertThat(comparacoesNoLogin("2026001", List.of(conta()))).isEqualTo(3);
+        assertThat(comparacoesNoLogin("2026001", List.of(conta(), conta(), conta()))).isEqualTo(3);
+        assertThat(comparacoesNoLogin("2026001", List.of(conta(), conta(), conta(), conta()))).isEqualTo(3);
+        // E-mail so pode ser login: uma comparacao, sem procurar matricula.
+        assertThat(comparacoesNoLogin("ana@escola.com", List.of())).isEqualTo(1);
+    }
+
+    private static Usuario conta() {
+        return Usuario.builder().id(UUID.randomUUID()).senhaHash("hash").ativo(true).build();
+    }
+
+    private long comparacoesNoLogin(String login, List<Usuario> comAMatricula) {
+        PasswordEncoder encoder = mock(PasswordEncoder.class);
+        when(encoder.encode(any())).thenReturn("sentinela");
+        lenient().when(usuarioRepository.findAllByMatriculaDoAluno(login)).thenReturn(comAMatricula);
+        AuthService service = new AuthService(usuarioRepository, encoder, jwtService, verificacaoLoginService,
+                escolaRepository, RELOGIO);
+
+        assertThatThrownBy(() -> service.login(login, SENHA)).isInstanceOf(CredenciaisInvalidasException.class);
+        return mockingDetails(encoder).getInvocations().stream()
+                .filter(chamada -> chamada.getMethod().getName().equals("matches")).count();
     }
 
     @Test

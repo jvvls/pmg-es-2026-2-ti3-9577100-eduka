@@ -14,7 +14,7 @@ import { usePaginacao } from '../../../../hooks/usePaginacao'
 import { ApiError } from '../../../../services/api'
 import { reenviarAcessoEquipe } from '../../../../services/escola/equipeService'
 import { ROTULOS_PERFIL_EQUIPE, type MembroEquipe, type MembroEquipeRequest, type PerfilEquipe } from '../../../../types/escola/equipe'
-import { plural } from '../../../../utils/formatters'
+import { correspondeBusca, plural } from '../../../../utils/formatters'
 import { CadastroEquipeModal } from '../../components/CadastroEquipeModal/CadastroEquipeModal'
 import { useEquipe } from '../../hooks/useEquipe'
 import { MasterLayout } from '../../layouts/MasterLayout'
@@ -26,12 +26,6 @@ const FILTROS: { valor: Filtro; rotulo: string }[] = [
   { valor: 'SECRETARIA', rotulo: 'Secretaria' },
   { valor: 'FINANCEIRO', rotulo: 'Financeiro' },
 ]
-
-function correspondeBusca(membro: MembroEquipe, busca: string): boolean {
-  const termo = busca.trim().toLowerCase()
-  if (!termo) return true
-  return membro.nome.toLowerCase().includes(termo) || (membro.email ?? '').toLowerCase().includes(termo)
-}
 
 /**
  * As ações raras da linha, no menu "⋯": reenviar o acesso (só a quem está
@@ -81,7 +75,7 @@ export function Equipe() {
   const [sucesso, setSucesso] = useState<string | null>(null)
   const [erroAcao, setErroAcao] = useState<string | null>(null)
 
-  const visiveis = equipe.filter((m) => (filtro === 'TODOS' || m.perfil === filtro) && correspondeBusca(m, busca))
+  const visiveis = equipe.filter((m) => (filtro === 'TODOS' || m.perfil === filtro) && correspondeBusca(busca, m.nome, m.email))
   const ativos = (perfil: PerfilEquipe) => equipe.filter((m) => m.ativo && m.perfil === perfil).length
   const aguardando = equipe.filter((m) => m.ativo && m.aguardandoPrimeiroAcesso).length
   const { paginacao, topo } = usePaginacao<MembroEquipe, HTMLElement>(visiveis, { reiniciarCom: `${busca}|${filtro}` })
@@ -109,8 +103,8 @@ export function Equipe() {
       membro,
       () => alternarSituacao(membro),
       membro.ativo
-        ? `"${membro.nome}" foi inativado e não entra mais no Eduka.`
-        : `"${membro.nome}" foi reativado e volta a entrar no Eduka.`,
+        ? `Acesso de "${membro.nome}" inativado: não entra mais no Eduka.`
+        : `Acesso de "${membro.nome}" reativado: volta a entrar no Eduka.`,
       `Não foi possível ${membro.ativo ? 'inativar' : 'reativar'} "${membro.nome}".`,
     )
   }
@@ -126,7 +120,7 @@ export function Equipe() {
 
   function handleCadastrado(membro: MembroEquipe) {
     setCadastroAberto(false)
-    setSucesso(`"${membro.nome}" foi cadastrado. O acesso foi enviado para ${membro.email ?? membro.login}.`)
+    setSucesso(`Cadastro de "${membro.nome}" concluído. O acesso foi enviado para ${membro.email ?? membro.login}.`)
   }
 
   function handleEditado(membro: MembroEquipe) {

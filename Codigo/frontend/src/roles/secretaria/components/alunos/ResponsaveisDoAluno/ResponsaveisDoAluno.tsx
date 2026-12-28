@@ -2,6 +2,7 @@ import { useEffect, useState, type KeyboardEvent } from 'react'
 import { Badge } from '../../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../../components/ui/Button/Button'
 import { ModalAlerta, ModalAviso } from '../../../../../components/modal/Modal/Modal'
+import { useAlterado } from '../../../../../hooks/useAlterado'
 import { ApiError } from '../../../../../services/api'
 import {
   atualizarResponsavel,
@@ -31,6 +32,8 @@ function mensagemDe(erro: unknown, padrao: string): string {
 
 type ResponsaveisDoAlunoProps = {
   alunoId: string
+  /** Avisa se há um responsável preenchido e ainda não gravado, para o diálogo não fechar sem perguntar. */
+  onPendente?: (pendente: boolean) => void
 }
 
 /**
@@ -38,7 +41,7 @@ type ResponsaveisDoAlunoProps = {
  * na hora, sem depender do "Salvar alterações" do aluno. O responsável
  * financeiro é o pagador das cobranças no Asaas; sem ele, paga o próprio aluno.
  */
-export function ResponsaveisDoAluno({ alunoId }: ResponsaveisDoAlunoProps) {
+export function ResponsaveisDoAluno({ alunoId, onPendente }: ResponsaveisDoAlunoProps) {
   const [responsaveis, setResponsaveis] = useState<Responsavel[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erroCarga, setErroCarga] = useState<string | null>(null)
@@ -56,6 +59,9 @@ export function ResponsaveisDoAluno({ alunoId }: ResponsaveisDoAlunoProps) {
   const [confirmandoId, setConfirmandoId] = useState<string | null>(null)
   const [gravando, setGravando] = useState(false)
   const [erroAcao, setErroAcao] = useState<string | null>(null)
+
+  const pendente = useAlterado(valores, formulario !== null && !carregandoDetalhe)
+  useEffect(() => onPendente?.(pendente), [pendente, onPendente])
 
   useEffect(() => {
     const controller = new AbortController()

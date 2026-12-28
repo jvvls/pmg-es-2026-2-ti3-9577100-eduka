@@ -109,6 +109,8 @@
 }
 
 .alerta {
+  /* Folga do rodapé quando o corpo rola até ele. */
+  scroll-margin: 20px;
   padding: 10px 14px;
   border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
   border-radius: var(--radius-md);

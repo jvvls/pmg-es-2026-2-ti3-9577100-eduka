@@ -1,9 +1,10 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cortarPagina, parametros, problema, simularApi, type ChamadaApi } from '../../../../../test/api'
 import type { TurmaAcademica } from '../../../../../types/academico/academico'
 import { Turmas } from './Turmas'
+import { renderNaRota } from '../../../../../test/rota'
 
 function turma(id: number, nome: string): TurmaAcademica {
   return {
@@ -36,7 +37,7 @@ function consultas(chamadas: ChamadaApi[]) {
 }
 
 function renderizar(onExcluir = vi.fn(async () => {})) {
-  render(
+  renderNaRota(
     <Turmas
       periodos={[]}
       cursos={[]}
@@ -101,6 +102,19 @@ describe('Turmas', () => {
     renderizar()
 
     expect(await screen.findByText('Nenhuma turma cadastrada ainda.')).toBeInTheDocument()
+  })
+
+  it('vagas negativas mostram erro em vez de perder o sinal', async () => {
+    simular({ atuais: [] })
+    renderizar()
+    await userEvent.click((await screen.findAllByRole('button', { name: /nova turma/i }))[0])
+
+    const vagas = screen.getByRole('textbox', { name: /Vagas/ })
+    await userEvent.type(vagas, '-5')
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar turma' }))
+
+    expect(vagas).toHaveValue('-5')
+    expect(vagas).toHaveAccessibleDescription('Use um número inteiro de 0 a 9999.')
   })
 
   it('se a consulta falha, mostra o motivo e deixa tentar de novo', async () => {

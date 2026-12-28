@@ -1,5 +1,6 @@
 import { paths } from '../routes/paths'
-import { gravarModulos, tirarModulo } from './acesso/modulosSessao'
+import { gravarModulos, modulosDaSessao, tirarModulo } from './acesso/modulosSessao'
+import { plural } from '../utils/formatters'
 import { MODULOS_ESCOLA, ROTULOS_MODULO, type ModuloEscola } from '../types/escola/escola'
 
 // Em dev o Vite (5173) chama o backend direto na 8080, já liberada no CORS.
@@ -124,6 +125,15 @@ export function renovarSessao(): Promise<boolean> {
   return renovacaoEmAndamento
 }
 
+/**
+ * Ao abrir ou recarregar a página: renova a sessão para trazer os módulos de
+ * agora. Sem isso, um módulo religado pelo SUPER_ADMIN só voltaria ao menu na
+ * próxima renovação ou num novo login. Sem módulos na sessão, não faz nada.
+ */
+export function relerModulosDaSessao(): Promise<boolean> {
+  return modulosDaSessao() === null ? Promise.resolve(false) : renovarSessao()
+}
+
 async function executarRenovacao(): Promise<boolean> {
   const refreshToken = lerStorage(REFRESH_TOKEN_KEY)
   if (!refreshToken) return false
@@ -162,6 +172,8 @@ async function executarRenovacao(): Promise<boolean> {
   try {
     const dados = (await resposta.json()) as { accessToken?: unknown; refreshToken?: unknown; modulos?: unknown }
     if (typeof dados.accessToken !== 'string' || typeof dados.refreshToken !== 'string') return false
+    // Saiu, ou entrou de novo, enquanto a renovação corria: a sessão antiga não volta.
+    if (lerStorage(REFRESH_TOKEN_KEY) !== refreshToken) return false
     localStorage.setItem(ACCESS_TOKEN_KEY, dados.accessToken)
     localStorage.setItem(REFRESH_TOKEN_KEY, dados.refreshToken)
     // A renovação traz os módulos atuais: o que o SUPER_ADMIN mudou aparece sem novo login.
@@ -202,10 +214,16 @@ function mensagemDoCodigo(problema: Problema): string | null {
   if (problema.codigo === 'MODULO_NAO_CONTRATADO' && problema.modulo) {
     return `Sua escola não contratou o módulo ${ROTULOS_MODULO[problema.modulo]}. Fale com a administração da escola.`
   }
+  if (problema.codigo === 'PROVEDOR_NAO_CONFIGURADO') {
+    return 'Pagamentos online indisponíveis no momento. Fale com o suporte do Eduka.'
+  }
+  if (problema.codigo === 'PROVEDOR_INDISPONIVEL') {
+    return 'O serviço de pagamento não respondeu. Tente de novo em instantes.'
+  }
   if (problema.codigo === 'LIMITE_USUARIOS_ATINGIDO') {
-    const limite = problema.limite === null ? 'usuários' : `${problema.limite.toLocaleString('pt-BR')} usuários`
+    const limite = problema.limite === null ? 'usuários ativos' : `${problema.limite.toLocaleString('pt-BR')} ${plural(problema.limite, 'usuário ativo', 'usuários ativos')}`
     return (
-      `A escola chegou ao limite de ${limite} ativos do plano. ` +
+      `A escola chegou ao limite de ${limite} do plano. ` +
       'Inative um acesso que não é mais usado ou fale com o suporte do Eduka para ampliar o limite.'
     )
   }

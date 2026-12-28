@@ -47,7 +47,12 @@ const PENDENTE: AvaliacaoResumo = {
   notasFaltando: 4,
 }
 
-function abrir(turmas: TurmaDoProfessor[] = [TURMA], pendentes: AvaliacaoResumo[] = []) {
+const ALUNOS = [
+  { alunoId: 'a1', nome: 'Ana Lima', numeroMatricula: '2026-0001', situacao: 'ATIVA' },
+  { alunoId: 'a2', nome: 'Bruno Costa', numeroMatricula: '2026-0002', situacao: 'TRANCADA' },
+]
+
+function abrir(turmas: TurmaDoProfessor[] = [TURMA], pendentes: AvaliacaoResumo[] = [], url = '/professor/turmas', alunos = ALUNOS) {
   simularApi(({ caminho }) => {
     if (caminho === '/portal/professor/turmas') return { corpo: turmas }
     if (caminho === '/portal/professor/dashboard') {
@@ -64,12 +69,7 @@ function abrir(turmas: TurmaDoProfessor[] = [TURMA], pendentes: AvaliacaoResumo[
       }
     }
     if (caminho === '/portal/professor/turmas/7/alunos') {
-      return {
-        corpo: [
-          { alunoId: 'a1', nome: 'Ana Lima', numeroMatricula: '2026-0001', situacao: 'ATIVA' },
-          { alunoId: 'a2', nome: 'Bruno Costa', numeroMatricula: '2026-0002', situacao: 'TRANCADA' },
-        ],
-      }
+      return { corpo: alunos }
     }
     return undefined
   })
@@ -78,7 +78,7 @@ function abrir(turmas: TurmaDoProfessor[] = [TURMA], pendentes: AvaliacaoResumo[
       { path: '/professor/turmas', element: <MinhasTurmas /> },
       { path: '/professor/avaliacoes', element: <p>Tela de avaliações</p> },
     ],
-    { initialEntries: ['/professor/turmas'] },
+    { initialEntries: [url] },
   )
   render(<RouterProvider router={router} />)
   return router
@@ -111,6 +111,13 @@ describe('MinhasTurmas', () => {
     expect(within(grade).queryByRole('columnheader', { name: 'Sábado' })).not.toBeInTheDocument()
   })
 
+  it('com #meu-horario, leva direto à grade da semana', async () => {
+    abrir(undefined, undefined, '/professor/turmas#meu-horario')
+
+    expect(await screen.findByRole('region', { name: 'Meu horário da semana' })).toHaveFocus()
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
+  })
+
   it('ver alunos lista quem está na turma', async () => {
     abrir()
 
@@ -120,6 +127,19 @@ describe('MinhasTurmas', () => {
     expect(await within(dialogo).findByText('Ana Lima')).toBeInTheDocument()
     expect(within(dialogo).getByText('Bruno Costa')).toBeInTheDocument()
     expect(within(dialogo).getByText('1 aluno ativo')).toBeInTheDocument()
+  })
+
+  it('na turma encerrada, o topo conta quem está na lista', async () => {
+    abrir(
+      undefined,
+      undefined,
+      undefined,
+      ALUNOS.map((a) => ({ ...a, situacao: 'CONCLUIDA' })),
+    )
+
+    await userEvent.click(await screen.findByRole('button', { name: /ver alunos/i }))
+
+    expect(await screen.findByText('2 alunos, nenhum com matrícula ativa')).toBeInTheDocument()
   })
 
   it('lançar notas abre as avaliações já na turma e na disciplina', async () => {

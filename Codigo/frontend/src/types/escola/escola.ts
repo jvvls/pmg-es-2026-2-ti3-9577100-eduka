@@ -113,7 +113,8 @@ export type EscolaUpdateRequest = {
   plano?: PlanoEscola
   ativo?: boolean
   fimVigencia?: string
-  limiteUsuarios?: number
+  /** Nulo volta a "sem limite"; ausente mantém o atual. */
+  limiteUsuarios?: number | null
   modulos?: ModuloEscola[]
 }
 

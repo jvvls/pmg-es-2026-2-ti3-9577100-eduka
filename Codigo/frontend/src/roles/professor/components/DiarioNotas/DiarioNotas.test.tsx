@@ -49,6 +49,39 @@ function abrir(notasPublicadas: boolean, notas: NotaDoAluno[] = [LUCAS]) {
 describe('DiarioNotas', () => {
   afterEach(() => vi.unstubAllGlobals())
 
+  it.each(['-5', '8,555', 'abc'])('nota "%s" mostra erro em vez de virar outro número', async (texto) => {
+    const { chamadas } = abrir(true)
+
+    await userEvent.type(screen.getByLabelText('Nota de Lucas Andrade'), texto)
+    await userEvent.click(screen.getByRole('button', { name: /lançar notas/i }))
+
+    expect(screen.getByLabelText('Nota de Lucas Andrade')).toHaveValue(texto)
+    expect(screen.getByText(/Nota inválida: use um número de 0 a 10/)).toBeInTheDocument()
+    expect(chamadas).toEqual([])
+  })
+
+  it('nota acima do máximo não ganha selo de aprovado', async () => {
+    abrir(true)
+    const nota = screen.getByLabelText('Nota de Lucas Andrade')
+
+    await userEvent.type(nota, '9')
+    expect(screen.getByText('Aprovado na avaliação')).toBeInTheDocument()
+
+    await userEvent.type(nota, '9')
+    expect(screen.queryByText('Aprovado na avaliação')).not.toBeInTheDocument()
+  })
+
+  it('turma encerrada: o resumo conta os alunos da lista', () => {
+    abrir(true, [
+      { ...LUCAS, situacaoMatricula: 'CONCLUIDA', valor: 8 },
+      { ...LUCAS, alunoId: 'aluno-2', alunoNome: 'Bia Reis', situacaoMatricula: 'CONCLUIDA' },
+    ])
+
+    const resumo = screen.getByRole('region', { name: 'Resumo das notas' })
+    expect(resumo).toHaveTextContent('1 de 2')
+    expect(resumo).toHaveTextContent('Nenhum aluno ativo')
+  })
+
   it('salvar rascunho grava sem publicar e avisa que o aluno ainda não vê', async () => {
     const { chamadas, onSalvo } = abrir(true)
 

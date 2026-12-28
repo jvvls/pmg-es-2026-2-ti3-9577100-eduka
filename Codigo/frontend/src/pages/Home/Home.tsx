@@ -1,12 +1,11 @@
-import { useEffect, useState, type FormEvent, type MouseEvent } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router'
 import iconeEduka from '../../assets/eduka-icone.svg'
 import { BotaoAjudaFlutuante } from '../../components/ajuda/BotaoAjudaFlutuante/BotaoAjudaFlutuante'
-import campo from '../../components/formulario/Campo/Campo.module.css'
-import { Button } from '../../components/ui/Button/Button'
 import { Icon } from '../../components/ui/Icon/Icon'
 import { EMAIL_SUPORTE } from '../../config/suporte'
 import { paths } from '../../routes/paths'
+import { FormularioDemonstracao } from './FormularioDemonstracao'
 import styles from './Home.module.css'
 
 const EMAIL_CONTATO = EMAIL_SUPORTE
@@ -235,15 +234,6 @@ export function Home() {
   const secaoAtiva = useSecaoAtiva(IDS_SECOES)
   const [menuAberto, setMenuAberto] = useState(false)
 
-  // Ainda não há backend para leads: abre o e-mail já preenchido.
-  function pedirDemonstracao(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault()
-    const dados = new FormData(evento.currentTarget)
-    const corpo = `Nome: ${dados.get('nome')}\nEscola: ${dados.get('escola')}\nContato: ${dados.get('contato')}`
-    window.location.href = `mailto:${EMAIL_CONTATO}?subject=${encodeURIComponent(
-      'Quero uma demonstração do Eduka',
-    )}&body=${encodeURIComponent(corpo)}`
-  }
 
   return (
     <div className={styles.page} onClick={irParaSecao}>
@@ -426,27 +416,7 @@ export function Home() {
               <li>Implantação acompanhada no primeiro mês</li>
             </ul>
           </div>
-          <form onSubmit={pedirDemonstracao}>
-            <label className={campo.field}>
-              <span className={campo.label}>Seu nome</span>
-              <input className={campo.control} name="nome" placeholder="Nome completo" autoComplete="name" required />
-            </label>
-            <label className={campo.field}>
-              <span className={campo.label}>Escola</span>
-              <input
-                className={campo.control}
-                name="escola"
-                placeholder="Nome da escola"
-                autoComplete="organization"
-                required
-              />
-            </label>
-            <label className={campo.field}>
-              <span className={campo.label}>E-mail ou telefone</span>
-              <input className={campo.control} name="contato" placeholder="Como podemos falar com você" required />
-            </label>
-            <Button type="submit">Quero uma demonstração</Button>
-          </form>
+          <FormularioDemonstracao />
         </section>
       </main>
 
