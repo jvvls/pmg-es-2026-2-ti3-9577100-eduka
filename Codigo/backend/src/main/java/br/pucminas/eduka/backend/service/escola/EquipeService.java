@@ -3,7 +3,6 @@ package br.pucminas.eduka.backend.service.escola;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -16,6 +15,7 @@ import br.pucminas.eduka.backend.domain.acesso.PerfilUsuario;
 import br.pucminas.eduka.backend.domain.acesso.Usuario;
 import br.pucminas.eduka.backend.domain.auditoria.EntidadeAuditada;
 import br.pucminas.eduka.backend.domain.auditoria.OperacaoAuditoria;
+import br.pucminas.eduka.backend.domain.comum.TextoComparavel;
 import br.pucminas.eduka.backend.domain.pessoas.PapelPessoa;
 import br.pucminas.eduka.backend.domain.pessoas.Pessoa;
 import br.pucminas.eduka.backend.domain.pessoas.PessoaPapel;
@@ -82,7 +82,7 @@ public class EquipeService {
      * Em ordem de nome.
      *
      * @param perfil nulo lista secretaria e financeiro
-     * @param nome   filtro parcial, sem diferenciar caixa; nulo ou vazio lista todos
+     * @param nome   filtro parcial, sem diferenciar caixa nem acento; nulo ou vazio lista todos
      * @param ativo  nulo lista ativos e inativos
      */
     public List<MembroEquipeResponse> listar(PerfilUsuario perfil, String nome, Boolean ativo) {
@@ -91,13 +91,11 @@ public class EquipeService {
         List<Usuario> usuarios = usuarioRepository.findAllByEscolaIdAndPerfilIn(escolaId, perfis);
         Map<UUID, Pessoa> pessoasPorId = pessoasDe(usuarios, escolaId);
 
-        String filtro = nome == null || nome.isBlank() ? null : nome.trim().toLowerCase(Locale.ROOT);
         return usuarios.stream()
                 .filter(usuario -> ativo == null || usuario.isAtivo() == ativo)
                 // Pessoa ausente (dado orfao) nao pode aparecer na listagem nem estourar NPE no filtro.
                 .filter(usuario -> pessoasPorId.containsKey(usuario.getPessoaId()))
-                .filter(usuario -> filtro == null || pessoasPorId.get(usuario.getPessoaId()).getNome()
-                        .toLowerCase(Locale.ROOT).contains(filtro))
+                .filter(usuario -> TextoComparavel.contem(pessoasPorId.get(usuario.getPessoaId()).getNome(), nome))
                 .map(usuario -> MembroEquipeResponse.deResumo(usuario, pessoasPorId.get(usuario.getPessoaId())))
                 .sorted(Comparator.comparing(MembroEquipeResponse::nome, String.CASE_INSENSITIVE_ORDER))
                 .toList();

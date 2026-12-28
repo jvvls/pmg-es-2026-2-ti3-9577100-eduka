@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -17,6 +16,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.pucminas.eduka.backend.domain.comum.TextoComparavel;
 import br.pucminas.eduka.backend.domain.financeiro.StatusCobranca;
 import br.pucminas.eduka.backend.domain.pessoas.Aluno;
 import br.pucminas.eduka.backend.domain.pessoas.AlunoResponsavel;
@@ -110,7 +110,7 @@ public class ResponsavelService {
     // Cadastro (/responsaveis)
     // ------------------------------------------------------------------
 
-    /** @param nome filtro parcial, sem diferenciar caixa; nulo ou vazio lista todos */
+    /** @param nome filtro parcial, sem diferenciar caixa nem acento; nulo ou vazio lista todos */
     @Transactional(readOnly = true)
     public List<CadastroResponsavelResponse> listar(String nome) {
         UUID escolaId = isolamentoEscola.escolaIdAtual();
@@ -118,10 +118,9 @@ public class ResponsavelService {
         Map<UUID, Pessoa> pessoasPorId = pessoasPorId(responsaveis.stream().map(Responsavel::getPessoaId).toList(),
                 escolaId);
 
-        String filtro = nome == null || nome.isBlank() ? null : nome.trim().toLowerCase(Locale.ROOT);
         return responsaveis.stream()
-                .filter(responsavel -> filtro == null || pessoasPorId.get(responsavel.getPessoaId()).getNome()
-                        .toLowerCase(Locale.ROOT).contains(filtro))
+                .filter(responsavel -> TextoComparavel.contem(pessoasPorId.get(responsavel.getPessoaId()).getNome(),
+                        nome))
                 .map(responsavel -> CadastroResponsavelResponse.deResumo(responsavel,
                         pessoasPorId.get(responsavel.getPessoaId()), List.of()))
                 .toList();

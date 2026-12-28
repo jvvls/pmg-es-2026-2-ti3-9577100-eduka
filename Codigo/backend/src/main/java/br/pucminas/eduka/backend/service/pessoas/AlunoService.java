@@ -7,8 +7,8 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -22,6 +22,7 @@ import br.pucminas.eduka.backend.domain.acesso.PerfilUsuario;
 import br.pucminas.eduka.backend.domain.acesso.Usuario;
 import br.pucminas.eduka.backend.domain.auditoria.EntidadeAuditada;
 import br.pucminas.eduka.backend.domain.auditoria.OperacaoAuditoria;
+import br.pucminas.eduka.backend.domain.comum.TextoComparavel;
 import br.pucminas.eduka.backend.domain.pessoas.Aluno;
 import br.pucminas.eduka.backend.domain.pessoas.PapelPessoa;
 import br.pucminas.eduka.backend.domain.pessoas.Pessoa;
@@ -40,6 +41,7 @@ import br.pucminas.eduka.backend.dto.pessoas.ResponsavelResponse;
 import br.pucminas.eduka.backend.dto.pessoas.ResumoAlunosResponse;
 import br.pucminas.eduka.backend.exception.comum.RecursoNaoEncontradoException;
 import br.pucminas.eduka.backend.exception.comum.RegistroEmUsoException;
+import br.pucminas.eduka.backend.exception.pessoas.CpfJaCadastradoException;
 import br.pucminas.eduka.backend.exception.pessoas.NumeroMatriculaJaCadastradoException;
 import br.pucminas.eduka.backend.repository.academico.MatriculaTurmaRepository;
 import br.pucminas.eduka.backend.repository.pessoas.AlunoRepository;
@@ -152,10 +154,9 @@ public class AlunoService {
         // Muitos alunos empatam no mesmo valor em aberto (zero): o nome desempata.
         Comparator<AlunoResponse> desempate = Comparator.comparing(AlunoResponse::nome, Paginacao.ORDEM_DE_NOME)
                 .thenComparing(AlunoResponse::id);
-        String termo = busca == null || busca.isBlank() ? null : busca.trim().toLowerCase(Locale.ROOT);
         List<AlunoResponse> ordenados = daEscola.stream()
-                .filter(aluno -> termo == null || aluno.nome().toLowerCase(Locale.ROOT).contains(termo)
-                        || (aluno.matricula() != null && aluno.matricula().toLowerCase(Locale.ROOT).contains(termo)))
+                .filter(aluno -> TextoComparavel.contem(aluno.nome(), busca)
+                        || TextoComparavel.contem(aluno.matricula(), busca))
                 .filter(aluno -> situacao == null || aluno.situacao() == situacao)
                 .filter(aluno -> filtroFinanceiro.vazio() || filtroFinanceiro.aceita(aluno.financeiro()))
                 .sorted(Ordenacao.emMemoria(campo, Ordenacao.ou(direcao, ordenarPor.padrao), desempate))
@@ -181,10 +182,8 @@ public class AlunoService {
                 .collect(Collectors.toMap(MatriculaTurmaRepository.Vigente::getAlunoId, Function.identity(),
                         (a, b) -> b.getStatus() == StatusMatricula.ATIVA ? b : a));
 
-        String filtro = nome == null || nome.isBlank() ? null : nome.trim().toLowerCase(Locale.ROOT);
         return alunos.stream()
-                .filter(aluno -> filtro == null
-                        || pessoasPorId.get(aluno.getPessoaId()).getNome().toLowerCase(Locale.ROOT).contains(filtro))
+                .filter(aluno -> TextoComparavel.contem(pessoasPorId.get(aluno.getPessoaId()).getNome(), nome))
                 .map(aluno -> resumo(aluno, pessoasPorId.get(aluno.getPessoaId()), vigentes.get(aluno.getId())))
                 .toList();
     }
@@ -238,8 +237,8 @@ public class AlunoService {
     /**
      * Cadastra o aluno (e, se informados, seus responsaveis) na escola do
      * usuario autenticado e cria o login dele. O request nao carrega escola:
-     * mesmo que carregasse, seria ignorado. E-mail ja usado como login barra
-     * o cadastro inteiro (409). Responsavel com CPF ja cadastrado na escola e
+     * mesmo que carregasse, seria ignorado. E-mail ja usado como login ou CPF
+     * de outro aluno da escola barra o cadastro inteiro (409). Responsavel com CPF ja cadastrado na escola e
      * reaproveitado (ver {@link ResponsavelService}).
      */
     @Transactional
@@ -249,6 +248,7 @@ public class AlunoService {
         if (alunoRepository.existsByEscolaIdAndMatricula(escolaId, request.matricula().trim())) {
             throw new NumeroMatriculaJaCadastradoException();
         }
+        exigirCpfLivre(request.cpf(), escolaId, null);
 
         Pessoa pessoaAluno = criarPessoa(escolaId, request.nome(), request.cpf(), request.dataNascimento(),
                 request.email() == null ? null : request.email().trim(), null, request.endereco());
@@ -286,6 +286,10 @@ public class AlunoService {
         String matricula = request.matricula().trim();
         if (alunoRepository.existsByEscolaIdAndMatriculaAndIdNot(escolaId, matricula, aluno.getId())) {
             throw new NumeroMatriculaJaCadastradoException();
+        }
+        // So quando muda: cadastro antigo com CPF repetido continua editavel nos outros campos.
+        if (!Objects.equals(request.cpf(), pessoa.getCpf())) {
+            exigirCpfLivre(request.cpf(), escolaId, aluno.getId());
         }
 
         EnderecoRequest endereco = request.endereco();
@@ -401,6 +405,25 @@ public class AlunoService {
                 .cep(endereco == null ? null : endereco.cep())
                 .ativo(true)
                 .build());
+    }
+
+    /**
+     * CPF cifrado com IV aleatorio nao pode ter UNIQUE no banco: decifra os
+     * alunos da escola e compara aqui, como no cadastro de professor. So
+     * entre alunos: o responsavel (ou professor) pode ser a mesma pessoa.
+     * {@code ignorarId} e o proprio aluno, na edicao.
+     */
+    private void exigirCpfLivre(String cpf, UUID escolaId, UUID ignorarId) {
+        List<UUID> pessoasDosOutros = alunoRepository.findAllByEscolaId(escolaId).stream()
+                .filter(aluno -> !aluno.getId().equals(ignorarId))
+                .map(Aluno::getPessoaId)
+                .toList();
+        boolean repetido = !pessoasDosOutros.isEmpty()
+                && pessoaRepository.findAllByIdInAndEscolaId(pessoasDosOutros, escolaId).stream()
+                        .anyMatch(pessoa -> cpf.equals(pessoa.getCpf()));
+        if (repetido) {
+            throw new CpfJaCadastradoException("Ja existe aluno com este CPF nesta escola");
+        }
     }
 
     private void validar(AlunoRequest request) {

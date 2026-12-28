@@ -3,7 +3,6 @@ package br.pucminas.eduka.backend.service.pessoas;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -20,6 +19,7 @@ import br.pucminas.eduka.backend.domain.acesso.PerfilUsuario;
 import br.pucminas.eduka.backend.domain.acesso.Usuario;
 import br.pucminas.eduka.backend.domain.auditoria.EntidadeAuditada;
 import br.pucminas.eduka.backend.domain.auditoria.OperacaoAuditoria;
+import br.pucminas.eduka.backend.domain.comum.TextoComparavel;
 import br.pucminas.eduka.backend.domain.pessoas.PapelPessoa;
 import br.pucminas.eduka.backend.domain.pessoas.Pessoa;
 import br.pucminas.eduka.backend.domain.pessoas.PessoaPapel;
@@ -115,7 +115,7 @@ public class ProfessorService {
     }
 
     /**
-     * @param nome  filtro parcial, sem diferenciar caixa; nulo ou vazio lista todos
+     * @param nome  filtro parcial, sem diferenciar caixa nem acento; nulo ou vazio lista todos
      * @param ativo nulo lista ativos e inativos
      */
     public List<ProfessorResponse> listar(String nome, Boolean ativo) {
@@ -132,11 +132,10 @@ public class ProfessorService {
                 .toList();
     }
 
-    /** O nome e comparado ja decifrado, sem diferenciar caixa. */
+    /** O nome e comparado ja decifrado, sem diferenciar caixa nem acento. */
     private static Predicate<ProfessorResponse> filtro(String nome, Boolean ativo) {
-        String termo = nome == null || nome.isBlank() ? null : nome.trim().toLowerCase(Locale.ROOT);
         return professor -> (ativo == null || professor.ativo() == ativo)
-                && (termo == null || professor.nome().toLowerCase(Locale.ROOT).contains(termo));
+                && TextoComparavel.contem(professor.nome(), nome);
     }
 
     /**

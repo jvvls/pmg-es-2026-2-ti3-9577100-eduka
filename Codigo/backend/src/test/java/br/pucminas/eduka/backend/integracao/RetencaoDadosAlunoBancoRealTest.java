@@ -33,8 +33,8 @@ class RetencaoDadosAlunoBancoRealTest extends BancoRealTest {
     private UUID escola;
     private UUID master;
 
-    private AlunoResponse alunoInativo(String nome) {
-        AlunoResponse aluno = alunoService.cadastrar(new AlunoRequest(nome, "52998224725",
+    private AlunoResponse alunoInativo(String nome, String cpf) {
+        AlunoResponse aluno = alunoService.cadastrar(new AlunoRequest(nome, cpf,
                 DadosDeTeste.unico() + "@aluno.com", LocalDate.of(2010, 3, 14), null, "M-" + DadosDeTeste.unico(),
                 "Feminino", List.of()));
         long turma = dados.turma(escola, "9" + DadosDeTeste.unico(), 30);
@@ -58,9 +58,9 @@ class RetencaoDadosAlunoBancoRealTest extends BancoRealTest {
         escola = dados.escola();
         master = dados.usuario(escola, "MASTER", "Marta Gestora");
         comoMaster();
-        AlunoResponse venceu = alunoInativo("Ana Souza");
-        AlunoResponse noPrazo = alunoInativo("Bia Lima");
-        AlunoResponse devendo = alunoInativo("Caio Dias");
+        AlunoResponse venceu = alunoInativo("Ana Souza", "52998224725");
+        AlunoResponse noPrazo = alunoInativo("Bia Lima", "11144477735");
+        AlunoResponse devendo = alunoInativo("Caio Dias", "39053344705");
         dados.cobranca(escola, devendo.id(), StatusCobranca.EM_ATRASO, LocalDate.of(2020, 9, 10));
         inativadoHa(venceu.id(), 6);
         inativadoHa(noPrazo.id(), 4);
@@ -98,7 +98,7 @@ class RetencaoDadosAlunoBancoRealTest extends BancoRealTest {
         escola = dados.escola();
         master = dados.usuario(escola, "MASTER", "Marta Gestora");
         comoMaster();
-        AlunoResponse aluno = alunoInativo("Dora Reis");
+        AlunoResponse aluno = alunoInativo("Dora Reis", "52998224725");
         inativadoHa(aluno.id(), 6);
 
         AlunoResponse reativado = alunoService.ativar(aluno.id());
