@@ -1,5 +1,6 @@
 import { paths } from '../routes/paths'
 import { gravarModulos, modulosDaSessao, tirarModulo } from './acesso/modulosSessao'
+import { plural } from '../utils/formatters'
 import { MODULOS_ESCOLA, ROTULOS_MODULO, type ModuloEscola } from '../types/escola/escola'
 
 // Em dev o Vite (5173) chama o backend direto na 8080, já liberada no CORS.
@@ -220,9 +221,9 @@ function mensagemDoCodigo(problema: Problema): string | null {
     return 'O serviço de pagamento não respondeu. Tente de novo em instantes.'
   }
   if (problema.codigo === 'LIMITE_USUARIOS_ATINGIDO') {
-    const limite = problema.limite === null ? 'usuários' : `${problema.limite.toLocaleString('pt-BR')} usuários`
+    const limite = problema.limite === null ? 'usuários ativos' : `${problema.limite.toLocaleString('pt-BR')} ${plural(problema.limite, 'usuário ativo', 'usuários ativos')}`
     return (
-      `A escola chegou ao limite de ${limite} ativos do plano. ` +
+      `A escola chegou ao limite de ${limite} do plano. ` +
       'Inative um acesso que não é mais usado ou fale com o suporte do Eduka para ampliar o limite.'
     )
   }

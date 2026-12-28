@@ -10,6 +10,7 @@ import { Alocacoes } from '../secretaria/pages/Alocacoes/Alocacoes'
 import { Alunos } from '../secretaria/pages/Alunos/Alunos'
 import { Matriculas } from '../secretaria/pages/Matriculas/Matriculas'
 import { Professores } from '../secretaria/pages/Professores/Professores'
+import { ExigeGestaoFinanceira } from './components/ExigeGestaoFinanceira/ExigeGestaoFinanceira'
 import { Equipe } from './pages/Equipe/Equipe'
 import { Inicio } from './pages/Inicio/Inicio'
 import { PlanoEFaturas } from './pages/PlanoEFaturas/PlanoEFaturas'
@@ -25,7 +26,6 @@ export const masterRoutes: RouteObject = {
   children: [
     { index: true, element: <Navigate to={paths.master.inicio} replace /> },
     { path: paths.master.inicio, element: <Inicio /> },
-    { path: paths.master.recebimentos, element: <Recebimentos /> },
     { path: paths.master.planoEFaturas, element: <PlanoEFaturas /> },
     { path: paths.master.equipe, element: <Equipe /> },
     { path: paths.master.atividades, element: <RegistroAtividades /> },
@@ -34,9 +34,15 @@ export const masterRoutes: RouteObject = {
     { path: paths.master.academico, element: <SecretariaDashboard /> },
     { path: paths.master.alocacoes, element: <Alocacoes /> },
     { path: paths.master.matriculas, element: <Matriculas /> },
-    { path: paths.master.cobrancas, element: <Cobrancas /> },
-    { path: paths.master.novaCobranca, element: <NovaCobranca /> },
-    { path: paths.master.despesas, element: <Despesas /> },
-    { path: paths.master.relatorios, element: <Relatorios /> },
+    {
+      element: <ExigeGestaoFinanceira />,
+      children: [
+        { path: paths.master.recebimentos, element: <Recebimentos /> },
+        { path: paths.master.cobrancas, element: <Cobrancas /> },
+        { path: paths.master.novaCobranca, element: <NovaCobranca /> },
+        { path: paths.master.despesas, element: <Despesas /> },
+        { path: paths.master.relatorios, element: <Relatorios /> },
+      ],
+    },
   ],
 }

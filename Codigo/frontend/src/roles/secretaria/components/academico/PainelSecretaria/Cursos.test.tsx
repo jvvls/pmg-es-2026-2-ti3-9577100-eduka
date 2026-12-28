@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../../../../services/api'
 import { Cursos } from './Cursos'
 import { cadastroDuplicado } from './erros'
+import { renderNaRota } from '../../../../../test/rota'
 
 describe('cadastro repetido', () => {
   it.each([
@@ -27,7 +28,7 @@ describe('cadastro repetido', () => {
     const onCadastrar = vi.fn(async () => {
       throw new ApiError(409, 'Conflito', 'Ja existe curso com este codigo nesta escola')
     })
-    render(<Cursos cursos={[]} onCadastrar={onCadastrar} onAtualizar={vi.fn()} onExcluir={vi.fn()} />)
+    renderNaRota(<Cursos cursos={[]} onCadastrar={onCadastrar} onAtualizar={vi.fn()} onExcluir={vi.fn()} />)
     await userEvent.click(screen.getAllByRole('button', { name: /novo curso/i })[0])
     await userEvent.type(screen.getByLabelText('Código'), 'EM')
     await userEvent.type(screen.getByLabelText(/Nome do curso/), 'Ensino Médio')

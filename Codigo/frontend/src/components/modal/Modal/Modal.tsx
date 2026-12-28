@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { Button } from '../../ui/Button/Button'
+import { useConfirmarSaida } from '../../../hooks/useConfirmarSaida'
 import { Icon } from '../../ui/Icon/Icon'
 import styles from './Modal.module.css'
 
@@ -67,6 +68,15 @@ export function Modal({
     }
   }, [ref])
 
+  // Ao salvar, o botão clicado trava e o navegador tira o foco dele. Se deu
+  // erro, o diálogo continua: o foco volta para onde estava, e não para a página.
+  const ultimoFoco = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    const dialog = ref.current
+    if (ocupado || !dialog || !ultimoFoco.current || dialog.contains(document.activeElement)) return
+    ultimoFoco.current.focus()
+  }, [ocupado, ref])
+
   function fechar() {
     if (ocupado) return
     if (alterado) setConfirmandoSaida(true)
@@ -99,6 +109,9 @@ export function Modal({
         ref={ref}
         className={`${styles.dialog} ${LARGURAS[tamanho]}`}
         aria-labelledby={tituloId}
+        onFocus={(e) => {
+          ultimoFoco.current = e.target
+        }}
         onKeyDown={(e) => {
           // Antes do navegador: em Escs seguidos, ele fecha sem perguntar, e até dois diálogos de uma vez.
           if (e.key !== 'Escape' || e.defaultPrevented) return
@@ -124,12 +137,25 @@ export function Modal({
           <div className={styles.conteudo}>{conteudo}</div>
         )}
       </dialog>
+      {alterado && !ocupado && <GuardaDeNavegacao />}
       {confirmandoSaida && (
         <ConfirmarSaida onContinuar={() => setConfirmandoSaida(false)} onSair={onFechar}>
           O que você preencheu ainda não foi salvo e será perdido.
         </ConfirmarSaida>
       )}
     </>
+  )
+}
+
+/** Diálogo com algo não salvo: o voltar do navegador e o fechar da aba também perguntam. */
+function GuardaDeNavegacao() {
+  const { setPendente, ...saida } = useConfirmarSaida()
+  useEffect(() => setPendente(true), [setPendente])
+  if (!saida.confirmando) return null
+  return (
+    <ConfirmarSaida onContinuar={saida.continuarEditando} onSair={saida.descartar}>
+      O que você preencheu ainda não foi salvo e será perdido.
+    </ConfirmarSaida>
   )
 }
 

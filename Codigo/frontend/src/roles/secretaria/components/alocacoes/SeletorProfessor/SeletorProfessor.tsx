@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Icon } from '../../../../../components/ui/Icon/Icon'
 import { POPOVER, usePopoverFlutuante } from '../../../../../hooks/usePopoverFlutuante'
+import { correspondeBusca } from '../../../../../utils/formatters'
 import styles from './SeletorProfessor.module.css'
 
 export type OpcaoProfessor = {
@@ -52,8 +53,7 @@ export function SeletorProfessor({
 
   const atual = professores.find((p) => p.id === valor) ?? null
   const comBusca = professores.length >= MINIMO_PARA_BUSCA
-  const termo = busca.trim().toLowerCase()
-  const visiveis = termo ? professores.filter((p) => p.nome.toLowerCase().includes(termo)) : professores
+  const visiveis = professores.filter((p) => correspondeBusca(busca, p.nome))
   // A última posição da lista é "deixar sem professor", quando há quem tirar.
   const total = visiveis.length + (atual ? 1 : 0)
 

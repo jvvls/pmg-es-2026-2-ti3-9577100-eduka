@@ -1,10 +1,10 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { problema, simularApi, type ChamadaApi, type RespostaApi } from '../../../../test/api'
 import type { MembroEquipe } from '../../../../types/escola/equipe'
 import { Equipe } from './Equipe'
+import { renderNaRota } from '../../../../test/rota'
 
 const PATRICIA: MembroEquipe = {
   id: 'sec-1',
@@ -32,11 +32,7 @@ const MARCOS: MembroEquipe = {
 
 function abrir(responder: (chamada: ChamadaApi) => RespostaApi | undefined) {
   const chamadas = simularApi(responder)
-  render(
-    <MemoryRouter>
-      <Equipe />
-    </MemoryRouter>,
-  )
+  renderNaRota(<Equipe />)
   return chamadas
 }
 

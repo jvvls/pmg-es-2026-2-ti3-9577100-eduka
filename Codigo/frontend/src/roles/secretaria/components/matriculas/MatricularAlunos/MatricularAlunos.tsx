@@ -1,13 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '../../../../../components/ui/Button/Button'
 import { CampoBusca } from '../../../../../components/ui/Filtros/Filtros'
 import { Paginacao } from '../../../../../components/ui/Paginacao/Paginacao'
 import { usePaginacao } from '../../../../../hooks/usePaginacao'
 import { mensagemErroMatricula } from '../../../../../services/academico/matriculaService'
 import type { TurmaAcademica } from '../../../../../types/academico/academico'
-import type { AlunoDaLista, AlunoResumo } from '../../../../../types/pessoas/aluno'
+import type { AlunoDaLista } from '../../../../../types/pessoas/aluno'
 import type { Matricula, MatriculaRequest } from '../../../../../types/academico/matricula'
-import { plural } from '../../../../../utils/formatters'
+import { correspondeBusca, plural } from '../../../../../utils/formatters'
 import { Dica } from '../../../../../components/ui/Dica/Dica'
 import styles from './MatricularAlunos.module.css'
 
@@ -27,12 +27,8 @@ type MatricularAlunosProps = {
   /** Matricula um aluno; deve lançar ApiError em caso de falha. */
   onMatricular: (dados: MatriculaRequest) => Promise<Matricula>
   onConcluido: (resultado: ResultadoMatriculas) => void
-}
-
-function corresponde(aluno: AlunoResumo, busca: string): boolean {
-  const termo = busca.trim().toLowerCase()
-  if (!termo) return true
-  return aluno.nome.toLowerCase().includes(termo) || aluno.matricula.toLowerCase().includes(termo)
+  /** Avisa se há aluno marcado e ainda não confirmado, para a tela não descartar sem perguntar. */
+  onPendente: (pendente: boolean) => void
 }
 
 /**
@@ -49,10 +45,15 @@ export function MatricularAlunos({
   vagasLivres,
   onMatricular,
   onConcluido,
+  onPendente,
 }: MatricularAlunosProps) {
   const [busca, setBusca] = useState('')
   const [selecionados, setSelecionados] = useState<string[]>([])
   const [enviando, setEnviando] = useState(false)
+
+  const pendente = selecionados.length > 0
+  useEffect(() => onPendente(pendente), [pendente, onPendente])
+  useEffect(() => () => onPendente(false), [onPendente])
 
   const naTurma = new Set(matriculasDaTurma.map((m) => m.alunoId))
   // De onde o aluno vem: a turma ativa dele em outro lugar, se houver.
@@ -65,7 +66,7 @@ export function MatricularAlunos({
   const disponiveis = alunos
     .filter((a) => !naTurma.has(a.id) && a.situacao !== 'ANONIMIZADO' && a.situacao !== 'INATIVO')
     .sort((a, b) => Number(a.situacao !== 'SEM_TURMA') - Number(b.situacao !== 'SEM_TURMA'))
-  const visiveis = disponiveis.filter((a) => corresponde(a, busca))
+  const visiveis = disponiveis.filter((a) => correspondeBusca(busca, a.nome, a.matricula))
   const { paginacao, topo } = usePaginacao<AlunoDaLista, HTMLDivElement>(visiveis, { reiniciarCom: busca })
   const limiteAtingido = selecionados.length >= vagasLivres
   const podeMatricular = turma.ativa && vagasLivres > 0

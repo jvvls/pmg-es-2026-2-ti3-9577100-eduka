@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../../../../services/api'
 import { AlunoModal } from './AlunoModal'
+import { renderNaRota } from '../../../../../test/rota'
 
 describe('AlunoModal: dado repetido', () => {
   it.each([
@@ -13,7 +14,7 @@ describe('AlunoModal: dado repetido', () => {
     const onSalvar = vi.fn(async () => {
       throw new ApiError(409, 'Conflito', detalhe)
     })
-    render(<AlunoModal onFechar={vi.fn()} onSalvar={onSalvar} onSalvo={vi.fn()} />)
+    renderNaRota(<AlunoModal onFechar={vi.fn()} onSalvar={onSalvar} onSalvo={vi.fn()} />)
     await userEvent.type(screen.getByLabelText(/^Nome completo/), 'Ana Souza')
     await userEvent.type(screen.getByLabelText(/^Matrícula/), '2026001')
     await userEvent.type(screen.getByLabelText(/^CPF/), '52998224725')

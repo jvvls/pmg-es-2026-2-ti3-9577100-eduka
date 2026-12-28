@@ -89,6 +89,14 @@ describe('erros de módulo e de limite na API', () => {
     window.removeEventListener(EVENTO_MODULO_NAO_CONTRATADO, ouvinte)
   })
 
+  it('limite de um usuário fica no singular', async () => {
+    simularApi(() => ({ status: 409, corpo: { status: 409, codigo: 'LIMITE_USUARIOS_ATINGIDO', limite: 1 } }))
+
+    const erro = await apiRequest('/alunos', { method: 'POST', body: '{}' }).catch((e: unknown) => e)
+
+    expect((erro as ApiError).message).toMatch(/limite de 1 usuário ativo do plano/)
+  })
+
   it('limite de usuários cita o número do plano', async () => {
     simularApi(() => ({ status: 409, corpo: { status: 409, codigo: 'LIMITE_USUARIOS_ATINGIDO', limite: 1500 } }))
 

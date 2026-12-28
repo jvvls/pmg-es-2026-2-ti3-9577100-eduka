@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { POPOVER, usePopoverFlutuante } from '../../../hooks/usePopoverFlutuante'
+import { paraBusca } from '../../../utils/formatters'
 import { Icon } from '../../ui/Icon/Icon'
 import styles from './Select.module.css'
 
@@ -118,9 +119,9 @@ export function Select<T extends string>({
   /** Digitar letras pula para a primeira opção que começa com elas. */
   function buscarPorTexto(tecla: string): number | null {
     window.clearTimeout(busca.current.timer)
-    busca.current.texto += tecla.toLowerCase()
+    busca.current.texto += tecla
     busca.current.timer = window.setTimeout(() => (busca.current.texto = ''), 500)
-    const indice = opcoes.findIndex((o) => o.rotulo.toLowerCase().startsWith(busca.current.texto))
+    const indice = opcoes.findIndex((o) => paraBusca(o.rotulo).startsWith(paraBusca(busca.current.texto)))
     return indice >= 0 ? indice : null
   }
 

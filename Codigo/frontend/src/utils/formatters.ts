@@ -113,6 +113,12 @@ export function paraBusca(texto: string): string {
     .trim()
 }
 
+/** Se algum dos textos contém o que foi digitado na busca, sem ligar para acento nem maiúscula; busca vazia, todos. */
+export function correspondeBusca(busca: string, ...textos: (string | null | undefined)[]): boolean {
+  const termo = paraBusca(busca)
+  return !termo || textos.some((texto) => texto && paraBusca(texto).includes(termo))
+}
+
 /** Máscara de CPF: "12345678909" -> "123.456.789-09". */
 export function mascararCpf(valor: string): string {
   return somenteDigitos(valor)

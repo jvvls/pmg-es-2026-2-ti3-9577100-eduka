@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router'
+import { logarComo } from '../../../../test/sessao'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { escolherDia } from '../../../../test/calendario'
 import { problema, simularApi, type ChamadaApi, type RespostaApi } from '../../../../test/api'
@@ -152,6 +153,21 @@ describe('EditarEscola', () => {
     expect(screen.getByText('Telefone incompleto.')).toBeInTheDocument()
     expect(campo(/Razão social/)).toHaveFocus()
     expect(chamadas.some((c) => c.metodo === 'PUT')).toBe(false)
+  })
+
+  it('Cancelar com alteração pergunta antes; sem alteração, sai direto', async () => {
+    logarComo('SUPER_ADMIN')
+    abrir()
+    await userEvent.type(await screen.findByDisplayValue('Colégio Ipê Amarelo'), ' X')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Continuar editando' }))
+    expect(screen.getByDisplayValue('Colégio Ipê Amarelo X')).toBeInTheDocument()
+
+    await userEvent.type(screen.getByDisplayValue('Colégio Ipê Amarelo X'), '{Backspace}{Backspace}')
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Salvar alterações' })).not.toBeInTheDocument())
+    localStorage.clear()
   })
 
   it('limite de usuários vazio volta a "sem limite"', async () => {

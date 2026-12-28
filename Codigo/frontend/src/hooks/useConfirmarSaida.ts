@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useBlocker } from 'react-router'
 import { obterToken } from '../services/acesso/authService'
 
@@ -7,14 +7,22 @@ import { obterToken } from '../services/acesso/authService'
  * fechar a aba e nas trocas dentro da própria tela (passadas por `trocar`).
  */
 export function useConfirmarSaida() {
-  const [pendente, setPendente] = useState(false)
-  // Vale na hora, sem esperar o próximo render (ver liberar).
-  const salvo = useRef(false)
+  const [pendente, setEstado] = useState(false)
+  // O bloqueio lê daqui: vale na hora, sem esperar o próximo render.
+  const pendenteAgora = useRef(false)
+  const setPendente = useCallback((novo: boolean) => {
+    pendenteAgora.current = novo
+    setEstado(novo)
+  }, [])
   // O "Sair" da conta já apagou a sessão antes de navegar: esse não é
   // bloqueado, ou "Continuar editando" deixaria a tela sem sessão.
   const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      pendente && !salvo.current && obterToken() !== null && currentLocation.pathname !== nextLocation.pathname,
+    ({ currentLocation, nextLocation, historyAction }) =>
+      pendenteAgora.current &&
+      obterToken() !== null &&
+      (currentLocation.pathname !== nextLocation.pathname ||
+        // O voltar para a mesma tela com outra turma ou outro dia na URL também descarta.
+        (historyAction === 'POP' && currentLocation.search !== nextLocation.search)),
   )
   const [aoDescartar, setAoDescartar] = useState<(() => void) | null>(null)
 
@@ -35,7 +43,7 @@ export function useConfirmarSaida() {
 
   /** Já foi salvo: a navegação logo em seguida não pergunta nada. */
   function liberar() {
-    salvo.current = true
+    pendenteAgora.current = false
   }
 
   function descartar() {

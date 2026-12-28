@@ -19,12 +19,6 @@
   min-width: 0;
 }
 
-.avisoSaida {
-  color: var(--color-text-muted);
-  font-size: var(--texto-md);
-  line-height: 1.5;
-}
-
 @media (max-width: 1180px) {
   .colunas {
     grid-template-columns: minmax(0, 1fr);

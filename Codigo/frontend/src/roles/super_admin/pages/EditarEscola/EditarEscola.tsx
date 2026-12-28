@@ -13,6 +13,9 @@ import {
 import estilosFormulario from '../../../../components/formulario/Formulario/Formulario.module.css'
 import { Select } from '../../../../components/formulario/Select/Select'
 import { Switch } from '../../../../components/ui/Switch/Switch'
+import { ConfirmarSaida } from '../../../../components/modal/Modal/Modal'
+import { useAlterado } from '../../../../hooks/useAlterado'
+import { useConfirmarSaida } from '../../../../hooks/useConfirmarSaida'
 import { paths } from '../../../../routes/paths'
 import { ApiError } from '../../../../services/api'
 import { atualizarEscola, buscarEscola } from '../../../../services/escola/escolaService'
@@ -217,6 +220,9 @@ function FormularioEdicao({ escola, onCancelar, onSalva }: FormularioEdicaoProps
   const [erros, setErros] = useState<Erros>({})
   const [erroEnvio, setErroEnvio] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
+  const { setPendente, ...saida } = useConfirmarSaida()
+  const alterado = useAlterado(campos)
+  useEffect(() => setPendente(alterado), [alterado, setPendente])
 
   function alterar<K extends keyof Campos>(campo: K, valor: Campos[K]) {
     setCampos((atuais) => ({ ...atuais, [campo]: valor }))
@@ -248,7 +254,9 @@ function FormularioEdicao({ escola, onCancelar, onSalva }: FormularioEdicaoProps
 
     setSalvando(true)
     try {
-      onSalva(await atualizarEscola(escola.id, paraRequest(campos)))
+      const salva = await atualizarEscola(escola.id, paraRequest(campos))
+      saida.liberar()
+      onSalva(salva)
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
         setErros({ cnpj: 'Já existe outra escola cadastrada com este CNPJ.' })
@@ -412,6 +420,11 @@ function FormularioEdicao({ escola, onCancelar, onSalva }: FormularioEdicaoProps
           {salvando ? 'Salvando…' : 'Salvar alterações'}
         </Button>
       </AcoesFormulario>
+      {saida.confirmando && (
+        <ConfirmarSaida onContinuar={saida.continuarEditando} onSair={saida.descartar}>
+          As alterações da escola ainda não foram salvas e serão perdidas.
+        </ConfirmarSaida>
+      )}
     </form>
   )
 }

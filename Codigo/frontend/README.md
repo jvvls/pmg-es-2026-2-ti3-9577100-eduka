@@ -18,7 +18,9 @@ npm run preview  # serve o build localmente
 
 Os testes de tela ficam ao lado do componente (`Componente.test.tsx`) e rodam no jsdom, sem
 navegador nem backend. `simularApi` (em `src/test/api.ts`) troca só o `fetch`: a tela passa pelo
-`apiRequest` de verdade, inclusive o `ProblemDetail` com `codigo` que vira `ApiError`. Para as
+`apiRequest` de verdade, inclusive o `ProblemDetail` com `codigo` que vira `ApiError`. Tela que pergunta
+antes de sair, ou com formulário em diálogo, monta com `renderNaRota` (em `src/test/rota.tsx`): o
+`useBlocker` não funciona dentro de `<MemoryRouter>`. Para as
 telas que consultam o backend em intervalos (a espera do PIX), use os timers falsos do Vitest
 (`vi.useFakeTimers({ shouldAdvanceTime: true })`) e avance o relógio, como em
 `ModalPagamentoFatura.test.tsx`.
@@ -125,7 +127,10 @@ Lista pequena que a tela precisa inteira (as matrículas de uma turma, as fatura
 Plano e faturas) é carregada uma vez e paginada no front com `usePaginacao`, passando
 `reiniciarCom` com a busca e o filtro para voltar à primeira página quando eles mudam.
 
-Não use `window.alert` nem `window.confirm`: avisos e confirmações são diálogos com `Modal`.
+Busca feita no frontend usa `correspondeBusca` (`utils/formatters.ts`), que ignora acento e maiúscula.
+
+Não use `window.alert` nem `window.confirm`: avisos e confirmações são diálogos com `Modal`. Tela com
+algo digitado e não salvo usa `useConfirmarSaida` com `ConfirmarSaida`; em diálogo, basta o `alterado`.
 
 ## Comunicação com a API
 

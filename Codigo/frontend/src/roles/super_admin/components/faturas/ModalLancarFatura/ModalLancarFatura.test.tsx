@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ModalLancarFatura } from './ModalLancarFatura'
+import { renderNaRota } from '../../../../../test/rota'
 
 describe('ModalLancarFatura', () => {
   afterEach(() => vi.useRealTimers())
@@ -10,7 +11,7 @@ describe('ModalLancarFatura', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-11-15T15:00:00Z'))
     const onLancar = vi.fn().mockResolvedValue(undefined)
-    render(<ModalLancarFatura escolaNome="Colégio Ipê" onFechar={vi.fn()} onLancar={onLancar} />)
+    renderNaRota(<ModalLancarFatura escolaNome="Colégio Ipê" onFechar={vi.fn()} onLancar={onLancar} />)
 
     await userEvent.click(screen.getByRole('combobox', { name: /competência/i }))
     // 12 meses para trás e 12 para a frente; sem escolha, abre destacando o atual.
@@ -36,7 +37,7 @@ describe('ModalLancarFatura', () => {
 
   it('sem a competência, não lança e mostra o erro no campo', async () => {
     const onLancar = vi.fn()
-    render(<ModalLancarFatura escolaNome="Colégio Ipê" onFechar={vi.fn()} onLancar={onLancar} />)
+    renderNaRota(<ModalLancarFatura escolaNome="Colégio Ipê" onFechar={vi.fn()} onLancar={onLancar} />)
 
     await userEvent.click(screen.getByRole('button', { name: 'Lançar fatura' }))
 

@@ -214,6 +214,13 @@ describe('Início do aluno', () => {
     expect(await screen.findByText('Tela do boletim')).toBeInTheDocument()
   })
 
+  it('com a matrícula trancada, diz isso em vez de pedir para esperar a matrícula', async () => {
+    abrir({ boletim: BOLETIM.map((t) => ({ ...t, situacaoMatricula: 'TRANCADA' as const })) })
+
+    expect(await screen.findByText(/^Sua matrícula na turma .+ está trancada\.$/)).toBeInTheDocument()
+    expect(screen.queryByText(/ainda não está cursando/)).not.toBeInTheDocument()
+  })
+
   it('sem turma ativa, avisa em vez de mostrar média zerada', async () => {
     abrir({ boletim: [] })
 

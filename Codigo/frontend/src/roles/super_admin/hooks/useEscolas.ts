@@ -21,6 +21,8 @@ export function useEscolas() {
   // O uso vem à parte: a lista de escolas não espera por ele, e se ele falhar a lista aparece igual.
   const [uso, setUso] = useState<Record<string, UsoEscola>>({})
   const [erroUso, setErroUso] = useState<string | null>(null)
+  // Lê só o uso de novo, sem a lista piscar (depois de um cadastro).
+  const [versaoUso, setVersaoUso] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -35,7 +37,7 @@ export function useEscolas() {
         setErroUso(e instanceof ApiError ? e.message : 'Erro inesperado ao carregar o uso das escolas.')
       })
     return () => controller.abort()
-  }, [versao])
+  }, [versao, versaoUso])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -72,6 +74,7 @@ export function useEscolas() {
   const cadastrar = useCallback(async (dados: EscolaRequest) => {
     const criada = await cadastrarEscola(dados)
     setEscolas((atuais) => [criada, ...atuais])
+    setVersaoUso((v) => v + 1)
     return criada
   }, [])
 

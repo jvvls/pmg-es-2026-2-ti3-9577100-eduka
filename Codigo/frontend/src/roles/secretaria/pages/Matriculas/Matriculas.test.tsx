@@ -1,6 +1,5 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { cortarPagina, parametros, simularApi, type ChamadaApi } from '../../../../test/api'
 import type { TurmaAcademica } from '../../../../types/academico/academico'
@@ -8,6 +7,8 @@ import type { AlunoDaLista } from '../../../../types/pessoas/aluno'
 import type { DashboardSecretaria } from '../../../../types/dashboard/dashboard'
 import type { Matricula, ResumoMatriculas, StatusMatricula } from '../../../../types/academico/matricula'
 import { Matriculas } from './Matriculas'
+import { logarComo } from '../../../../test/sessao'
+import { renderNaRota } from '../../../../test/rota'
 
 function turma(id: number, nome: string, vagas: number, matriculasAtivas: number): TurmaAcademica {
   return {
@@ -114,11 +115,7 @@ function abrir(): ChamadaApi[] {
       matricula('m-velha', 'ana', 'Ana Souza', 3, '3C'),
     ],
   )
-  render(
-    <MemoryRouter>
-      <Matriculas />
-    </MemoryRouter>,
-  )
+  renderNaRota(<Matriculas />)
   return chamadas
 }
 
@@ -157,11 +154,7 @@ describe('Matriculas', () => {
       matricula('m-ana', 'ana', 'Ana Souza', 1, '1A'),
       { ...matricula('m-bia', 'bia', 'Bia Lima', 1, '1A'), status: 'TRANCADA' },
     ])
-    render(
-      <MemoryRouter>
-        <Matriculas />
-      </MemoryRouter>,
-    )
+    renderNaRota(<Matriculas />)
 
     const tabela = await screen.findByRole('table')
     await within(tabela).findByText('Bia Lima')
@@ -208,11 +201,7 @@ describe('Matriculas', () => {
       turmaNome: null,
     }))
     simularMatriculas([turma(2, '2B', 30, 0)], muitos, [])
-    render(
-      <MemoryRouter>
-        <Matriculas />
-      </MemoryRouter>,
-    )
+    renderNaRota(<Matriculas />)
 
     await userEvent.click(await screen.findByRole('tab', { name: /matricular alunos/i }))
     const lista = await screen.findByRole('list', { name: /podem entrar/ })
@@ -224,6 +213,30 @@ describe('Matriculas', () => {
     await userEvent.click(screen.getAllByRole('button', { name: 'Matricular' })[0])
 
     expect(screen.getByText(/2 alunos selecionados/)).toBeInTheDocument()
+  })
+
+  it('aluno marcado e não confirmado: trocar de aba, de turma ou de tela pergunta antes', async () => {
+    logarComo('SECRETARIA')
+    abrir()
+    await userEvent.click(await screen.findByRole('button', { name: /2B/ }))
+    await userEvent.click(screen.getByRole('tab', { name: /matricular alunos/i }))
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Matricular' }))[0])
+
+    for (const sair of [
+      screen.getByRole('tab', { name: /alunos da turma/i }),
+      screen.getByRole('button', { name: /1A/ }),
+      screen.getByRole('link', { name: 'Início' }),
+    ]) {
+      await userEvent.click(sair)
+      const pergunta = await screen.findByRole('dialog', { name: 'Sair sem salvar?' })
+      await userEvent.click(within(pergunta).getByRole('button', { name: 'Continuar editando' }))
+      expect(screen.getByText(/1 aluno selecionado/)).toBeInTheDocument()
+    }
+
+    await userEvent.click(screen.getByRole('tab', { name: /alunos da turma/i }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Sair sem salvar' }))
+    expect(screen.getByRole('tab', { name: /alunos da turma/i })).toHaveAttribute('aria-selected', 'true')
+    localStorage.clear()
   })
 
   it('matricular põe o aluno na lista da turma e relê as contagens', async () => {

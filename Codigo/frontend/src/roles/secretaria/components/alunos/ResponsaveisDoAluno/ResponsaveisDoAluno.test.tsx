@@ -1,10 +1,11 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { problema, simularApi, type ChamadaApi, type RespostaApi } from '../../../../../test/api'
 import type { Aluno, Responsavel } from '../../../../../types/pessoas/aluno'
 import { AlunoModal } from '../AlunoModal/AlunoModal'
 import { ResponsaveisDoAluno } from './ResponsaveisDoAluno'
+import { renderNaRota } from '../../../../../test/rota'
 
 const CPF = '52998224725'
 const CPF_MASCARADO = '529.982.247-25'
@@ -41,7 +42,7 @@ async function preencherNovo(cpf?: string) {
 describe('ResponsaveisDoAluno', () => {
   it('mostra quem é o financeiro', async () => {
     backend([MARTA, JOAO])
-    render(<ResponsaveisDoAluno alunoId="ana" />)
+    renderNaRota(<ResponsaveisDoAluno alunoId="ana" />)
 
     const marta = (await screen.findByText('Marta')).closest('li') as HTMLElement
     expect(within(marta).getByText('Responsável financeiro')).toBeInTheDocument()
@@ -52,14 +53,14 @@ describe('ResponsaveisDoAluno', () => {
 
   it('avisa que, sem financeiro, as cobranças saem em nome do aluno', async () => {
     backend([JOAO])
-    render(<ResponsaveisDoAluno alunoId="ana" />)
+    renderNaRota(<ResponsaveisDoAluno alunoId="ana" />)
 
     expect(await screen.findByText(/as cobranças saem em nome do aluno/)).toBeInTheDocument()
   })
 
   it('não inclui financeiro sem CPF', async () => {
     const chamadas = backend([])
-    render(<ResponsaveisDoAluno alunoId="ana" />)
+    renderNaRota(<ResponsaveisDoAluno alunoId="ana" />)
 
     await preencherNovo()
     await userEvent.click(screen.getByRole('switch'))
@@ -76,7 +77,7 @@ describe('ResponsaveisDoAluno', () => {
       lista.push({ ...MARTA, nome: 'Lucia' })
       return { status: 201, corpo: lista[0] }
     })
-    render(<ResponsaveisDoAluno alunoId="ana" />)
+    renderNaRota(<ResponsaveisDoAluno alunoId="ana" />)
 
     await preencherNovo(CPF)
     await userEvent.click(screen.getByRole('switch'))
@@ -93,7 +94,7 @@ describe('ResponsaveisDoAluno', () => {
   it('Enter nos campos salva o responsável, não o formulário do aluno', async () => {
     const aoEnviar = vi.fn((e: React.FormEvent) => e.preventDefault())
     const chamadas = backend([], ({ metodo }) => (metodo === 'POST' ? { status: 201, corpo: JOAO } : undefined))
-    render(
+    renderNaRota(
       <form onSubmit={aoEnviar}>
         <ResponsaveisDoAluno alunoId="ana" />
       </form>,
@@ -115,7 +116,7 @@ describe('ResponsaveisDoAluno', () => {
       if (metodo === 'PUT') return { corpo: JOAO }
       return undefined
     })
-    render(<ResponsaveisDoAluno alunoId="ana" />)
+    renderNaRota(<ResponsaveisDoAluno alunoId="ana" />)
 
     await userEvent.click(await screen.findByRole('button', { name: 'Editar João' }))
     expect(await screen.findByDisplayValue(CPF_MASCARADO)).toBeInTheDocument()
@@ -135,7 +136,7 @@ describe('ResponsaveisDoAluno', () => {
     const chamadas = backend([MARTA], ({ metodo }) =>
       metodo === 'DELETE' ? problema(409, 'ERRO', 'Responsavel tem cobrancas') : undefined,
     )
-    render(<ResponsaveisDoAluno alunoId="ana" />)
+    renderNaRota(<ResponsaveisDoAluno alunoId="ana" />)
 
     await userEvent.click(await screen.findByRole('button', { name: 'Desvincular Marta' }))
     expect(screen.getByRole('alert')).toHaveTextContent('próximas cobranças saem em nome do aluno')
@@ -163,7 +164,7 @@ describe('AlunoModal', () => {
 
   it('no cadastro, envia o financeiro e só um fica marcado', async () => {
     const onSalvar = vi.fn(async () => salvo)
-    render(<AlunoModal onFechar={vi.fn()} onSalvar={onSalvar} onSalvo={vi.fn()} />)
+    renderNaRota(<AlunoModal onFechar={vi.fn()} onSalvar={onSalvar} onSalvo={vi.fn()} />)
 
     await userEvent.type(screen.getByRole('textbox', { name: /^Nome completo/ }), 'Ana')
     await userEvent.type(screen.getByRole('textbox', { name: /^Matrícula/ }), '2026001')
@@ -204,7 +205,7 @@ describe('AlunoModal', () => {
 
   it('na edição, os responsáveis podem ser alterados', async () => {
     backend([MARTA], ({ caminho }) => (caminho === '/alunos/ana' ? { corpo: salvo } : undefined))
-    render(<AlunoModal alunoId="ana" onFechar={vi.fn()} onSalvar={vi.fn()} onSalvo={vi.fn()} />)
+    renderNaRota(<AlunoModal alunoId="ana" onFechar={vi.fn()} onSalvar={vi.fn()} onSalvo={vi.fn()} />)
 
     expect(await screen.findByRole('button', { name: 'Editar Marta' })).toBeInTheDocument()
     expect(screen.queryByText(/ainda não podem ser alterados/)).not.toBeInTheDocument()

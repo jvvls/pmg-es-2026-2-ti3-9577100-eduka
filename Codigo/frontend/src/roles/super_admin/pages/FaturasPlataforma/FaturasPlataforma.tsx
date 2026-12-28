@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ModalComprovante } from '../../../../components/financeiro/Comprovante/ModalComprovante'
 import { ConfirmarExclusao } from '../../../../components/modal/ConfirmarExclusao/ConfirmarExclusao'
 import { EstadoDashboard } from '../../../../components/layout/Dashboard/Dashboard'
@@ -6,6 +6,8 @@ import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../components/ui/Button/Button'
 import { Opcoes } from '../../../../components/ui/Filtros/Filtros'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
+import { ConfirmarSaida } from '../../../../components/modal/Modal/Modal'
+import { useConfirmarSaida } from '../../../../hooks/useConfirmarSaida'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
 import { ApiError } from '../../../../services/api'
 import { listarEscolas } from '../../../../services/escola/escolaService'
@@ -19,7 +21,7 @@ import type { Escola } from '../../../../types/escola/escola'
 import type { FaturaPlataforma, StatusFatura } from '../../../../types/escola/faturaPlataforma'
 import { formatarMoeda, hojeIso, plural } from '../../../../utils/formatters'
 import { FormLancarFatura } from '../../components/faturas/FormLancarFatura/FormLancarFatura'
-import { nomeDoMes } from '../../components/faturas/FormLancarFatura/regrasFatura'
+import { FATURA_VAZIA, nomeDoMes } from '../../components/faturas/FormLancarFatura/regrasFatura'
 import { TabelaFaturasPlataforma } from '../../components/faturas/TabelaFaturasPlataforma/TabelaFaturasPlataforma'
 import { SuperAdminLayout } from '../../layouts/SuperAdminLayout'
 import styles from './FaturasPlataforma.module.css'
@@ -82,6 +84,11 @@ export function FaturasPlataforma() {
   const [cancelando, setCancelando] = useState<FaturaPlataforma | null>(null)
   const [comprovanteDe, setComprovanteDe] = useState<FaturaPlataforma | null>(null)
   const [sucesso, setSucesso] = useState<string | null>(null)
+  const [novaFatura, setNovaFatura] = useState(FATURA_VAZIA)
+
+  const { setPendente, ...saida } = useConfirmarSaida()
+  const preenchida = Object.values(novaFatura).some((valor) => valor !== '')
+  useEffect(() => setPendente(preenchida), [preenchida, setPendente])
 
   const buscarComprovante = useCallback(
     () => buscarComprovanteDaFatura(comprovanteDe?.escolaId ?? '', comprovanteDe?.id ?? ''),
@@ -138,6 +145,8 @@ export function FaturasPlataforma() {
           <FormLancarFatura
             escolas={escolas}
             faturas={faturas}
+            campos={novaFatura}
+            setCampos={setNovaFatura}
             onLancar={async (escolaId, dados) => {
               setSucesso(null)
               const lancada = await lancarFatura(escolaId, dados)
@@ -158,6 +167,12 @@ export function FaturasPlataforma() {
           </FormLancarFatura>
         </div>
         </>
+      )}
+
+      {saida.confirmando && (
+        <ConfirmarSaida onContinuar={saida.continuarEditando} onSair={saida.descartar}>
+          A fatura preenchida ainda não foi lançada e será perdida.
+        </ConfirmarSaida>
       )}
 
       {cancelando && (

@@ -5,7 +5,7 @@ import { Atalhos, Colunas, EstadoDashboard, Painel, PainelVazio } from '../../..
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
 import { paths, type EstadoNovaAvaliacao } from '../../../../routes/paths'
-import { temModulo } from '../../../../services/acesso/modulosSessao'
+import { useModulos } from '../../../../services/acesso/modulosSessao'
 import { obterDashboardProfessor } from '../../../../services/portal/portalProfessorService'
 import type { AulaDaSemana, AvaliacaoResumo, DashboardProfessor } from '../../../../types/dashboard/dashboard'
 import { ROTULOS_TIPO_AVALIACAO } from '../../../../types/portal/portalAluno'
@@ -40,7 +40,7 @@ function Resumo({ dados }: { dados: DashboardProfessor }) {
   const hoje = hojeIso()
   const aulasHoje = aulasDaSemana.filter((a) => a.data === hoje).length
   // Sem o controle de frequência contratado, não há chamada a fazer.
-  const comChamada = temModulo('CONTROLE_FREQUENCIA')
+  const comChamada = useModulos()('CONTROLE_FREQUENCIA')
   const chamadasPendentes = comChamada ? aulasDaSemana.filter((a) => chamadaPendente(a, hoje)).length : 0
 
   function fazerChamada(aula: AulaDaSemana) {

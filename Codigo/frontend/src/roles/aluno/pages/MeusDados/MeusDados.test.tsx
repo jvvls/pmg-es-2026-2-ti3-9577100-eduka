@@ -1,12 +1,12 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { problema, simularApi, type RespostaApi } from '../../../../test/api'
 import type { Aluno } from '../../../../types/pessoas/aluno'
 import type { SolicitacaoCorrecao } from '../../../../types/pessoas/solicitacaoCorrecao'
 import type { TurmaDoAluno } from '../../../../types/portal/portalAluno'
 import { MeusDados } from './MeusDados'
+import { renderNaRota } from '../../../../test/rota'
 
 const ALUNO: Aluno = {
   id: 'aluno-1',
@@ -70,11 +70,7 @@ function abrir(aberta: RespostaApi, envio?: RespostaApi, turmas: RespostaApi = {
     if (metodo === 'POST' && caminho === '/portal/aluno/correcoes') return envio
     return undefined
   })
-  render(
-    <MemoryRouter>
-      <MeusDados />
-    </MemoryRouter>,
-  )
+  renderNaRota(<MeusDados />)
   return chamadas
 }
 

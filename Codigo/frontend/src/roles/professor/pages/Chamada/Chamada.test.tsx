@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { problema, simularApi, type ChamadaApi, type RespostaApi } from '../../../../test/api'
+import { logarComo } from '../../../../test/sessao'
 import type { Aula, AulaResumo, ChamadaDoDia } from '../../../../types/academico/aula'
 import type { TurmaDoProfessor } from '../../../../types/academico/turmaProfessor'
 import { hojeIso } from '../../../../utils/formatters'
@@ -86,7 +87,11 @@ type Backend = {
   extra?: (chamada: ChamadaApi) => RespostaApi | undefined
 }
 
-function abrir({ dias = {}, aulas = [], historico = [], extra }: Backend = {}, url = '/') {
+function abrir(backend: Backend = {}, url = '/') {
+  return abrirComRota(url, backend).chamadas
+}
+
+function abrirComRota(url: string, { dias = {}, aulas = [], historico = [], extra }: Backend = {}) {
   const chamadas = simularApi((chamada) => {
     const especifica = extra?.(chamada)
     if (especifica) return especifica
@@ -127,18 +132,15 @@ function abrir({ dias = {}, aulas = [], historico = [], extra }: Backend = {}, u
     if (aula && chamada.metodo === 'GET') return { corpo: aula }
     return undefined
   })
-  render(
-    <RouterProvider
-      router={createMemoryRouter(
-        [
-          { path: '/', element: <Chamada /> },
-          { path: '/outra', element: <p>Outra tela</p> },
-        ],
-        { initialEntries: [url] },
-      )}
-    />,
+  const router = createMemoryRouter(
+    [
+      { path: '/', element: <Chamada /> },
+      { path: '/outra', element: <p>Outra tela</p> },
+    ],
+    { initialEntries: [url] },
   )
-  return chamadas
+  render(<RouterProvider router={router} />)
+  return { chamadas, router }
 }
 
 function presenca(nome: string) {
@@ -329,6 +331,20 @@ describe('Chamada', () => {
 
     expect(await screen.findByText('Chamada por registrar')).toBeInTheDocument()
     expect(chamadas.find((c) => c.metodo === 'DELETE')?.caminho).toBe('/portal/professor/aulas/hoje')
+  })
+
+  it('o voltar do navegador para outro dia da mesma tela também pergunta', async () => {
+    logarComo('PROFESSOR')
+    const { router } = abrirComRota('/?turma=1&disciplina=10&data=2026-11-23')
+    await screen.findAllByRole('button', { name: 'Falta' })
+    await act(() => router.navigate(`/?turma=1&disciplina=10&data=${HOJE}`))
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Falta' }))[0])
+
+    await act(() => router.navigate(-1))
+
+    expect(await screen.findByRole('dialog', { name: 'Sair sem salvar?' })).toBeInTheDocument()
+    expect(router.state.location.search).toContain(HOJE)
+    localStorage.clear()
   })
 
   it('pede confirmação antes de trocar de aula com alteração não salva', async () => {

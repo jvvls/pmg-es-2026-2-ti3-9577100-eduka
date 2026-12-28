@@ -7,7 +7,9 @@ import { Estado } from '../../../../components/ui/Estado/Estado'
 import { Opcoes } from '../../../../components/ui/Filtros/Filtros'
 import { Rolagem } from '../../../../components/ui/Rolagem/Rolagem'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
+import { ConfirmarSaida } from '../../../../components/modal/Modal/Modal'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
+import { useConfirmarSaida } from '../../../../hooks/useConfirmarSaida'
 import { useListaPaginada, type PaginaComResumo } from '../../../../hooks/usePaginacao'
 import { useRotasAcademicas } from '../../../../routes/areas'
 import {
@@ -65,6 +67,8 @@ export function Matriculas() {
   const [vendo, setVendo] = useState<Matricula | null>(null)
   const [sucesso, setSucesso] = useState<string | null>(null)
   const [erroAcao, setErroAcao] = useState<string | null>(null)
+  // Alunos marcados em Matricular e ainda não confirmados.
+  const saida = useConfirmarSaida()
 
   // Sem escolha feita (ou com a turma escolhida fora da lista), abre na primeira ativa.
   const turma = turmas.find((t) => t.id === turmaId) ?? turmas.find((t) => t.ativa) ?? turmas[0] ?? null
@@ -220,7 +224,9 @@ export function Matriculas() {
                 turmas={turmas}
                 turmaSelecionadaId={turma.id}
                 ativasPorTurma={ativasPorTurma}
-                onSelecionar={handleSelecionar}
+                onSelecionar={(escolhida) => {
+                  if (escolhida.id !== turma.id) saida.trocar(() => handleSelecionar(escolhida))
+                }}
               />
             </Rolagem>
           </div>
@@ -255,7 +261,9 @@ export function Matriculas() {
                 { id: 'matricular', rotulo: 'Matricular alunos', quantidade: paraMatricular },
               ]}
               ativa={aba}
-              onTrocar={setAba}
+              onTrocar={(nova) => {
+                if (nova !== aba) saida.trocar(() => setAba(nova))
+              }}
               prefixoId="aba-turma-"
               painelId="painel-turma"
             />
@@ -281,6 +289,7 @@ export function Matriculas() {
                     vagasLivres={vagasLivres}
                     onMatricular={matricular}
                     onConcluido={handleMatriculados}
+                    onPendente={saida.setPendente}
                   />
                 )
               ) : (
@@ -313,6 +322,12 @@ export function Matriculas() {
             </div>
           </section>
         </div>
+      )}
+
+      {saida.confirmando && (
+        <ConfirmarSaida onContinuar={saida.continuarEditando} onSair={saida.descartar}>
+          Os alunos escolhidos ainda não foram matriculados e a escolha será perdida.
+        </ConfirmarSaida>
       )}
 
       {vendo && <DetalhesMatriculaModal matricula={vendo} onFechar={() => setVendo(null)} />}

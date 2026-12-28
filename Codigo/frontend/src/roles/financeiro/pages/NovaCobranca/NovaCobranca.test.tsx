@@ -41,7 +41,7 @@ function backend(matriculas: Matricula[]) {
 }
 
 async function preencherEEnviar(usuario: ReturnType<typeof userEvent.setup>) {
-  await usuario.type(screen.getByLabelText('Valor'), '420,00')
+  await usuario.type(screen.getByLabelText(/Valor/), '420,00')
   await escolherDia(usuario, screen.getByLabelText(/Vencimento/), new Date())
   await usuario.click(screen.getByRole('button', { name: 'Criar cobrança' }))
 }
@@ -149,10 +149,30 @@ describe('NovaCobranca', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Criar cobrança' }))
 
     const busca = screen.getByRole('searchbox', { name: /procurar aluno/i })
-    const erro = screen.getByRole('alert')
+    const erro = screen.getByText('Selecione o aluno que vai receber a cobrança.')
     expect(busca).toHaveFocus()
     expect(busca).toHaveAccessibleDescription('Selecione o aluno que vai receber a cobrança.')
     expect(screen.getByRole('region', { name: 'Aluno' })).toContainElement(erro)
+  })
+
+  it('vazia, mostra todos os erros de uma vez, com o foco no primeiro', async () => {
+    const chamadas = backend([])
+    abrirTela()
+    await screen.findByRole('button', { name: /Ana Souza/ })
+    await userEvent.clear(screen.getByLabelText(/Descrição/))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Criar cobrança' }))
+
+    expect(screen.getByText('Selecione o aluno que vai receber a cobrança.')).toBeInTheDocument()
+    expect(screen.getByLabelText(/Valor/)).toHaveAccessibleDescription(/Informe um valor maior que zero/)
+    expect(screen.getByLabelText(/Vencimento/)).toHaveAccessibleDescription('Informe a data de vencimento.')
+    expect(screen.getByLabelText(/Descrição/)).toHaveAccessibleDescription('Informe a descrição da cobrança.')
+    expect(screen.getByRole('searchbox', { name: /procurar aluno/i })).toHaveFocus()
+
+    await userEvent.type(screen.getByLabelText(/Valor/), '10')
+    expect(screen.queryByText(/Informe um valor maior que zero/)).not.toBeInTheDocument()
+    expect(screen.getByText('Informe a data de vencimento.')).toBeInTheDocument()
+    expect(chamadas.some((c) => c.metodo === 'POST')).toBe(false)
   })
 
   describe('sair sem criar', () => {
@@ -162,12 +182,12 @@ describe('NovaCobranca', () => {
     it('com algo preenchido, "Voltar" pergunta antes', async () => {
       backend([])
       abrirTela()
-      await userEvent.type(await screen.findByLabelText('Valor'), '420')
+      await userEvent.type(await screen.findByLabelText(/Valor/), '420')
 
       await userEvent.click(screen.getByRole('link', { name: 'Voltar' }))
       const pergunta = await screen.findByRole('dialog', { name: 'Sair sem salvar?' })
       await userEvent.click(within(pergunta).getByRole('button', { name: 'Continuar editando' }))
-      expect(screen.getByLabelText('Valor')).toHaveValue('420')
+      expect(screen.getByLabelText(/Valor/)).toHaveValue('420')
 
       await userEvent.click(screen.getByRole('link', { name: 'Voltar' }))
       await userEvent.click(await screen.findByRole('button', { name: 'Sair sem salvar' }))

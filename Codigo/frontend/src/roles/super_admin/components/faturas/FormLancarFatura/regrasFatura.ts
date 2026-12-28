@@ -2,6 +2,11 @@ import { ApiError } from '../../../../../services/api'
 
 export const MAX_DESCRICAO = 255
 
+/** O que está preenchido no formulário "Lançar fatura" da tela de faturas da plataforma. */
+export type CamposFatura = { escolaId: string; referencia: string; valor: string; dataVencimento: string }
+
+export const FATURA_VAZIA: CamposFatura = { escolaId: '', referencia: '', valor: '', dataVencimento: '' }
+
 const MESES = [
   'janeiro',
   'fevereiro',

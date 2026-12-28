@@ -1,11 +1,12 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useLocation } from 'react-router'
+import { useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cortarPagina, problema, simularApi, type ChamadaApi } from '../../../../test/api'
 import { escolherDia } from '../../../../test/calendario'
 import type { Despesa, ResumoDespesas, SituacaoDespesa } from '../../../../types/financeiro/despesa'
 import { Despesas } from './Despesas'
+import { renderNaRota } from '../../../../test/rota'
 
 const LUZ: Despesa = {
   id: 'desp-1',
@@ -73,11 +74,12 @@ function abrir(despesas: Despesa[], rota = '/financeiro/despesas'): ChamadaApi[]
     }
     return undefined
   })
-  render(
-    <MemoryRouter initialEntries={[rota]}>
+  renderNaRota(
+    <>
       <Despesas />
       <Local />
-    </MemoryRouter>,
+    </>,
+    rota,
   )
   return chamadas
 }
@@ -391,11 +393,7 @@ describe('Despesas', () => {
       }
       return undefined
     })
-    render(
-      <MemoryRouter>
-        <Despesas />
-      </MemoryRouter>,
-    )
+    renderNaRota(<Despesas />)
     await screen.findByText('Conta de luz')
 
     await userEvent.click(screen.getByRole('button', { name: /gerenciar categorias/i }))

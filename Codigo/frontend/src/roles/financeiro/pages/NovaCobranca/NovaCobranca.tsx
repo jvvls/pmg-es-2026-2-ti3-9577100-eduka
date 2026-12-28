@@ -8,6 +8,7 @@ import filtrosCss from '../../../../components/ui/Filtros/Filtros.module.css'
 import { Icon } from '../../../../components/ui/Icon/Icon'
 import { LinkVoltar } from '../../../../components/ui/LinkVoltar/LinkVoltar'
 import { Moldura } from '../../../../components/ui/Tabela/Tabela'
+import { Asterisco } from '../../../../components/formulario/Campo/Campo'
 import campoCss from '../../../../components/formulario/Campo/Campo.module.css'
 import { CampoData } from '../../../../components/formulario/CampoData/CampoData'
 import { AcoesFormulario, SecaoFormulario } from '../../../../components/formulario/Formulario/Formulario'
@@ -25,7 +26,7 @@ import { listarAlunos, listarMatriculas } from '../../../../services/academico/m
 import type { AlunoResumo } from '../../../../types/pessoas/aluno'
 import { ROTULOS_TIPO_COBRANCA, type TipoCobranca } from '../../../../types/financeiro/cobranca'
 import type { Matricula } from '../../../../types/academico/matricula'
-import { hojeIso } from '../../../../utils/formatters'
+import { correspondeBusca, hojeIso } from '../../../../utils/formatters'
 import { FinanceiroLayout } from '../../layouts/FinanceiroLayout'
 import styles from './NovaCobranca.module.css'
 
@@ -45,7 +46,7 @@ const IDS: Record<CampoCobranca, string> = {
   descricao: 'descricaoInput',
 }
 
-const ERRO_ID = 'erroNovaCobranca'
+type Erros = Partial<Record<CampoCobranca, string>>
 
 const SEM_MATRICULAS: Matricula[] = []
 
@@ -91,8 +92,8 @@ export function NovaCobranca() {
   // Depois que o usuário escreve a própria descrição, trocar o tipo não a apaga.
   const [descricaoPersonalizada, setDescricaoPersonalizada] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [erro, setErro] = useState<string | null>(null)
-  const [campoInvalido, setCampoInvalido] = useState<CampoCobranca | null>(null)
+  const [erros, setErros] = useState<Erros>({})
+  const [erroEnvio, setErroEnvio] = useState<string | null>(null)
 
   const { setPendente, ...saida } = useConfirmarSaida()
   const alterado = useAlterado({
@@ -122,11 +123,7 @@ export function NovaCobranca() {
   }, [tentativaAlunos])
 
   const alunosFiltrados = useMemo(() => {
-    const termo = buscaAluno.trim().toLowerCase()
-    if (!termo) return alunos
-    return alunos.filter(
-      (a) => a.nome.toLowerCase().includes(termo) || a.matricula.toLowerCase().includes(termo),
-    )
+    return alunos.filter((a) => correspondeBusca(buscaAluno, a.nome, a.matricula))
   }, [alunos, buscaAluno])
   const alunosVisiveis = alunosFiltrados.slice(0, LIMITE_ALUNOS)
 
@@ -154,32 +151,23 @@ export function NovaCobranca() {
   const matriculasAtivas = matriculasDoAluno.filter((m) => m.status === 'ATIVA')
   const precisaEscolherMatricula = matriculasAtivas.length > 1
 
-  /** Mostra o erro, marca o campo e leva o foco até ele. */
-  function recusar(campo: CampoCobranca, mensagem: string) {
-    setErro(mensagem)
-    setCampoInvalido(campo)
-    document.getElementById(IDS[campo])?.focus()
-  }
-
   /** Ao corrigir o campo recusado, a mensagem sai. */
   function corrigiu(campo: CampoCobranca) {
-    if (campoInvalido !== campo) return
-    setErro(null)
-    setCampoInvalido(null)
+    if (erros[campo]) setErros((atuais) => ({ ...atuais, [campo]: undefined }))
   }
 
   /** Atributos de acessibilidade do controle, conforme a validação. */
   function invalidez(campo: CampoCobranca) {
-    const invalido = campoInvalido === campo
-    return { 'aria-invalid': invalido, 'aria-describedby': invalido ? ERRO_ID : undefined }
+    const invalido = Boolean(erros[campo])
+    return { 'aria-invalid': invalido, 'aria-describedby': invalido ? `${IDS[campo]}Erro` : undefined }
   }
 
   /** A mensagem do campo recusado, junto dele. */
   function erroDo(campo: CampoCobranca) {
-    if (campoInvalido !== campo) return null
+    if (!erros[campo]) return null
     return (
-      <span id={ERRO_ID} className={`${campoCss.error} ${campo === 'aluno' ? styles.largo : ''}`} role="alert">
-        {erro}
+      <span id={`${IDS[campo]}Erro`} className={`${campoCss.error} ${campo === 'aluno' ? styles.largo : ''}`}>
+        {erros[campo]}
       </span>
     )
   }
@@ -198,41 +186,23 @@ export function NovaCobranca() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    setErro(null)
-    setCampoInvalido(null)
+    setErroEnvio(null)
 
-    if (!alunoSelecionado) {
-      recusar('aluno', 'Selecione o aluno que vai receber a cobrança.')
-      return
-    }
-
-    if (carregandoMatriculas || erroMatriculas) {
-      recusar('aluno', 'Aguarde carregar as matrículas do aluno.')
-      return
-    }
-
+    const valorNumerico = parseFloat(valor.replace(/\./g, '').replace(',', '.'))
+    // Na ordem da tela, para o foco ir ao primeiro campo inválido.
+    const novos: Erros = {}
+    if (!alunoSelecionado) novos.aluno = 'Selecione o aluno que vai receber a cobrança.'
+    else if (carregandoMatriculas || erroMatriculas) novos.aluno = 'Aguarde carregar as matrículas do aluno.'
     if (precisaEscolherMatricula && !matriculaEscolhida) {
-      recusar('matricula', 'Este aluno tem mais de uma matrícula: escolha a que recebe a cobrança.')
-      return
+      novos.matricula = 'Este aluno tem mais de uma matrícula: escolha a que recebe a cobrança.'
     }
-
-    const valorLimpo = valor.replace(/\./g, '').replace(',', '.')
-    const valorNumerico = parseFloat(valorLimpo)
-
-    if (isNaN(valorNumerico) || valorNumerico <= 0) {
-      recusar('valor', 'Informe um valor maior que zero (ex.: 890,00).')
-      return
-    }
-
-    if (!dataVencimento) {
-      recusar('vencimento', 'Informe a data de vencimento.')
-      return
-    }
-
-    if (!descricao.trim()) {
-      recusar('descricao', 'Informe a descrição da cobrança.')
-      return
-    }
+    if (!(valorNumerico > 0)) novos.valor = 'Informe um valor maior que zero (ex.: 890,00).'
+    if (!dataVencimento) novos.vencimento = 'Informe a data de vencimento.'
+    if (!descricao.trim()) novos.descricao = 'Informe a descrição da cobrança.'
+    setErros(novos)
+    const [primeiro] = Object.keys(novos) as CampoCobranca[]
+    if (primeiro) document.getElementById(IDS[primeiro])?.focus()
+    if (primeiro || !alunoSelecionado) return
 
     setIsSubmitting(true)
     try {
@@ -251,7 +221,7 @@ export function NovaCobranca() {
       saida.liberar()
       navigate(rotas.cobrancas, { state: estado })
     } catch (e) {
-      setErro(
+      setErroEnvio(
         e instanceof ApiError
           ? (e.detalhe ?? e.message)
           : 'Ocorreu um erro ao gerar a cobrança. Tente novamente.',
@@ -267,7 +237,7 @@ export function NovaCobranca() {
       voltar={<LinkVoltar to={rotas.cobrancas}>Voltar</LinkVoltar>}
     >
       <form onSubmit={handleSubmit} className={formularioCss.formulario} noValidate>
-        <SecaoFormulario titulo="Aluno">
+        <SecaoFormulario titulo="Aluno" obrigatorio>
           <label className={`${filtrosCss.busca} ${styles.busca}`}>
             <Icon name="search" size={16} />
             <input
@@ -342,6 +312,7 @@ export function NovaCobranca() {
             <div className={`${campoCss.field} ${styles.largo}`}>
               <label htmlFor={IDS.matricula} className={campoCss.label}>
                 Matrícula que recebe a cobrança
+                <Asterisco />
               </label>
               <Select
                 id={IDS.matricula}
@@ -379,6 +350,7 @@ export function NovaCobranca() {
           <div className={campoCss.field}>
             <label htmlFor={IDS.valor} className={campoCss.label}>
               Valor
+              <Asterisco />
             </label>
             <div className={styles.moeda}>
               <span className={styles.cifrao}>R$</span>
@@ -403,6 +375,7 @@ export function NovaCobranca() {
           <div className={campoCss.field}>
             <label htmlFor={IDS.vencimento} className={campoCss.label}>
               Vencimento
+              <Asterisco />
             </label>
             <CampoData
               id={IDS.vencimento}
@@ -421,6 +394,7 @@ export function NovaCobranca() {
           <div className={`${campoCss.field} ${styles.largo}`}>
             <label htmlFor={IDS.descricao} className={campoCss.label}>
               Descrição
+              <Asterisco />
             </label>
             <input
               id={IDS.descricao}
@@ -450,9 +424,9 @@ export function NovaCobranca() {
           </div>
         </SecaoFormulario>
 
-        {erro && !campoInvalido && (
+        {erroEnvio && (
           <Aviso tom="erro" className={styles.aviso}>
-            {erro}
+            {erroEnvio}
           </Aviso>
         )}
 

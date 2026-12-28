@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from 'react'
 import { Button } from '../../../../../components/ui/Button/Button'
 import { Campo } from '../../../../../components/formulario/Campo/Campo'
 import { CampoData } from '../../../../../components/formulario/CampoData/CampoData'
@@ -7,13 +7,18 @@ import { Select } from '../../../../../components/formulario/Select/Select'
 import { ROTULOS_PLANO, type Escola } from '../../../../../types/escola/escola'
 import type { FaturaPlataforma, LancarFaturaRequest } from '../../../../../types/escola/faturaPlataforma'
 import { hojeIso } from '../../../../../utils/formatters'
-import { competenciaDaReferencia, lerValor, MAX_DESCRICAO, nomeDoMes, traduzirErroLancar } from './regrasFatura'
+import {
+  competenciaDaReferencia,
+  FATURA_VAZIA,
+  lerValor,
+  MAX_DESCRICAO,
+  nomeDoMes,
+  traduzirErroLancar,
+  type CamposFatura,
+} from './regrasFatura'
 import styles from './FormLancarFatura.module.css'
 
-type Campos = { escolaId: string; referencia: string; valor: string; dataVencimento: string }
-type Erros = Partial<Record<keyof Campos, string>>
-
-const VAZIO: Campos = { escolaId: '', referencia: '', valor: '', dataVencimento: '' }
+type Erros = Partial<Record<keyof CamposFatura, string>>
 
 function sugerirReferencia(escola: Escola | undefined): string {
   const hoje = hojeIso()
@@ -30,6 +35,9 @@ function sugerirValor(faturas: FaturaPlataforma[], escolaId: string): string {
 type FormLancarFaturaProps = {
   escolas: Escola[]
   faturas: FaturaPlataforma[]
+  /** Ficam na tela, que recarrega a lista (e o formulário com ela) sem perder o que foi digitado. */
+  campos: CamposFatura
+  setCampos: Dispatch<SetStateAction<CamposFatura>>
   /** Deve lançar ApiError em caso de falha. */
   onLancar: (escolaId: string, dados: LancarFaturaRequest) => Promise<void>
   /** Ações abaixo do botão de lançar. */
@@ -37,14 +45,20 @@ type FormLancarFaturaProps = {
 }
 
 /** Formulário "Lançar fatura" da IU24. A competência sai do mês escrito na referência. */
-export function FormLancarFatura({ escolas, faturas, onLancar, children }: FormLancarFaturaProps) {
-  const [campos, setCampos] = useState<Campos>(VAZIO)
+export function FormLancarFatura({
+  escolas,
+  faturas,
+  campos,
+  setCampos,
+  onLancar,
+  children,
+}: FormLancarFaturaProps) {
   const [erros, setErros] = useState<Erros>({})
   const [erroEnvio, setErroEnvio] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const ativas = escolas.filter((e) => e.ativo)
 
-  function alterar(campo: keyof Campos, valor: string) {
+  function alterar(campo: keyof CamposFatura, valor: string) {
     setCampos((c) => ({ ...c, [campo]: valor }))
     setErros((e) => ({ ...e, [campo]: undefined }))
   }
@@ -85,7 +99,7 @@ export function FormLancarFatura({ escolas, faturas, onLancar, children }: FormL
         valor: Math.round(lerValor(campos.valor) * 100) / 100,
         dataVencimento: campos.dataVencimento,
       })
-      setCampos(VAZIO)
+      setCampos(FATURA_VAZIA)
     } catch (erro) {
       setErroEnvio(traduzirErroLancar(erro))
     } finally {

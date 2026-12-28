@@ -1,9 +1,10 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cortarPagina, parametros, problema, simularApi, type ChamadaApi } from '../../../../../test/api'
 import type { TurmaAcademica } from '../../../../../types/academico/academico'
 import { Turmas } from './Turmas'
+import { renderNaRota } from '../../../../../test/rota'
 
 function turma(id: number, nome: string): TurmaAcademica {
   return {
@@ -36,7 +37,7 @@ function consultas(chamadas: ChamadaApi[]) {
 }
 
 function renderizar(onExcluir = vi.fn(async () => {})) {
-  render(
+  renderNaRota(
     <Turmas
       periodos={[]}
       cursos={[]}
