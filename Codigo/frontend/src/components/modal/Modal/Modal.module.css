@@ -23,7 +23,7 @@
 }
 
 .dialog[open] {
-  animation: var(--animacao-surgir);
+  animation: var(--animacao-aparecer);
 }
 
 .dialog::backdrop {

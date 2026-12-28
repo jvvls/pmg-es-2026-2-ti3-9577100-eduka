@@ -80,7 +80,7 @@
 .opcoes {
   display: inline-flex;
   flex-wrap: wrap;
-  align-self: flex-start;
+  align-self: center;
   max-width: 100%;
   overflow: hidden;
   border: 1px solid var(--color-border-strong);
@@ -157,6 +157,11 @@
   .busca {
     flex-basis: 100%;
     max-width: none;
+  }
+
+  /* Quando quebram em duas linhas, os botões preenchem a largura do grupo. */
+  .opcoes > button {
+    flex-grow: 1;
   }
 
   .acao {

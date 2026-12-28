@@ -1,8 +1,5 @@
 :root {
   /* Marca */
-  --color-lavender: #6d3fc7;
-  --color-mauve: #b3a6cf; /* borda no hover de controles */
-  --color-veil: #f1ebfb;
   --color-mist: #f6f6f9; /* cinza neutro: cabeçalho de tabela, hover de linha */
 
   /* Superfícies e linhas */
@@ -42,7 +39,6 @@
   --radius-md: 6px;
   --radius-lg: 6px;
   --radius-xl: 8px;
-  --radius-pill: 6px; /* de propósito: as pílulas viram retângulos */
 
   /* Espaços */
   --espaco-1: 4px;
@@ -60,37 +56,19 @@
   --texto-xl: 20px; /* número da faixa de resumo, título de modal */
   --texto-2xl: 24px; /* título da página (h1) */
   --font-sans: 'Figtree', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-display: var(--font-sans);
 
   /* Medidas da casca */
   --largura-sidebar: 232px;
   --largura-conteudo: 1280px;
 
-  /* Sombras: só no que abre por cima (modal, menu, calendário, dica, gaveta).
-     "Nenhuma" é uma sombra transparente, nunca `none`: `none` dentro de uma
-     lista de sombras invalida a declaração e some com o anel de foco. */
-  --shadow-sm: 0 0 0 0 transparent;
+  /* Sombra: só no que abre por cima (modal, menu, calendário, dica, gaveta). */
   --shadow-lg: 0 8px 24px rgba(31, 27, 45, 0.14), 0 1px 3px rgba(31, 27, 45, 0.08);
-
-  /* Ponte para o CSS ainda não migrado */
-  --glass-bg: #ffffff;
-  --glass-bg-tint: #f8f7fa;
-  --glass-border: 1px solid var(--color-border);
-  --glass-shadow: 0 0 0 0 transparent;
-  --glass-shadow-sm: 0 0 0 0 transparent;
-  --glass-blur: none;
-  --glass-bg-opaque: #ffffff;
-  --glass-shadow-opaque: var(--shadow-lg);
-  --button-primary-bg: var(--color-primary);
-  --button-primary-shadow: 0 0 0 0 transparent;
 
   /* Movimento: curto e discreto. As animações ficam em variáveis porque o CSS
      Modules renomeia @keyframes por arquivo; assim os módulos usam a daqui.
      Só opacidade: um transform que continua aplicado vira referência de
      position: fixed, e os dropdowns abririam fora do lugar. */
   --curva: cubic-bezier(0.2, 0, 0, 1);
-  --animacao-surgir: aparecer 0.12s ease backwards;
-  --animacao-entrar: none;
   --animacao-aparecer: aparecer 0.12s ease backwards;
 
   font: 14px/1.5 var(--font-sans);

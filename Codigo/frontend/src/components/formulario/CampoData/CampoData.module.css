@@ -27,7 +27,7 @@
   background: var(--color-surface);
   box-shadow: var(--shadow-lg);
   color: var(--color-text);
-  animation: var(--animacao-surgir);
+  animation: var(--animacao-aparecer);
 }
 
 /* :global(.rdp-root) só para ganhar do style.css da biblioteca, que define as variáveis ali. */

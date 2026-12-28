@@ -117,6 +117,31 @@
   white-space: nowrap;
 }
 
+/* Tela média: a tabela rola dentro da moldura, e as ações ficam sempre à vista. */
+@media (min-width: 641px) and (max-width: 1180px) {
+  .tabela .acoes {
+    position: sticky;
+    right: 0;
+    background: var(--color-surface);
+    box-shadow: inset 1px 0 0 var(--color-border);
+  }
+
+  .tabela thead .acoes,
+  .tabela tbody tr:hover > .acoes {
+    background: var(--color-mist);
+  }
+
+  .tabela .selecionada > .acoes,
+  .tabela .selecionada:hover > .acoes {
+    background: var(--color-primary-soft);
+  }
+
+  /* O menu "..." aberto passa por cima das ações das linhas de baixo. */
+  .tabela .acoes:has([aria-expanded='true']) {
+    z-index: 1;
+  }
+}
+
 /* Celular: cada linha vira um bloco, com o rótulo em cima de cada dado. */
 @media (max-width: 640px) {
   .rolagem {
