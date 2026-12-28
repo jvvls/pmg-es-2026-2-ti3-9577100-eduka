@@ -4,7 +4,7 @@
   gap: 16px;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }

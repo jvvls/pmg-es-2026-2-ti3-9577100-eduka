@@ -194,7 +194,7 @@ export function Matriculas() {
 
       {!carregando && !erro && turma && (
         <StatCards rotulo="Resumo das matrículas da escola">
-          <StatCard label="Matrículas ativas" value={totalAtivas} descricao="Em todas as turmas" destaque />
+          <StatCard label="Matrículas ativas" value={totalAtivas} descricao="Em todas as turmas" />
           <StatCard label="Trancadas" value={trancadas} descricao="Podem ser reativadas" />
           <StatCard
             label="Alunos sem turma"

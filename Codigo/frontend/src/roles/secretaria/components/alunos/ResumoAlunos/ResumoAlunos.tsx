@@ -102,7 +102,6 @@ function CardAlunosCadastrados({ resumo }: { resumo: Resumo }) {
       label="Alunos cadastrados"
       value={naEscola}
       descricao={inativos ? `Na escola · ${inativos} ${plural(inativos, 'inativo', 'inativos')}` : 'Na escola'}
-      destaque
     />
   )
 }

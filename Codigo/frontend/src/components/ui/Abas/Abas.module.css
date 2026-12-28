@@ -1,0 +1,71 @@
+.faixa {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.abas {
+  display: flex;
+  max-width: 100%;
+  /* A linha da aba ativa cobre a da faixa. */
+  margin-bottom: -1px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.aba {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--texto-md);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.aba:hover {
+  color: var(--color-text);
+}
+
+.aba[aria-selected='true'] {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+/* Para dentro: a faixa rola e cortaria o anel. */
+.aba:focus-visible {
+  outline-offset: -3px;
+}
+
+.quantidade {
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.acao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+@media (pointer: coarse) {
+  .aba {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .faixa {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

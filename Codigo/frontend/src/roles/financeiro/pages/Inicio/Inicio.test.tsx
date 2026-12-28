@@ -15,7 +15,22 @@ function reais(valor: number): string {
   return formatarMoeda(valor).replace(/\s/g, ' ')
 }
 
-// Os 12 meses que o backend manda, de novembro de 2025 a outubro de 2026.
+const MOVIMENTO = 'Dinheiro que entrou e saiu por mês'
+
+/** As linhas de mês da tabela do movimento, sem o cabeçalho e o total. */
+function meses(): HTMLElement[] {
+  const [, corpo] = within(screen.getByRole('table', { name: MOVIMENTO })).getAllByRole('rowgroup')
+  return within(corpo).getAllByRole('row')
+}
+
+/** O que entrou e saiu na linha do mês (ou do "Total"). */
+function valoresDoMes(mes: string): (string | null)[] {
+  const tabela = screen.getByRole('table', { name: MOVIMENTO })
+  const linha = within(tabela).getByRole('rowheader', { name: mes }).closest('tr') as HTMLElement
+  return within(linha).getAllByRole('cell').map((celula) => celula.textContent)
+}
+
+// Os 12 meses que o backend manda,de novembro de 2025 a outubro de 2026.
 const DOZE_MESES = Array.from({ length: 12 }, (_, i) => {
   const mes = ((10 + i) % 12) + 1
   return `${mes > 10 ? 2025 : 2026}-${String(mes).padStart(2, '0')}`
@@ -186,8 +201,8 @@ describe('Início do financeiro', () => {
     // Baixa com a forma e dia passado: mostra a forma e só o dia.
     expect(within(pagamentos).getByText('Material didático · Baixa manual (Dinheiro) · 25/10')).toBeInTheDocument()
 
-    expect(screen.getByRole('img', { name: `Entrou em outubro de 2026: ${formatarMoeda(295)}` })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: `Saiu em outubro de 2026: ${formatarMoeda(40)}` })).toBeInTheDocument()
+    expect(valoresDoMes('Outubro de 2026')).toEqual([formatarMoeda(295), formatarMoeda(40)])
+    expect(valoresDoMes('Total')).toEqual([formatarMoeda(295), formatarMoeda(40)])
   })
 
   it('a aba de atraso avisa quando o backend mandou só as mais antigas e pagina de 5 em 5', async () => {
@@ -226,13 +241,13 @@ describe('Início do financeiro', () => {
     expect(screen.getByText('Nenhum dinheiro entrou ou saiu nos últimos 6 meses.')).toBeInTheDocument()
   })
 
-  it('o filtro troca quantos meses o gráfico mostra, com os totais e o saldo do período', async () => {
+  it('o filtro troca quantos meses a tabela mostra, com os totais e o saldo do período', async () => {
     // Todo mês entrou 100 e saiu 30; em dezembro de 2025 saiu uma despesa grande.
     const ano = DOZE_MESES.map((mes) => ({ mes, entrou: 100, saiu: mes === '2025-12' ? 2000 : 30 }))
     abrir({ corpo: { ...PAINEL, ultimosMeses: ano } })
 
-    const grafico = await screen.findByRole('list', { name: 'Dinheiro que entrou e saiu por mês' })
-    const meses = () => within(grafico).getAllByRole('listitem')
+    await screen.findByRole('table', { name: MOVIMENTO })
+    expect(screen.getByRole('group', { name: 'Período do movimento' })).toBeInTheDocument()
     expect(meses()).toHaveLength(6)
     expect(screen.getByRole('button', { name: '6 meses' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText(reais(600))).toBeInTheDocument()
@@ -246,7 +261,7 @@ describe('Início do financeiro', () => {
 
     await userEvent.click(screen.getByRole('button', { name: '3 meses' }))
     expect(meses()).toHaveLength(3)
-    expect(screen.getByRole('img', { name: `Entrou em outubro de 2026: ${formatarMoeda(100)}` })).toBeInTheDocument()
+    expect(valoresDoMes('Outubro de 2026')).toEqual([formatarMoeda(100), formatarMoeda(30)])
   })
 
   it('o calendário busca o período escolhido e mostra só os meses dele', async () => {
@@ -266,15 +281,13 @@ describe('Início do financeiro', () => {
     expect(await screen.findByText(`Saldo + ${reais(60)}`)).toBeInTheDocument()
     expect(chamadas.map((c) => c.caminho)).toContain('/dashboard/financeiro/movimento?de=2026-10-05&ate=2026-10-20')
     expect(screen.getByText('Cobranças recebidas e despesas pagas de 05/10/2026 a 20/10/2026.')).toBeInTheDocument()
-    const grafico = screen.getByRole('list', { name: 'Dinheiro que entrou e saiu por mês' })
-    expect(within(grafico).getAllByRole('listitem')).toHaveLength(1)
+    expect(meses()).toHaveLength(1)
     expect(screen.getByRole('button', { name: /05\/10\/2026 – 20\/10\/2026/ })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: '6 meses' })).toHaveAttribute('aria-pressed', 'false')
 
     // Voltar a um atalho usa os meses que o painel já trouxe.
     await userEvent.click(screen.getByRole('button', { name: '3 meses' }))
-    expect(within(screen.getByRole('list', { name: 'Dinheiro que entrou e saiu por mês' })).getAllByRole('listitem'))
-      .toHaveLength(3)
+    expect(meses()).toHaveLength(3)
   })
 
   it('o atalho de atraso abre as cobranças já filtradas em Em atraso', async () => {

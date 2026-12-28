@@ -1,110 +1,22 @@
-/* A casca (vidro, cabeçalho, rodapé) vem do Modal; aqui só as seções de leitura. */
-
-/* Mesmo espaçamento do corpo do Modal, de onde as seções eram filhas diretas. */
+/* A casca vem do Modal, as abas do Abas e os pares do Dados; aqui só as seções. */
 .painel {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
 }
 
-/* Abas em pílulas, como as do Boletim do aluno. */
-.abas {
-  display: flex;
-  align-self: flex-start;
-  /*
-   * O corpo do Modal é uma coluna flex que rola. Com overflow-x, a altura
-   * mínima da barra vira zero e uma aba alta (ex.: Financeiro) a esmagava.
-   */
-  flex-shrink: 0;
-  gap: 4px;
-  max-width: 100%;
-  padding: 4px;
-  overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg-tint);
-}
-
-.aba {
-  padding: 7px 16px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.15s,
-    color 0.15s;
-}
-
-.aba:hover {
-  color: var(--color-primary-text);
-}
-
-.abaAtiva,
-.abaAtiva:hover {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
 .secao {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
+.secao + .secao {
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
 .secaoTitulo {
-  color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-}
-
-/* Cada valor numa caixinha translúcida, como no "Meus dados" do aluno. */
-.item,
-.itemLargo {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.7);
-}
-
-.itemLargo {
-  grid-column: 1 / -1;
-}
-
-.item dt,
-.itemLargo dt {
-  color: var(--color-text-muted);
-  font-size: 12.5px;
-}
-
-.item dd,
-.itemLargo dd {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 520px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  font-size: var(--texto-md);
+  font-weight: 700;
 }

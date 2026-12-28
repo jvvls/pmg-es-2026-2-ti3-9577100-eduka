@@ -5,7 +5,7 @@ import { Dica } from '../../../../components/ui/Dica/Dica'
 import { Icon } from '../../../../components/ui/Icon/Icon'
 import { MenuBotao, type ItemMenu } from '../../../../components/ui/MenuBotao/MenuBotao'
 import { Paginacao } from '../../../../components/ui/Paginacao/Paginacao'
-import { Pilulas } from '../../../../components/financeiro/PainelFinanceiro/PainelFinanceiro'
+import { Opcoes } from '../../../../components/ui/Filtros/Filtros'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
 import { usePaginacao } from '../../../../hooks/usePaginacao'
 import { ApiError } from '../../../../services/api'
@@ -140,7 +140,6 @@ export function Equipe() {
             label="Secretaria"
             value={ativos('SECRETARIA')}
             descricao={plural(ativos('SECRETARIA'), 'Pessoa ativa', 'Pessoas ativas')}
-            destaque
           />
           <StatCard
             label="Financeiro"
@@ -168,7 +167,7 @@ export function Equipe() {
               onChange={(e) => setBusca(e.target.value)}
             />
           </label>
-          <Pilulas<Filtro> rotulo="Filtrar por função" opcoes={FILTROS} valor={filtro} onChange={setFiltro} />
+          <Opcoes<Filtro> rotulo="Filtrar por função" opcoes={FILTROS} valor={filtro} onChange={setFiltro} />
         </div>
         <Button
           variant="primary"

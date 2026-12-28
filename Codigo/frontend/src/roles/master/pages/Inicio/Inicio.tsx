@@ -85,7 +85,6 @@ function Resumo({ escola, financeiro }: { escola: DashboardEscola; financeiro: D
           label="Alunos matriculados"
           value={pessoas.alunosAtivos}
           descricao={`De ${pessoas.alunos} ${plural(pessoas.alunos, 'aluno cadastrado', 'alunos cadastrados')}`}
-          destaque
         />
         <StatCard
           label="Recebido este mês"
@@ -105,7 +104,7 @@ function Resumo({ escola, financeiro }: { escola: DashboardEscola; financeiro: D
         />
       </StatCards>
 
-      <Colunas esticar>
+      <Colunas>
         <EntrouESaiu meses={financeiro.ultimosMeses} />
         <Pilha>
           <AtalhosDaGestao comFinanceiro />
@@ -113,7 +112,7 @@ function Resumo({ escola, financeiro }: { escola: DashboardEscola; financeiro: D
         </Pilha>
       </Colunas>
 
-      <Colunas esticar>
+      <Colunas>
         <VencemNaSemana
           cobrancas={financeiro.vencemNaSemana}
           totalEmAtraso={emAtraso.cobrancas}
@@ -132,7 +131,7 @@ function Resumo({ escola, financeiro }: { escola: DashboardEscola; financeiro: D
         <AlunosEmRisco />
       </Colunas>
 
-      <Colunas esticar>
+      <Colunas>
         <UltimasAcoes acoes={financeiro.ultimasAcoes} />
         <EscolaEmNumeros escola={escola} />
       </Colunas>
@@ -154,7 +153,6 @@ function ResumoSemFinanceiro({ escola }: { escola: DashboardEscola }) {
           label="Alunos matriculados"
           value={pessoas.alunosAtivos}
           descricao={`De ${pessoas.alunos} ${plural(pessoas.alunos, 'aluno cadastrado', 'alunos cadastrados')}`}
-          destaque
         />
         <StatCard
           label="Turmas ativas"
@@ -170,7 +168,7 @@ function ResumoSemFinanceiro({ escola }: { escola: DashboardEscola }) {
         />
       </StatCards>
 
-      <Colunas esticar>
+      <Colunas>
         <AtalhosDaGestao comFinanceiro={false} />
         <OcupacaoDasVagas escola={escola} />
       </Colunas>

@@ -1,15 +1,11 @@
 import { useId, useState, type ReactNode } from 'react'
+import { Abas } from '../../ui/Abas/Abas'
 import { Button } from '../../ui/Button/Button'
+import { Dados, type Dado } from '../../ui/Dados/Dados'
 import { Modal, ModalAlerta, ModalAviso } from '../Modal/Modal'
 import styles from './ModalDetalhes.module.css'
 
-export type ItemDetalhe = {
-  rotulo: string
-  /** Vazio (null, undefined ou '') aparece como "—". */
-  valor: ReactNode
-  /** Ocupa a linha inteira (textos longos, listas). */
-  largo?: boolean
-}
+export type ItemDetalhe = Dado
 
 export type SecaoDetalhe = {
   titulo?: string
@@ -47,10 +43,6 @@ type ModalDetalhesProps = {
 
 const ABA_DADOS = 'dados'
 
-function vazio(valor: ReactNode): boolean {
-  return valor === null || valor === undefined || valor === ''
-}
-
 /**
  * Diálogo só de leitura com os dados de uma entidade cadastrada, em seções de
  * rótulo/valor. Montado só enquanto está aberto.
@@ -86,22 +78,14 @@ export function ModalDetalhes({
       }
     >
       {abas.length > 0 && (
-        <div className={styles.abas} role="tablist" aria-label="Seções do cadastro">
-          {todas.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              role="tab"
-              id={`${prefixo}-aba-${a.id}`}
-              aria-selected={abaAtiva === a.id}
-              aria-controls={`${prefixo}-painel`}
-              className={`${styles.aba} ${abaAtiva === a.id ? styles.abaAtiva : ''}`}
-              onClick={() => setAbaAtiva(a.id)}
-            >
-              {a.rotulo}
-            </button>
-          ))}
-        </div>
+        <Abas
+          rotulo="Seções do cadastro"
+          itens={todas}
+          ativa={abaAtiva}
+          onTrocar={setAbaAtiva}
+          prefixoId={`${prefixo}-aba-`}
+          painelId={`${prefixo}-painel`}
+        />
       )}
 
       {extra ? (
@@ -144,14 +128,7 @@ function PainelDados({ id, rotuladoPor, secoes, carregando, erro, children }: Pa
         secoes.map((secao, indice) => (
           <section key={secao.titulo ?? indice} className={styles.secao}>
             {secao.titulo && <h3 className={styles.secaoTitulo}>{secao.titulo}</h3>}
-            <dl className={styles.grid}>
-              {secao.itens.map((item) => (
-                <div key={item.rotulo} className={item.largo ? styles.itemLargo : styles.item}>
-                  <dt>{item.rotulo}</dt>
-                  <dd>{vazio(item.valor) ? '—' : item.valor}</dd>
-                </div>
-              ))}
-            </dl>
+            <Dados itens={secao.itens} />
           </section>
         ))}
 

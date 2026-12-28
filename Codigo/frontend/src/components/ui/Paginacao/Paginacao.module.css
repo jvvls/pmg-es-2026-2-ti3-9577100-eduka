@@ -4,7 +4,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 20px;
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
 }
 
 .info {
@@ -15,83 +17,88 @@
 }
 
 .resumo {
-  font-size: 14px;
-  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
 }
 
 .porPagina {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
-  color: var(--color-text-subtle);
 }
 
 /* O gatilho do Select com a cara do botão pequeno de contorno. */
 .seletor {
-  min-height: 34px;
-  padding: 6px 12px 6px 14px;
-  border: var(--glass-border);
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow-sm);
-  font-family: var(--font-display);
-  font-size: 13.5px;
-  font-weight: 800;
+  min-height: 32px;
+  padding: 4px 8px 4px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   color: var(--color-text);
+  font-size: var(--texto-sm);
+  font-weight: 600;
 }
 
 .seletor:hover {
-  border-color: var(--color-mauve);
+  background: var(--color-mist);
 }
 
 .botoes {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+}
+
+.botoes > button {
+  min-height: 32px;
 }
 
 .numeros {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
-/* Quadradinho redondo, do tamanho do número. */
-.numero {
-  min-width: 34px;
-  padding-inline: 8px;
+.numeros .numero {
+  min-width: 32px;
+  min-height: 32px;
+  padding-inline: 6px;
+  border-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A página atual é seleção, não ação: roxo claro, no lugar do botão principal. */
+.numeros .numero[aria-current],
+.numeros .numero[aria-current]:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
 }
 
 .reticencias {
   min-width: 16px;
   text-align: center;
-  color: var(--color-text-subtle);
 }
 
 /* "Página X de Y" só aparece no lugar dos números, no celular. */
 .atual {
   display: none;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-text-muted);
   white-space: nowrap;
 }
 
 @media (pointer: coarse) {
-  .seletor {
+  .seletor,
+  .botoes > button,
+  .numeros .numero {
+    min-width: 44px;
     min-height: 44px;
   }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 640px) {
   .paginacao,
   .info {
     justify-content: center;
   }
-}
 
-@media (max-width: 600px) {
   .numeros {
     display: none;
   }

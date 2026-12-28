@@ -1,92 +1,99 @@
 :root {
-  /* Paleta do protótipo (Artefatos/identidade-visual). */
-  --color-lavender: #9667e0; /* Lavender Purple: botões e ações principais */
-  --color-mauve: #d4bbfc; /* Mauve: gráficos, bordas e realces */
-  --color-veil: #ebd9fc; /* Lavender Veil: vidro de cards e seletores ativos */
-  --color-mist: #f2ebfb; /* Lavender Mist: superfícies suaves e rodapés */
+  /* Marca */
+  --color-lavender: #6d3fc7;
+  --color-mauve: #b3a6cf; /* borda no hover de controles */
+  --color-veil: #f1ebfb;
+  --color-mist: #f6f6f9; /* cinza neutro: cabeçalho de tabela, hover de linha */
 
+  /* Superfícies e linhas */
   --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-border: #ece2fb;
-  --color-border-strong: #dccbf8;
+  --color-sidebar: #f8f7fa;
+  --color-border: #e3e1e9; /* divisores e molduras */
+  --color-border-strong: #c9c6d3; /* botões secundários, moldura em destaque */
+  --color-border-campo: #8f8b9e; /* borda de input/select, 3,3:1 */
 
-  --color-text: #221a33; /* Tinta */
-  --color-text-muted: #5f5873;
-  --color-text-subtle: #8f88a3;
+  /* Texto (contraste sobre branco) */
+  --color-text: #1f1b2d; /* 16,8 */
+  --color-text-muted: #565266; /* 7,5 */
+  --color-text-subtle: #6b677b; /* 5,4; 5,1 sobre --color-mist */
 
-  --color-primary: var(--color-lavender);
-  --color-primary-hover: #8655d6;
-  /* Roxo mais fechado para texto: o #9667e0 não tem contraste em letra pequena. */
-  --color-primary-text: #6a3fc4;
-  --color-primary-soft: var(--color-veil);
-  /* Texto sobre fundo --color-primary (botões, dia escolhido, avatar). */
+  /* Ação: o roxo é só de botão principal, link, item ativo e foco. */
+  --color-primary: #6d3fc7; /* branco em cima: 6,6 */
+  --color-primary-hover: #5b32ad;
+  --color-primary-text: #5b32ad; /* 8,4 no branco; 7,2 no soft */
+  --color-primary-soft: #f1ebfb;
+  /* Texto sobre fundo --color-primary (botões, dia escolhido). */
   --color-on-primary: #ffffff;
 
-  --color-success: #1e7a43;
-  --color-success-bg: #dcf2e4;
+  /* Situação: texto sobre o próprio fundo >= 5,5 */
+  --color-success: #1b6b3a;
+  --color-success-bg: #e6f4ea;
   --color-danger: #a3173d;
-  --color-danger-bg: #fde3ea;
+  --color-danger-bg: #fceaee;
   /* Âmbar: pendência que não é erro (ex.: turma ainda sem professor). */
-  --color-warning: #a86a00;
-  --color-warning-bg: #fdf0d5;
-  --color-neutral: #5f5873;
-  --color-neutral-bg: #ebe9f0;
+  --color-warning: #8a5600;
+  --color-warning-bg: #fdf3df;
+  --color-neutral: #4f4b5e;
+  --color-neutral-bg: #eeedf2;
 
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
-  --radius-pill: 999px;
+  /* Raios */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-pill: 6px; /* de propósito: as pílulas viram retângulos */
 
-  --shadow-sm: 0 1px 2px rgba(34, 26, 51, 0.04);
-  --shadow-lg: 0 18px 48px rgba(106, 63, 196, 0.18), 0 2px 6px rgba(34, 26, 51, 0.06);
+  /* Espaços */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
 
-  /* Liquid glass: superfície translúcida sobre o fundo lavanda, com desfoque,
-     borda clara e brilho interno no topo. Cada módulo repete estas quatro
-     linhas (background, border, box-shadow, backdrop-filter). */
-  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(249, 244, 255, 0.68));
-  --glass-bg-tint: linear-gradient(145deg, rgba(235, 217, 252, 0.92), rgba(242, 235, 251, 0.7));
-  --glass-border: 1px solid rgba(255, 255, 255, 0.9);
-  --glass-shadow:
-    0 12px 32px rgba(150, 103, 224, 0.13), 0 1px 3px rgba(34, 26, 51, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --glass-shadow-sm:
-    0 6px 16px rgba(150, 103, 224, 0.11), 0 1px 2px rgba(34, 26, 51, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  /* Use só `backdrop-filter: var(--glass-blur)`, sem o -webkit-: o build já
-     acrescenta o prefixo para o Safari. Com os dois escritos, o minificador
-     (lightningcss) fica só com o -webkit-, que o Chrome ignora, e o vidro some
-     em produção (no `npm run dev` não acontece). */
-  --glass-blur: blur(22px) saturate(170%);
-
-  /* Vidro opaco: modais, menus e calendários que abrem por cima de campos e
-     textos, onde qualquer transparência atrapalharia a leitura. O vidro fica
-     na borda clara, no brilho e na sombra. */
-  --glass-bg-opaque: linear-gradient(145deg, #ffffff, #f8f3ff);
-  --glass-shadow-opaque: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-
-  /* Botão principal: roxo com brilho de vidro em cima e sombra colorida. */
-  --button-primary-bg: linear-gradient(180deg, #a57aeb 0%, #9667e0 55%, #8b5ad9 100%);
-  --button-primary-shadow:
-    0 10px 22px rgba(150, 103, 224, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -1px 0 rgba(90, 50, 170, 0.25);
-
-  /* Textos, legendas e campos de formulário. */
+  /* Tipografia. Pesos: só 400, 500, 600 e 700. */
+  --texto-xs: 12px; /* badge, cabeçalho de tabela, legenda */
+  --texto-sm: 13px; /* texto secundário, tabela em coluna estreita */
+  --texto-md: 14px; /* corpo, tabela, botões, campos */
+  --texto-lg: 16px; /* título de seção (h2) */
+  --texto-xl: 20px; /* número da faixa de resumo, título de modal */
+  --texto-2xl: 24px; /* título da página (h1) */
   --font-sans: 'Figtree', system-ui, 'Segoe UI', Roboto, sans-serif;
-  /* Títulos, números e botões (peso 800-900) e a palavra "eduka" da logo. */
-  --font-display: 'Nunito', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-sans);
+
+  /* Medidas da casca */
+  --largura-sidebar: 232px;
+  --largura-conteudo: 1280px;
+
+  /* Sombras: só no que abre por cima (modal, menu, calendário, dica, gaveta).
+     "Nenhuma" é uma sombra transparente, nunca `none`: `none` dentro de uma
+     lista de sombras invalida a declaração e some com o anel de foco. */
+  --shadow-sm: 0 0 0 0 transparent;
+  --shadow-lg: 0 8px 24px rgba(31, 27, 45, 0.14), 0 1px 3px rgba(31, 27, 45, 0.08);
+
+  /* Ponte para o CSS ainda não migrado */
+  --glass-bg: #ffffff;
+  --glass-bg-tint: #f8f7fa;
+  --glass-border: 1px solid var(--color-border);
+  --glass-shadow: 0 0 0 0 transparent;
+  --glass-shadow-sm: 0 0 0 0 transparent;
+  --glass-blur: none;
+  --glass-bg-opaque: #ffffff;
+  --glass-shadow-opaque: var(--shadow-lg);
+  --button-primary-bg: var(--color-primary);
+  --button-primary-shadow: 0 0 0 0 transparent;
 
   /* Movimento: curto e discreto. As animações ficam em variáveis porque o CSS
-     Modules renomeia @keyframes por arquivo; assim os módulos usam as daqui. */
+     Modules renomeia @keyframes por arquivo; assim os módulos usam a daqui.
+     Só opacidade: um transform que continua aplicado vira referência de
+     position: fixed, e os dropdowns abririam fora do lugar. */
   --curva: cubic-bezier(0.2, 0, 0, 1);
-  /* "backwards", nunca "both": uma animação de transform que continua aplicada
-     vira referência de position: fixed para os filhos, e os dropdowns e o
-     calendário dentro do modal e das páginas abririam fora do lugar. */
-  --animacao-surgir: surgir 0.16s var(--curva) backwards;
-  --animacao-entrar: entrar 0.28s var(--curva) backwards;
-  --animacao-aparecer: aparecer 0.2s ease backwards;
+  --animacao-surgir: aparecer 0.12s ease backwards;
+  --animacao-entrar: none;
+  --animacao-aparecer: aparecer 0.12s ease backwards;
 
-  font: 15px/1.5 var(--font-sans);
+  font: 14px/1.5 var(--font-sans);
   color: var(--color-text);
   background: var(--color-bg);
   font-synthesis: none;
@@ -101,18 +108,15 @@
   box-sizing: border-box;
 }
 
-/* Fundo branco com manchas lavanda desfocadas: é o que aparece através do
-   vidro dos cards. Fica fixo para o efeito não "rolar" junto com o conteúdo. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(38rem 30rem at 92% -4%, rgba(212, 187, 252, 0.62), transparent 70%),
-    radial-gradient(34rem 30rem at -6% 62%, rgba(212, 187, 252, 0.5), transparent 70%),
-    radial-gradient(40rem 32rem at 104% 96%, rgba(235, 217, 252, 0.75), transparent 70%),
-    radial-gradient(28rem 22rem at 30% 8%, rgba(242, 235, 251, 0.9), transparent 70%),
-    var(--color-bg);
-  background-attachment: fixed;
+  background: var(--color-bg);
 }
 
 h1,
@@ -123,7 +127,9 @@ p {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -132,61 +138,18 @@ button {
   cursor: pointer;
 }
 
-/* Barras de rolagem de vidro: trilho transparente e polegar em pílula lavanda
-   com brilho, afastado da borda por uma margem transparente. */
-::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  border: 4px solid transparent;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(180deg, rgba(212, 187, 252, 0.95), rgba(165, 122, 235, 0.85))
-    padding-box;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #a57aeb, #8b5ad9) padding-box;
-}
-
-::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-/* O Firefox não tem os pseudo-elementos acima. No Chrome, scrollbar-color
-   desligaria o estilo ::-webkit-scrollbar, por isso fica só aqui. */
-@supports (-moz-appearance: none) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(165, 122, 235, 0.8) transparent;
+/* No iOS, campo com letra menor que 16px dá zoom na página ao receber o foco. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }
 
 :focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
-}
-
-/* Popovers, modais e mensagens: surgem com fade e leve escala. */
-@keyframes surgir {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-}
-
-/* Conteúdo de página: sobe alguns pixels ao entrar. */
-@keyframes entrar {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }
 
 @keyframes aparecer {

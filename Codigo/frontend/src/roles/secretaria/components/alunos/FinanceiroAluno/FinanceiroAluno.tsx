@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { Badge } from '../../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../../components/ui/Button/Button'
 import { ModalAlerta, ModalAviso } from '../../../../../components/modal/Modal/Modal'
-import { Pilulas } from '../../../../../components/financeiro/PainelFinanceiro/PainelFinanceiro'
+import { Opcoes } from '../../../../../components/ui/Filtros/Filtros'
 import { Paginacao } from '../../../../../components/ui/Paginacao/Paginacao'
 import { RiscoDoAluno } from '../../../../../components/financeiro/RiscoAtraso/RiscoAtraso'
 import { StatCard, StatCards } from '../../../../../components/ui/StatCard/StatCard'
@@ -152,7 +152,6 @@ export function FinanceiroAluno({ alunoId, responsavelFinanceiro, anonimizado = 
           label="Em aberto"
           value={formatarMoeda(resumo.valorEmAberto)}
           descricao={descricaoEmAberto(resumo.valorEmAberto, proximoVencimento)}
-          destaque
         />
         <StatCard
           label="Em atraso"
@@ -169,7 +168,7 @@ export function FinanceiroAluno({ alunoId, responsavelFinanceiro, anonimizado = 
             Cobranças e pagamentos
           </h3>
           {cobrancas.length > 0 && (
-            <Pilulas<Filtro> rotulo="Filtrar por situação" opcoes={FILTROS} valor={filtro} onChange={setFiltro} />
+            <Opcoes<Filtro> rotulo="Filtrar por situação" opcoes={FILTROS} valor={filtro} onChange={setFiltro} />
           )}
         </div>
 

@@ -169,7 +169,6 @@ export function DiarioNotas({ avaliacao, notas, onPendente, onSalvo }: DiarioNot
             label="Notas lançadas"
             value={`${lancadas.length} de ${ativos.length}`}
             descricao={ativos.length > 0 && lancadas.length === ativos.length ? 'Turma completa' : 'Alunos ativos'}
-            destaque
           />
           <StatCard
             label="Média da turma"

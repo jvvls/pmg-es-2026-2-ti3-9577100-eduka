@@ -1,9 +1,8 @@
 .dados {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 10px 20px;
+  gap: 10px 24px;
   margin: 0;
-  font-size: 14px;
 }
 
 .dados dt {
@@ -12,20 +11,21 @@
 
 .dados dd {
   margin: 0;
-  color: var(--color-text);
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
-.valor {
+.dados .valor {
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .codigo {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
+  font-size: var(--texto-sm);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .dados {
     grid-template-columns: 1fr;
     gap: 2px;

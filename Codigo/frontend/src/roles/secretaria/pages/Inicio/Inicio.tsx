@@ -68,7 +68,6 @@ export function Inicio() {
 
       <Atalhos
         titulo="Atalhos do dia"
-        horizontal
         itens={[
           {
             rotulo: 'Cadastrar aluno',
@@ -124,7 +123,6 @@ function Numeros({ dados }: { dados: DashboardSecretaria }) {
               ? 'Nenhuma turma ativa'
               : `Em ${turmas.length} ${plural(turmas.length, 'turma ativa', 'turmas ativas')}`
           }
-          destaque
         />
         <StatCard
           label="Vagas ocupadas"
@@ -234,9 +232,6 @@ function LinhaTurma({ turma }: { turma: OcupacaoTurma }) {
         rotulo={`Ocupação da turma ${turma.turmaNome}`}
         alerta={lotada}
       />
-      <span className={`${styles.turmaNumero} ${lotada ? styles.lotada : ''}`}>
-        {turma.matriculasAtivas}/{turma.vagas}
-      </span>
     </li>
   )
 }

@@ -21,13 +21,11 @@
 .popover {
   position: fixed;
   z-index: 100;
-  padding: 12px 14px 10px;
-  /* Opaco: abre sobre campos e textos, e qualquer transparência deixa o texto
-     de baixo aparecer. O vidro fica na borda clara, no brilho e na sombra. */
-  background: var(--glass-bg-opaque);
-  border: var(--glass-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--glass-shadow-opaque);
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
   color: var(--color-text);
   animation: var(--animacao-surgir);
 }
@@ -40,7 +38,7 @@
   --rdp-day-width: 38px;
   --rdp-day_button-height: 34px;
   --rdp-day_button-width: 34px;
-  --rdp-day_button-border-radius: var(--radius-pill);
+  --rdp-day_button-border-radius: var(--radius-md);
   --rdp-day_button-border: 0;
   --rdp-selected-border: 0;
   --rdp-nav-height: 36px;
@@ -50,50 +48,48 @@
   --rdp-outside-opacity: 0.4;
   --rdp-disabled-opacity: 0.3;
 
-  font-size: 14px;
+  font-size: var(--texto-md);
 }
 
 .calendario :global(.rdp-dropdowns) {
   gap: 6px;
 }
 
-/* Mês e ano: botões compactos no estilo dos filtros da tabela. */
+/* Mês e ano: botões compactos. */
 .dropdown {
-  padding: 5px 10px 5px 12px;
+  padding: 4px 8px 4px 10px;
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 800;
+  font-size: var(--texto-md);
+  font-weight: 600;
 }
 
 .dropdown:hover {
-  border-color: var(--color-primary);
+  background: var(--color-mist);
 }
 
 .calendario :global(.rdp-button_previous),
 .calendario :global(.rdp-button_next) {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   color: var(--color-text-muted);
 }
 
 .calendario :global(.rdp-button_previous:hover:not(:disabled)),
 .calendario :global(.rdp-button_next:hover:not(:disabled)) {
   background: var(--color-mist);
-  color: var(--color-primary-text);
+  color: var(--color-text);
 }
 
 .calendario :global(.rdp-weekday) {
   color: var(--color-text-subtle);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-size: var(--texto-xs);
+  font-weight: 600;
 }
 
 .calendario :global(.rdp-day_button:hover:not(:disabled)) {
-  background: var(--color-mist);
+  background: var(--color-neutral-bg);
 }
 
 .calendario :global(.rdp-today:not(.rdp-outside)) {
@@ -114,7 +110,7 @@
 .calendario :global(.rdp-day).diaDestacado :global(.rdp-day_button) {
   position: relative;
   color: var(--color-primary-text);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .calendario :global(.rdp-day).diaDestacado :global(.rdp-day_button)::after {
@@ -147,10 +143,11 @@
   padding-top: 10px;
   border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--texto-sm);
   line-height: 1.4;
 }
 
+/* Amostra do ponto que marca o dia. */
 .marca {
   flex-shrink: 0;
   width: 7px;

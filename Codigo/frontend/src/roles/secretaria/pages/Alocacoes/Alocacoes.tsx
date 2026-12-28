@@ -203,7 +203,6 @@ export function Alocacoes() {
             label="Grade com professor"
             value={`${percentualGeral}%`}
             descricao={<Medidor valor={alocacoes.length} maximo={totalDisciplinas} rotulo="Grade com professor" />}
-            destaque
           />
           <StatCard
             label="Disciplinas sem professor"

@@ -2,16 +2,19 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { descreverAcao, ROTULOS_PERFIL } from '../../../types/auditoria/auditoria'
 import type { AcaoRecente, CobrancaDaSemana, MesFinanceiro, PagamentoRecente } from '../../../types/dashboard/dashboard'
 import { ROTULOS_FORMA_PAGAMENTO, rotuloBaixaManual } from '../../../types/financeiro/pagamentoAluno'
-import { formatarDiaMes, formatarMoeda, formatarMoedaCompacta, hojeIso } from '../../../utils/formatters'
+import { formatarDiaMes, formatarMoeda, hojeIso } from '../../../utils/formatters'
 import { useCarregamento } from '../../../hooks/useCarregamento'
 import { usePaginasDoPainel } from '../../../hooks/usePaginacao'
 import { obterMovimentoFinanceiro } from '../../../services/dashboard/dashboardService'
+import { Aviso } from '../../ui/Aviso/Aviso'
 import { Badge } from '../../ui/Badge/Badge'
-import { Button } from '../../ui/Button/Button'
+import { Estado } from '../../ui/Estado/Estado'
+import { Opcoes } from '../../ui/Filtros/Filtros'
+import { ItemLista, Lista } from '../../ui/Lista/Lista'
 import { formatarIso } from '../../formulario/CampoData/datas'
 import { CampoPeriodo, type Periodo } from '../../formulario/CampoPeriodo/CampoPeriodo'
-import { GraficoComparativo, PaginasDoPainel, Painel, PainelVazio } from '../../layout/Dashboard/Dashboard'
-import { erroDoPeriodo, MESES, rotuladorDeMeses } from './textos'
+import { PaginasDoPainel, Painel, PainelVazio, TabelaComparativa } from '../../layout/Dashboard/Dashboard'
+import { erroDoPeriodo, rotuladorDeMeses } from './textos'
 import styles from './PainelFinanceiro.module.css'
 
 // Blocos do resumo financeiro (GET /dashboard/financeiro), comuns ao Início do
@@ -48,49 +51,15 @@ const PERIODO_INICIAL = 6
 const SEM_MESES: MesFinanceiro[] = []
 
 /** Os últimos meses (atalho) ou um período escolhido no calendário. */
-type FiltroDoGrafico = { tipo: 'meses'; meses: number } | { tipo: 'periodo'; periodo: Periodo }
-
-type PilulasProps<T extends string | number> = {
-  /** Lido pelo leitor de tela, ex.: "Período do gráfico". */
-  rotulo: string
-  opcoes: { valor: T; rotulo: string }[]
-  /** Opção ativa; null quando nenhuma está (ex.: período escolhido à mão). */
-  valor: T | null
-  onChange: (valor: T) => void
-  /** Pílula a mais no fim do grupo (ex.: o calendário do período). */
-  children?: ReactNode
-}
-
-/** Botões de escolha única em forma de pílula, para filtros e agrupamentos. */
-export function Pilulas<T extends string | number>({ rotulo, opcoes, valor, onChange, children }: PilulasProps<T>) {
-  return (
-    <div className={styles.periodos} role="group" aria-label={rotulo}>
-      {opcoes.map((opcao) => {
-        const ativa = opcao.valor === valor
-        return (
-          <button
-            key={opcao.valor}
-            type="button"
-            aria-pressed={ativa}
-            className={`${styles.periodo} ${ativa ? styles.periodoAtivo : ''}`}
-            onClick={() => onChange(opcao.valor)}
-          >
-            {opcao.rotulo}
-          </button>
-        )
-      })}
-      {children}
-    </div>
-  )
-}
+type FiltroDoMovimento = { tipo: 'meses'; meses: number } | { tipo: 'periodo'; periodo: Periodo }
 
 /**
- * Gráfico de barras de cobranças pagas e despesas pagas por mês. Os atalhos
- * mostram os últimos 3, 6 ou 12 meses; "Personalizado" abre um calendário e
- * busca o período escolhido.
+ * Tabela das cobranças pagas e despesas pagas por mês. Os atalhos mostram os
+ * últimos 3, 6 ou 12 meses; "Personalizado" abre um calendário e busca o
+ * período escolhido.
  */
 export function EntrouESaiu({ meses }: { meses: MesFinanceiro[] }) {
-  const [filtro, setFiltro] = useState<FiltroDoGrafico>({ tipo: 'meses', meses: PERIODO_INICIAL })
+  const [filtro, setFiltro] = useState<FiltroDoMovimento>({ tipo: 'meses', meses: PERIODO_INICIAL })
   const [erroPeriodo, setErroPeriodo] = useState<string | null>(null)
   const periodo = filtro.tipo === 'periodo' ? filtro.periodo : null
 
@@ -130,25 +99,22 @@ export function EntrouESaiu({ meses }: { meses: MesFinanceiro[] }) {
     }
     if (periodo && doCalendario.erro) {
       return (
-        <div className={styles.erroGrafico} role="alert">
-          <span>{doCalendario.erro}</span>
-          <Button size="sm" onClick={doCalendario.recarregar}>
-            Tentar novamente
-          </Button>
-        </div>
+        <Estado tipo="erro" className={styles.estado} onTentarDeNovo={doCalendario.recarregar}>
+          {doCalendario.erro}
+        </Estado>
       )
     }
     if (entrou === 0 && saiu === 0) {
       return <PainelVazio>{`Nenhum dinheiro entrou ou saiu ${quando}.`}</PainelVazio>
     }
     return (
-      <GraficoComparativo
+      <TabelaComparativa
         rotulo="Dinheiro que entrou e saiu por mês"
+        colunaGrupo="Mês"
         series={['Entrou', 'Saiu']}
         formatar={formatarMoeda}
-        formatarEixo={formatarMoedaCompacta}
         resumo={[formatarMoeda(entrou), formatarMoeda(saiu)]}
-        aoLadoDaLegenda={
+        saldoDoPeriodo={
           <Badge tone={saldo < 0 ? 'danger' : 'success'}>
             Saldo {saldo < 0 ? '−' : '+'} {formatarMoeda(Math.abs(saldo))}
           </Badge>
@@ -163,8 +129,8 @@ export function EntrouESaiu({ meses }: { meses: MesFinanceiro[] }) {
       titulo="Dinheiro que entrou e saiu"
       descricao={`Cobranças recebidas e despesas pagas ${quando}.`}
       acao={
-        <Pilulas
-          rotulo="Período do gráfico"
+        <Opcoes
+          rotulo="Período do movimento"
           opcoes={PERIODOS.map((meses) => ({ valor: meses, rotulo: `${meses} meses` }))}
           valor={filtro.tipo === 'meses' ? filtro.meses : null}
           onChange={escolherMeses}
@@ -175,15 +141,14 @@ export function EntrouESaiu({ meses }: { meses: MesFinanceiro[] }) {
             placeholder="Personalizado"
             max={hojeIso()}
             aria-pressed={periodo !== null}
-            className={`${styles.periodo} ${periodo ? styles.periodoAtivo : ''}`}
           />
-        </Pilulas>
+        </Opcoes>
       }
     >
       {erroPeriodo && (
-        <p className={styles.avisoPeriodo} role="alert">
+        <Aviso tom="erro" className={styles.avisoPeriodo}>
           {erroPeriodo}
-        </p>
+        </Aviso>
       )}
       {conteudo()}
     </Painel>
@@ -231,7 +196,8 @@ export function VencemNaSemana({ cobrancas, totalEmAtraso, acao }: VencemNaSeman
       }
       acao={acao?.(aba)}
     >
-      <Pilulas<AbaVencimentos>
+      <Opcoes<AbaVencimentos>
+        className={styles.abas}
         rotulo="Quais vencimentos mostrar"
         opcoes={[
           { valor: 'EM_ATRASO', rotulo: `Em atraso (${emAtraso})` },
@@ -245,25 +211,22 @@ export function VencemNaSemana({ cobrancas, totalEmAtraso, acao }: VencemNaSeman
           {aba === 'EM_ATRASO' ? 'Nenhuma cobrança em atraso.' : 'Nenhuma cobrança vence nos próximos dias.'}
         </PainelVazio>
       ) : (
-        <ul className={styles.lista}>
-          {paginacao.itensDaPagina.map((cobranca) => {
-            const atrasada = cobranca.status === 'EM_ATRASO'
-            const [, mes, dia] = cobranca.dataVencimento.split('-')
-            return (
-              <li key={cobranca.id} className={styles.item}>
-                <div className={`${styles.data} ${atrasada ? styles.dataAtrasada : ''}`} aria-hidden="true">
-                  <strong>{dia}</strong>
-                  <span>{MESES[Number(mes) - 1]}</span>
-                </div>
-                <div className={styles.corpo}>
-                  <strong className={styles.titulo}>{cobranca.alunoNome ?? 'Aluno sem nome'}</strong>
-                  <span className={styles.contexto}>
-                    {cobranca.descricao} · vence {formatarDiaMes(cobranca.dataVencimento)}
-                  </span>
-                </div>
-                <div className={styles.lado}>
-                  <strong className={styles.valor}>{formatarMoeda(cobranca.valor)}</strong>
-                  {atrasada ? (
+        <Lista>
+          {paginacao.itensDaPagina.map((cobranca) => (
+            <ItemLista
+              key={cobranca.id}
+              // Para bater o olho na coluna; o leitor de tela já ouve a data no detalhe.
+              inicio={<span aria-hidden="true">{formatarDiaMes(cobranca.dataVencimento)}</span>}
+              titulo={cobranca.alunoNome ?? 'Aluno sem nome'}
+              detalhe={
+                <>
+                  {cobranca.descricao} · vence {formatarDiaMes(cobranca.dataVencimento)}
+                </>
+              }
+              fim={
+                <>
+                  <strong>{formatarMoeda(cobranca.valor)}</strong>
+                  {cobranca.status === 'EM_ATRASO' ? (
                     <Badge tone="danger" icon="alert">
                       Em atraso
                     </Badge>
@@ -272,11 +235,11 @@ export function VencemNaSemana({ cobrancas, totalEmAtraso, acao }: VencemNaSeman
                   ) : (
                     <Badge tone="neutral">A vencer</Badge>
                   )}
-                </div>
-              </li>
-            )
-          })}
-        </ul>
+                </>
+              }
+            />
+          ))}
+        </Lista>
       )}
       <PaginasDoPainel
         paginacao={paginacao}
@@ -294,23 +257,24 @@ export function UltimosPagamentos({ pagamentos }: { pagamentos: PagamentoRecente
       {pagamentos.length === 0 ? (
         <PainelVazio>Nenhum pagamento recebido ainda.</PainelVazio>
       ) : (
-        <ul className={styles.lista}>
+        <Lista>
           {paginacao.itensDaPagina.map((pagamento) => (
-            <li key={pagamento.cobrancaId} className={styles.item}>
-              <div className={styles.corpo}>
-                <strong className={styles.titulo}>{pagamento.alunoNome ?? 'Aluno sem nome'}</strong>
-                <span className={styles.contexto}>
+            <ItemLista
+              key={pagamento.cobrancaId}
+              titulo={pagamento.alunoNome ?? 'Aluno sem nome'}
+              detalhe={
+                <>
                   {pagamento.descricao} ·{' '}
                   {pagamento.forma
                     ? ROTULOS_FORMA_PAGAMENTO[pagamento.forma]
                     : rotuloBaixaManual('Baixa manual', pagamento.formaManual)}{' '}
                   · {quandoFoiPago(pagamento.pagoEm)}
-                </span>
-              </div>
-              <strong className={`${styles.valor} ${styles.recebido}`}>{formatarMoeda(pagamento.valor)}</strong>
-            </li>
+                </>
+              }
+              fim={<strong>{formatarMoeda(pagamento.valor)}</strong>}
+            />
           ))}
-        </ul>
+        </Lista>
       )}
       <PaginasDoPainel paginacao={paginacao} rotulo="Páginas dos últimos pagamentos" />
     </Painel>
@@ -325,20 +289,21 @@ export function UltimasAcoes({ acoes }: { acoes: AcaoRecente[] }) {
       {acoes.length === 0 ? (
         <PainelVazio>Nenhuma ação registrada ainda.</PainelVazio>
       ) : (
-        <ul className={styles.lista}>
+        <Lista>
           {paginacao.itensDaPagina.map((acao, indice) => (
-            <li key={`${acao.registroId}-${acao.dataHora}-${indice}`} className={styles.item}>
-              <div className={styles.corpo}>
-                <strong className={styles.titulo}>
+            <ItemLista
+              key={`${acao.registroId}-${acao.dataHora}-${indice}`}
+              titulo={
+                <>
                   {acao.usuarioId === null ? 'Asaas' : (acao.usuarioNome ?? 'Usuário sem nome')}
                   {acao.perfil && <span className={styles.perfil}> · {ROTULOS_PERFIL[acao.perfil]}</span>}
-                </strong>
-                <span className={styles.contexto}>{descreverAcao(acao.operacao, acao.entidade)}</span>
-              </div>
-              <span className={styles.hora}>{diaEHora(acao.dataHora)}</span>
-            </li>
+                </>
+              }
+              detalhe={descreverAcao(acao.operacao, acao.entidade)}
+              fim={<span className={styles.hora}>{diaEHora(acao.dataHora)}</span>}
+            />
           ))}
-        </ul>
+        </Lista>
       )}
       <PaginasDoPainel paginacao={paginacao} rotulo="Páginas das últimas ações" />
     </Painel>

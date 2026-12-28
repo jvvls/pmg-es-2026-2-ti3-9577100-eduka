@@ -9,7 +9,7 @@
 /* :global(.rdp-root) para ganhar do style.css da biblioteca e do CampoData,
    que pinta de roxo todo dia selecionado: no intervalo, só as pontas. */
 .intervalo:global(.rdp-root) {
-  --rdp-range_middle-background-color: var(--color-veil);
+  --rdp-range_middle-background-color: var(--color-primary-soft);
   --rdp-range_middle-color: var(--color-text);
   --rdp-range_start-date-background-color: var(--color-primary);
   --rdp-range_end-date-background-color: var(--color-primary);
@@ -34,13 +34,12 @@
 }
 
 .dica {
-  color: var(--color-text-subtle);
-  font-size: 13px;
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
 }
 
 .escolhido {
   color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: 13.5px;
-  font-weight: 800;
+  font-size: var(--texto-sm);
+  font-weight: 600;
 }

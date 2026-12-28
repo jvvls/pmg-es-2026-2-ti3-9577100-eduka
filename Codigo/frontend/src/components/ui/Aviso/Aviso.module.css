@@ -1,0 +1,28 @@
+.aviso {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: var(--radius-md);
+  font-size: var(--texto-md);
+  overflow-wrap: anywhere;
+}
+
+.sucesso {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.erro {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.atencao {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.info {
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral);
+}

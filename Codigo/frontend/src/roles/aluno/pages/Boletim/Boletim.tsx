@@ -267,7 +267,6 @@ function BoletimDoAno({ anos, ano, bimestre, onAno, onBimestre }: BoletimDoAnoPr
               ? `Sem notas lançadas ${textoDoRecorte}`
               : `${formatarPontos(resumo.pontos.obtidos)} de ${formatarPontos(resumo.pontos.avaliados)} pontos avaliados`
           }
-          destaque
           alerta={percentual !== null && !atingiuMedia(resumo.pontos.obtidos, resumo.pontos.avaliados)}
         />
         {comFrequencia && (

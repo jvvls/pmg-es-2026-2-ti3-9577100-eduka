@@ -1,0 +1,21 @@
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 24px 16px;
+  color: var(--color-text-muted);
+  font-size: var(--texto-md);
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.texto strong {
+  color: var(--color-text);
+  font-weight: 600;
+}

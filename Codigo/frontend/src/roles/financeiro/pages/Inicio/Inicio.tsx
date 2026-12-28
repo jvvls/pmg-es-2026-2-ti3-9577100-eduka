@@ -49,7 +49,6 @@ function Resumo({ dados }: { dados: DashboardFinanceiro }) {
           label="Recebido este mês"
           value={formatarMoeda(recebidoNoMes.valor)}
           descricao={quantasCobrancas(recebidoNoMes.quantidade)}
-          destaque
         />
         <StatCard
           label="Falta receber"
@@ -80,7 +79,6 @@ function Resumo({ dados }: { dados: DashboardFinanceiro }) {
 
       <Atalhos
         titulo="Atalhos do dia"
-        horizontal
         itens={[
           { rotulo: 'Nova cobrança', icon: 'plus', onClick: () => navigate(paths.financeiro.novaCobranca) },
           { rotulo: 'Ver cobranças em atraso', icon: 'alert', onClick: () => navigate(COBRANCAS_EM_ATRASO) },
@@ -92,7 +90,7 @@ function Resumo({ dados }: { dados: DashboardFinanceiro }) {
 
       <EntrouESaiu meses={dados.ultimosMeses} />
 
-      <Colunas esticar>
+      <Colunas>
         <VencemNaSemana
           cobrancas={dados.vencemNaSemana}
           totalEmAtraso={emAtraso.cobrancas}

@@ -104,7 +104,6 @@ export function MinhasTurmas() {
               label="Turmas"
               value={turmas.length}
               descricao={ativas === turmas.length ? 'Todas ativas' : `${ativas} ativas`}
-              destaque
             />
             <StatCard label="Disciplinas" value={disciplinas} descricao="Que você leciona" />
             <StatCard label="Carga horária" value={`${cargaHoraria} h`} descricao="Somando todas as turmas" />

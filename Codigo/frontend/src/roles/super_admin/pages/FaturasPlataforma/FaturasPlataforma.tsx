@@ -125,7 +125,6 @@ export function FaturasPlataforma() {
                 label={`Recebido em ${nomeDoMes(hojeIso())}`}
                 value={formatarMoeda(resumo.recebido)}
                 descricao={`${resumo.pagas} ${plural(resumo.pagas, 'fatura paga', 'faturas pagas')}`}
-                destaque
               />
               <StatCard
                 label="Em atraso"

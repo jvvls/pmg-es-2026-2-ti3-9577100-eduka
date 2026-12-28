@@ -276,7 +276,6 @@ export function Despesas() {
             label="Ainda falta pagar"
             value={formatarMoeda(aPagar.valor)}
             descricao={plural(aPagar.quantidade, 'despesa em aberto', 'despesas em aberto')}
-            destaque
           />
           <StatCard
             label={recorte ? `Total do ${recorte}` : 'Total'}

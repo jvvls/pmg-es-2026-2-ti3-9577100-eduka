@@ -1,0 +1,92 @@
+.lista {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--color-border);
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.inicio {
+  flex-shrink: 0;
+  width: 48px;
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.titulo {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.detalhe {
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
+}
+
+.fim {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.fim strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.acao {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Celular: o valor e os botões descem, alinhados com o texto. */
+@media (max-width: 640px) {
+  .item {
+    flex-wrap: wrap;
+  }
+
+  /* 60px: a data (48px) e o intervalo (12px) ficam na mesma linha do texto. */
+  .corpo {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .fim {
+    flex-basis: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    text-align: left;
+  }
+
+  .acao {
+    flex-basis: 100%;
+  }
+
+  .inicio ~ .fim,
+  .inicio ~ .acao {
+    padding-left: 60px;
+  }
+}

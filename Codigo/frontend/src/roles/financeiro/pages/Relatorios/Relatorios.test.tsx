@@ -115,6 +115,12 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+/** Receitas, despesas e saldo na linha do mês (ou do "Total"). */
+function valoresDoMes(painel: HTMLElement, mes: string): (string | null)[] {
+  const linha = within(painel).getByRole('rowheader', { name: mes }).closest('tr') as HTMLElement
+  return within(linha).getAllByRole('cell').map((celula) => celula.textContent)
+}
+
 describe('Relatórios financeiros', () => {
   it('abre com este bimestre e mostra os números do período', async () => {
     const chamadas = simular()
@@ -136,14 +142,15 @@ describe('Relatórios financeiros', () => {
     expect(within(cards).getByText(`${reais(200)} em 1 cobrança`)).toBeInTheDocument()
   })
 
-  it('mostra o saldo de cada mês no gráfico', async () => {
+  it('mostra o saldo de cada mês na tabela, com o total', async () => {
     simular()
     abrir()
 
     const painel = await screen.findByRole('region', { name: 'Receitas e despesas no período' })
-    expect(within(painel).getByRole('img', { name: `Saldo em setembro de 2026: ${formatarMoeda(600)}` })).toHaveTextContent(
-      '+600',
-    )
+    expect(within(painel).getByRole('columnheader', { name: 'Saldo' })).toBeInTheDocument()
+    expect(valoresDoMes(painel, 'Setembro de 2026')).toEqual([600, 0, 600].map(formatarMoeda))
+    // O recebido, as despesas pagas e a soma dos saldos.
+    expect(valoresDoMes(painel, 'Total')).toEqual([1000, 400, 600].map(formatarMoeda))
   })
 
   it('mostra as formas de pagamento com a baixa manual e sem "Comprovante enviado"', async () => {
@@ -205,7 +212,7 @@ describe('Relatórios financeiros', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
-  it('mostra um recebido negativo sem quebrar as barras', async () => {
+  it('mostra um recebido negativo com o sinal',async () => {
     simular({
       corpo: {
         ...RELATORIO,
@@ -218,8 +225,7 @@ describe('Relatórios financeiros', () => {
     abrir()
 
     const painel = await screen.findByRole('region', { name: 'Receitas e despesas no período' })
-    const barra = within(painel).getByRole('img', { name: /^Receitas em setembro/ })
-    expect(barra).toHaveStyle({ height: '0%' })
+    expect(valoresDoMes(painel, 'Setembro de 2026')).toEqual([-50, 0, -50].map(formatarMoeda))
     const formas = screen.getByRole('region', { name: 'Formas de pagamento' })
     expect(within(formas).getByRole('meter')).toHaveAttribute('aria-valuetext', '—')
   })

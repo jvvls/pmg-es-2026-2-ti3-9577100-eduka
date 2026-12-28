@@ -1,88 +1,50 @@
 .central {
   display: flex;
   flex-direction: column;
-  gap: 14px;
 }
 
 .secao {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.7);
+  gap: 8px;
+  padding: 16px 0;
+  border-top: 1px solid var(--color-border);
 }
 
-/* O bloco de quem procurar primeiro ganha o brilho lilás. */
-.secaoDestaque {
-  border-color: var(--color-mauve);
-  background:
-    radial-gradient(120% 100% at 100% 0%, var(--color-primary-soft) 0%, transparent 60%), rgba(255, 255, 255, 0.85);
+.secao:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.secao:last-child {
+  padding-bottom: 0;
 }
 
 .secaoTitulo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 900;
-  color: var(--color-text);
-}
-
-.secaoIcone {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 9px;
-  background: var(--color-veil);
-  color: var(--color-primary-text);
+  font-size: var(--texto-md);
+  font-weight: 700;
 }
 
 .texto,
-.dicas {
-  font-size: 13.5px;
-  line-height: 1.5;
+.dicas,
+.legenda,
+.contatoVazio {
   color: var(--color-text-muted);
+  font-size: var(--texto-sm);
 }
 
 .dicas p + p {
   margin-top: 6px;
 }
 
-.legenda {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--color-text-subtle);
-}
-
 .lista {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lista li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 13.5px;
-  line-height: 1.4;
-  color: var(--color-text);
-}
-
-.lista svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--color-primary-text);
+  padding: 0 0 0 18px;
+  font-size: var(--texto-sm);
 }
 
 /* ---- Contato da escola ---- */
@@ -90,7 +52,7 @@
 .contato {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .contatoTopo {
@@ -99,20 +61,18 @@
 }
 
 .contatoTopo strong {
-  font-size: 15px;
-  color: var(--color-text);
+  font-weight: 600;
 }
 
 .contatoTopo span {
-  font-size: 12.5px;
   color: var(--color-text-muted);
+  font-size: var(--texto-sm);
 }
 
 /* Um canal por linha: o e-mail costuma ser longo e o modal é estreito. */
 .canais {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
 }
 
 .canal {
@@ -120,53 +80,39 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  padding: 10px 12px;
-  border: 1px solid rgba(235, 217, 252, 0.95);
-  border-radius: var(--radius-md);
-  background: var(--color-surface, #fff);
-  color: var(--color-text);
-  font-size: 14px;
-  font-weight: 700;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-primary-text);
   text-decoration: none;
-  transition:
-    border-color 0.15s,
-    background-color 0.15s;
 }
 
-.canal:hover {
-  border-color: var(--color-primary);
-  background: var(--color-mist);
+.canal:hover .canalValor {
+  text-decoration: underline;
 }
 
 .canal svg {
   flex-shrink: 0;
-  color: var(--color-primary-text);
+  color: var(--color-text-muted);
 }
 
 .canalTexto {
   display: flex;
-  flex-direction: column;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
 }
 
 /* Num flex, o texto não encolhe abaixo do próprio tamanho sem min-width: 0; o
-   overflow-wrap quebra o que ainda não couber em vez de vazar do cartão. */
+   overflow-wrap quebra o que ainda não couber em vez de vazar do modal. */
 .canalValor {
   min-width: 0;
+  font-weight: 600;
   overflow-wrap: anywhere;
-  line-height: 1.35;
 }
 
 .canal small {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--color-text-subtle);
-}
-
-.contatoVazio {
-  font-size: 13.5px;
   color: var(--color-text-muted);
+  font-size: var(--texto-xs);
 }
 
 /* ---- Suporte do Eduka ---- */
@@ -176,25 +122,18 @@
   align-self: flex-start;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px;
-  border-radius: var(--radius-pill);
-  background: var(--button-primary-bg);
-  box-shadow: var(--button-primary-shadow);
-  color: var(--color-on-primary);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 800;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
   text-decoration: none;
 }
 
 .botaoSuporte:hover {
-  filter: brightness(1.05);
-}
-
-.botaoSuporte:focus-visible,
-.canal:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  background: var(--color-mist);
 }
 
 /* ---- Perguntas frequentes ---- */
@@ -205,11 +144,11 @@
 }
 
 .pergunta {
-  border-bottom: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-border);
 }
 
-.pergunta:last-child {
-  border-bottom: 0;
+.pergunta:first-child {
+  border-top: 0;
 }
 
 .pergunta summary {
@@ -218,9 +157,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 10px 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-text);
+  font-weight: 500;
   cursor: pointer;
   list-style: none;
 }
@@ -232,7 +169,7 @@
 .pergunta summary svg {
   flex-shrink: 0;
   color: var(--color-text-subtle);
-  transition: transform 0.2s;
+  transition: transform 0.15s;
 }
 
 .pergunta[open] summary svg {
@@ -241,7 +178,6 @@
 
 .pergunta p {
   padding: 0 0 12px;
-  font-size: 13.5px;
-  line-height: 1.5;
   color: var(--color-text-muted);
+  font-size: var(--texto-sm);
 }

@@ -76,7 +76,6 @@ function Resumo({ dados }: { dados: DashboardProfessor }) {
           label="Turmas"
           value={dados.turmas}
           descricao={`${dados.disciplinas} ${plural(dados.disciplinas, 'disciplina', 'disciplinas')}`}
-          destaque
         />
         <StatCard label="Alunos" value={dados.alunos} descricao="Com matrícula ativa" />
         <StatCard label="Avaliações" value={dados.avaliacoes} descricao="Cadastradas nas suas turmas" />
@@ -103,7 +102,6 @@ function Resumo({ dados }: { dados: DashboardProfessor }) {
       {dados.turmas > 0 && (
         <Atalhos
           titulo="Atalhos do dia"
-          horizontal
           itens={[
             ...(comChamada
               ? [{ rotulo: 'Fazer chamada', icon: 'calendar' as const, onClick: () => navigate(paths.professor.chamada) }]

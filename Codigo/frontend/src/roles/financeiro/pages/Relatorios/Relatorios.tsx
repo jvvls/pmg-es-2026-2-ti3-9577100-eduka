@@ -7,12 +7,12 @@ import { CampoData } from '../../../../components/formulario/CampoData/CampoData
 import type { Periodo } from '../../../../components/formulario/CampoPeriodo/CampoPeriodo'
 import {
   EstadoDashboard,
-  GraficoComparativo,
   Medidor,
   Painel,
   PainelVazio,
+  TabelaComparativa,
 } from '../../../../components/layout/Dashboard/Dashboard'
-import { Pilulas } from '../../../../components/financeiro/PainelFinanceiro/PainelFinanceiro'
+import { Opcoes } from '../../../../components/ui/Filtros/Filtros'
 import { erroDoPeriodo, nomeDoMes, quantasCobrancas, rotuladorDeMeses } from '../../../../components/financeiro/PainelFinanceiro/textos'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
@@ -26,7 +26,6 @@ import { ROTULOS_FORMA_PAGAMENTO } from '../../../../types/financeiro/pagamentoA
 import type { FormaRelatorio, LinhaResumo, RelatorioFinanceiro } from '../../../../types/financeiro/relatorioFinanceiro'
 import {
   formatarMoeda,
-  formatarMoedaCompacta,
   formatarPercentual,
   hojeIso,
   plural,
@@ -123,7 +122,7 @@ export function Relatorios() {
       }
     >
       <section className={styles.filtros} aria-label="Período do relatório">
-        <Pilulas rotulo="Período rápido" opcoes={PERIODOS_RAPIDOS} valor={rapido} onChange={escolherRapido} />
+        <Opcoes rotulo="Período rápido" opcoes={PERIODOS_RAPIDOS} valor={rapido} onChange={escolherRapido} />
         <div className={styles.datas}>
           <Campo label="De" className={styles.data}>
             {(campo) => (
@@ -197,7 +196,6 @@ function Numeros({ dados }: { dados: RelatorioFinanceiro }) {
         label="Total recebido"
         value={formatarMoeda(recebido.valor)}
         descricao={estornado.valor > 0 ? `${pagamentos} · ${formatarMoeda(estornado.valor)} estornados` : pagamentos}
-        destaque
       />
       <StatCard
         label="Total de despesas"
@@ -236,11 +234,11 @@ function ReceitasEDespesas({ dados }: { dados: RelatorioFinanceiro }) {
       {semMovimento ? (
         <PainelVazio>Nenhum dinheiro entrou ou saiu neste período.</PainelVazio>
       ) : (
-        <GraficoComparativo
+        <TabelaComparativa
           rotulo="Receitas e despesas pagas por mês"
+          colunaGrupo="Mês"
           series={['Receitas', 'Despesas pagas']}
           formatar={formatarMoeda}
-          formatarEixo={formatarMoedaCompacta}
           resumo={[formatarMoeda(dados.recebido.valor), formatarMoeda(dados.despesasPagas.valor)]}
           grupos={meses.map((mes) => ({
             ...rotularMes(mes.mes),
@@ -325,7 +323,7 @@ function Resumo({ resumo }: { resumo: RelatorioFinanceiro['resumo'] }) {
     <Painel
       titulo={titulo}
       descricao="Cobranças que vencem no período, sem as canceladas."
-      acao={<Pilulas rotulo="Agrupar o resumo" opcoes={AGRUPAMENTOS} valor={agrupamento} onChange={setAgrupamento} />}
+      acao={<Opcoes rotulo="Agrupar o resumo" opcoes={AGRUPAMENTOS} valor={agrupamento} onChange={setAgrupamento} />}
     >
       {linhas.length === 0 ? (
         <PainelVazio>Nenhuma cobrança vence neste período.</PainelVazio>

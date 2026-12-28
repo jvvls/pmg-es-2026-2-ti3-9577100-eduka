@@ -179,7 +179,6 @@ export function Professores() {
             label="Professores ativos"
             value={resumo.ativos}
             descricao={`De ${resumo.total} cadastrados`}
-            destaque
           />
           <StatCard label="Inativos" value={resumo.total - resumo.ativos} descricao="Afastados ou de licença" />
           <StatCard

@@ -10,6 +10,7 @@ import {
 } from '../../../types/financeiro/riscoAtraso'
 import { formatarMoeda } from '../../../utils/formatters'
 import { Badge } from '../../ui/Badge/Badge'
+import { ItemLista, Lista } from '../../ui/Lista/Lista'
 import { PaginasDoPainel, Painel, PainelVazio } from '../../layout/Dashboard/Dashboard'
 import styles from './RiscoAtraso.module.css'
 
@@ -52,24 +53,27 @@ export function AlunosEmRisco({ acao }: { acao?: ReactNode }) {
     }
     return (
       <>
-        <ul className={styles.lista}>
+        <Lista>
           {paginacao.itensDaPagina.map((risco) => (
-            <li key={risco.alunoId} className={styles.item}>
-              <div className={styles.corpo}>
-                <strong className={styles.titulo}>{risco.alunoNome ?? 'Aluno sem nome'}</strong>
-                <span className={`${styles.contexto} ${styles.motivoCurto}`} title={risco.motivo}>
+            <ItemLista
+              key={risco.alunoId}
+              titulo={risco.alunoNome ?? 'Aluno sem nome'}
+              detalhe={
+                <span className={styles.motivoCurto} title={risco.motivo}>
                   {risco.motivo}
                 </span>
-              </div>
-              <div className={styles.lado}>
-                {risco.indicadores.valorEmAtraso > 0 && (
-                  <strong className={styles.valor}>{formatarMoeda(risco.indicadores.valorEmAtraso)}</strong>
-                )}
-                <NivelRisco nivel={risco.nivel} />
-              </div>
-            </li>
+              }
+              fim={
+                <>
+                  {risco.indicadores.valorEmAtraso > 0 && (
+                    <strong>{formatarMoeda(risco.indicadores.valorEmAtraso)}</strong>
+                  )}
+                  <NivelRisco nivel={risco.nivel} />
+                </>
+              }
+            />
           ))}
-        </ul>
+        </Lista>
         <PaginasDoPainel paginacao={paginacao} rotulo="Páginas dos alunos em risco" />
       </>
     )
@@ -94,7 +98,7 @@ export function RiscoDoAluno({ risco }: { risco: RiscoAtraso }) {
         <strong className={styles.titulo}>Risco de atraso</strong>
         <NivelRisco nivel={risco.nivel} />
       </div>
-      <p className={styles.motivo}>{risco.motivo}</p>
+      <p>{risco.motivo}</p>
       <ul className={styles.fatores}>
         {risco.fatores.map((fator) => (
           <li key={fator.regra}>
