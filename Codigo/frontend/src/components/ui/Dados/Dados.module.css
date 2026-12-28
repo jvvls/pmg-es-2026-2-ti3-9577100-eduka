@@ -1,0 +1,51 @@
+.dados {
+  display: grid;
+  gap: 16px 24px;
+  margin: 0;
+}
+
+.duas {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tres {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.quatro {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.dados > div {
+  min-width: 0;
+}
+
+.dados > .largo {
+  grid-column: 1 / -1;
+}
+
+.dados dt {
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
+}
+
+.dados dd {
+  margin: 0;
+  font-size: var(--texto-md);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1180px) {
+  .tres,
+  .quatro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .dados {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}

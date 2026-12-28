@@ -8,7 +8,7 @@ import styles from './BotaoAjudaFlutuante.module.css'
 
 /**
  * "Ajuda" das telas fora do painel (login, página inicial, aviso de
- * privacidade, 404...), fixo no canto da tela. Se já houver sessão (ex.: no
+ * privacidade, 404...), no rodapé da tela. Se já houver sessão (ex.: no
  * aviso de privacidade), a Central mostra a ajuda do perfil.
  */
 export function BotaoAjudaFlutuante({ tela }: { tela?: string }) {

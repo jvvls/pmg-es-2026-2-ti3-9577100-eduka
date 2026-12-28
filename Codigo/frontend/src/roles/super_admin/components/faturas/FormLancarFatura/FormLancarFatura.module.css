@@ -1,20 +1,15 @@
-.cartao {
+/* Coluna ao lado da tabela, separada só pela linha. */
+.formulario {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 24px 22px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
+  gap: var(--espaco-3);
+  padding-left: var(--espaco-5);
+  border-left: 1px solid var(--color-border);
 }
 
 .titulo {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 800;
+  font-size: var(--texto-lg);
+  font-weight: 700;
 }
 
 .dupla {
@@ -24,32 +19,21 @@
   align-items: start;
 }
 
-.aviso {
-  display: flex;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-primary-soft);
+.nota {
   color: var(--color-text-muted);
-  font-size: 12.5px;
-}
-
-.aviso svg {
-  flex-shrink: 0;
-}
-
-.erro {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--texto-sm);
 }
 
 .enviar {
   width: 100%;
   justify-content: center;
+}
+
+@media (max-width: 1180px) {
+  .formulario {
+    max-width: 480px;
+    padding: var(--espaco-5) 0 0;
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
+  }
 }

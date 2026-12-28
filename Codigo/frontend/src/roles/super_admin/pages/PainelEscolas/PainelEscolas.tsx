@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { generatePath, useLocation, useNavigate } from 'react-router'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../components/ui/Button/Button'
 import { ConfirmarExclusao } from '../../../../components/modal/ConfirmarExclusao/ConfirmarExclusao'
 import { paths } from '../../../../routes/paths'
@@ -12,7 +13,6 @@ import { EscolasTable } from '../../components/escolas/EscolasTable/EscolasTable
 import { useEscolas } from '../../hooks/useEscolas'
 import { SuperAdminLayout } from '../../layouts/SuperAdminLayout'
 import type { EstadoPainelEscolas } from '../EditarEscola/EditarEscola'
-import styles from './PainelEscolas.module.css'
 
 export function PainelEscolas() {
   const { escolas, uso, erroUso, carregando, erro, recarregar, alternarSituacao, cadastrar } = useEscolas()
@@ -82,26 +82,13 @@ export function PainelEscolas() {
         </Button>
       }
     >
-
       <EscolasStats escolas={escolas} />
 
-      {sucesso && (
-        <p className={styles.sucesso} role="status">
-          {sucesso}
-        </p>
-      )}
+      {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
 
-      {erroUso && !erro && (
-        <p className={styles.alerta} role="alert">
-          Não foi possível carregar o uso das escolas. {erroUso}
-        </p>
-      )}
+      {erroUso && !erro && <Aviso tom="erro">Não foi possível carregar o uso das escolas. {erroUso}</Aviso>}
 
-      {erroAcao && (
-        <p className={styles.alerta} role="alert">
-          {erroAcao}
-        </p>
-      )}
+      {erroAcao && <Aviso tom="erro">{erroAcao}</Aviso>}
 
       <EscolasTable
         escolas={escolas}

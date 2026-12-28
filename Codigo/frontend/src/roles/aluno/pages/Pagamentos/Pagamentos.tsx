@@ -3,8 +3,13 @@ import { Badge } from '../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../components/ui/Button/Button'
 import { CampoPeriodo, type Periodo } from '../../../../components/formulario/CampoPeriodo/CampoPeriodo'
 import { ModalComprovante } from '../../../../components/financeiro/Comprovante/ModalComprovante'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { BarraFiltros, Opcoes } from '../../../../components/ui/Filtros/Filtros'
+import f from '../../../../components/ui/Filtros/Filtros.module.css'
 import { Paginacao } from '../../../../components/ui/Paginacao/Paginacao'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
+import { Moldura, Tabela } from '../../../../components/ui/Tabela/Tabela'
+import t from '../../../../components/ui/Tabela/Tabela.module.css'
 import { usePaginacao } from '../../../../hooks/usePaginacao'
 import { buscarComprovante, buscarHistoricoFinanceiro } from '../../../../services/financeiro/pagamentoAlunoService'
 import {
@@ -119,15 +124,16 @@ export function Pagamentos() {
 
   return (
     <AlunoLayout titulo="Pagamentos" subtitulo="Suas mensalidades e taxas. Pague com PIX ou boleto sem sair do Eduka.">
-      {carregando && <div className={styles.mensagem} role="status">Carregando seus pagamentos…</div>}
+      {carregando && (
+        <Estado tipo="carregando" className={styles.estado}>
+          Carregando seus pagamentos…
+        </Estado>
+      )}
 
       {!carregando && erro && (
-        <div className={styles.mensagem} role="alert">
-          <span>{erro}</span>
-          <Button size="sm" onClick={recarregar}>
-            Tentar novamente
-          </Button>
-        </div>
+        <Estado tipo="erro" className={styles.estado} onTentarDeNovo={recarregar}>
+          {erro}
+        </Estado>
       )}
 
       {!carregando && !erro && historico && (
@@ -136,10 +142,9 @@ export function Pagamentos() {
             <ProximaMensalidade cobranca={proxima} onPagar={pagar} />
           ) : (
             cobrancas.length > 0 && (
-              <div className={styles.mensagem}>
-                <strong>Tudo em dia!</strong>
-                <span>Você não tem nenhuma cobrança em aberto.</span>
-              </div>
+              <Estado tipo="vazio" className={styles.estado} titulo="Tudo em dia!">
+                Você não tem nenhuma cobrança em aberto.
+              </Estado>
             )
           )}
 
@@ -169,93 +174,90 @@ export function Pagamentos() {
           )}
 
           {cobrancas.length === 0 && (
-            <div className={styles.mensagem}>
-              <strong>Nenhuma cobrança por aqui.</strong>
-              <span>Quando a escola lançar uma mensalidade ou taxa, ela aparece nesta tela.</span>
-            </div>
+            <Estado tipo="vazio" className={styles.estado} titulo="Nenhuma cobrança por aqui.">
+              Quando a escola lançar uma mensalidade ou taxa, ela aparece nesta tela.
+            </Estado>
           )}
 
           {cobrancas.length > 0 && (
-            <section ref={topoHistorico} className={styles.cartao} aria-labelledby="titulo-historico">
+            <section ref={topoHistorico} className={styles.historico} aria-labelledby="titulo-historico">
               <h2 id="titulo-historico" className={styles.tituloSecao}>
                 Histórico
               </h2>
 
-              <div className={styles.filtros}>
-                <div className={styles.pilulas} role="group" aria-label="Filtrar por situação">
-                  {FILTROS.map((opcao) => (
-                    <button
-                      key={opcao}
-                      type="button"
-                      aria-pressed={filtro === opcao}
-                      className={`${styles.pilula} ${filtro === opcao ? styles.pilulaAtiva : ''}`}
-                      onClick={() => setFiltro(opcao)}
-                    >
-                      {ROTULOS_FILTRO[opcao]}
-                      <span className={styles.contador}>{noPeriodo.filter((c) => passaNaSituacao(c, opcao)).length}</span>
-                    </button>
-                  ))}
-                </div>
-                <div className={styles.periodo}>
-                  <CampoPeriodo
-                    valor={periodo}
-                    onChange={setPeriodo}
-                    placeholder="Período de vencimento"
-                    // Mensalidades futuras também têm vencimento: o calendário vai até o fim do ano que vem.
-                    max={`${Number(hojeIso().slice(0, 4)) + 1}-12-31`}
-                    mesInicial={hojeIso()}
-                    aria-pressed={periodo !== null}
-                    className={`${styles.pilula} ${periodo ? styles.pilulaAtiva : ''}`}
-                  />
-                  {periodo && (
-                    <Button size="sm" onClick={() => setPeriodo(null)}>
-                      Limpar período
-                    </Button>
-                  )}
-                </div>
-              </div>
+              <BarraFiltros>
+                <Opcoes
+                  rotulo="Filtrar por situação"
+                  opcoes={FILTROS.map((opcao) => ({
+                    valor: opcao,
+                    rotulo: ROTULOS_FILTRO[opcao],
+                    quantidade: noPeriodo.filter((c) => passaNaSituacao(c, opcao)).length,
+                  }))}
+                  valor={filtro}
+                  onChange={setFiltro}
+                />
+                <CampoPeriodo
+                  valor={periodo}
+                  onChange={setPeriodo}
+                  placeholder="Período de vencimento"
+                  // Mensalidades futuras também têm vencimento: o calendário vai até o fim do ano que vem.
+                  max={`${Number(hojeIso().slice(0, 4)) + 1}-12-31`}
+                  mesInicial={hojeIso()}
+                  aria-pressed={periodo !== null}
+                  className={`${f.controle} ${periodo ? f.controleAtivo : ''}`}
+                />
+                {periodo && <Button onClick={() => setPeriodo(null)}>Limpar período</Button>}
+              </BarraFiltros>
 
               {filtradas.length === 0 ? (
-                <p className={styles.semResultado}>Nenhuma cobrança encontrada para estes filtros.</p>
+                <Estado tipo="vazio" className={styles.estado}>
+                  Nenhuma cobrança encontrada para estes filtros.
+                </Estado>
               ) : (
                 <>
-                  <div className={styles.rolagem}>
-                    <table className={styles.tabela}>
+                  <Moldura>
+                    <Tabela larguraMinima={900}>
                       <thead>
                         <tr>
                           <th scope="col">Descrição</th>
                           <th scope="col">Vencimento</th>
-                          <th scope="col" className={styles.numero}>
+                          <th scope="col" className={t.numero}>
                             Valor
                           </th>
                           <th scope="col">Situação</th>
                           <th scope="col">Pagamento</th>
-                          <th scope="col" className={styles.acao}>
-                            <span className={styles.somenteLeitor}>Ações</span>
+                          <th scope="col" className={t.acoes}>
+                            <span className={t.somenteLeitor}>Ações</span>
                           </th>
                         </tr>
                       </thead>
                       <tbody>
                         {paginasHistorico.itensDaPagina.map((c) => (
                           <tr key={c.id}>
-                            <td className={styles.colPrincipal}>
-                              <span className={styles.descricao}>{c.descricao}</span>
-                              {c.turmaNome && <span className={styles.secundario}>{c.turmaNome}</span>}
+                            <td className={t.principal}>
+                              {c.descricao}
+                              {c.turmaNome && <span className={t.subtexto}>{c.turmaNome}</span>}
                             </td>
-                            <td data-rotulo="Vencimento" className={styles.data}>{formatarData(c.dataVencimento)}</td>
-                            <td data-rotulo="Valor" className={styles.numero}>{formatarMoeda(c.pagamento?.valorPago ?? c.valor)}</td>
+                            <td data-rotulo="Vencimento" className={t.semQuebra}>
+                              {formatarData(c.dataVencimento)}
+                            </td>
+                            <td data-rotulo="Valor" className={t.numero}>
+                              {formatarMoeda(c.pagamento?.valorPago ?? c.valor)}
+                            </td>
                             <td data-rotulo="Situação">
                               <Badge tone={TOM_STATUS[c.status]}>{ROTULOS_STATUS_COBRANCA_ALUNO[c.status]}</Badge>
                             </td>
-                            <td data-rotulo="Pagamento" className={styles.secundario}>{descreverPagamento(c) ?? '—'}</td>
-                            <td className={styles.acao}>
+                            <td data-rotulo="Pagamento" className={t.secundario}>
+                              {descreverPagamento(c) ?? '—'}
+                            </td>
+                            <td className={t.acoes}>
                               <AcaoDaCobranca cobranca={c} onPagar={pagar} onVerComprovante={setComprovanteDe} />
                             </td>
                           </tr>
                         ))}
                       </tbody>
-                    </table>
-                  </div>
+                    </Tabela>
+                  </Moldura>
                   <Paginacao paginacao={paginasHistorico} rotulo="Páginas do histórico" />
                 </>
               )}
@@ -291,14 +293,23 @@ function AcaoDaCobranca({
   onPagar: AcaoPagar
   onVerComprovante: (comprovanteUrl: string) => void
 }) {
-  if (podePagar(cobranca.status)) return <BotaoPagar cobranca={cobranca} onPagar={onPagar} tamanho="sm" />
+  // Abre o modal, onde o aluno escolhe PIX ou boleto. O botão principal da tela é o da próxima cobrança.
+  if (podePagar(cobranca.status)) {
+    return (
+      <Button
+        size="sm"
+        onClick={() => onPagar(cobranca)}
+        aria-label={`Pagar ${cobranca.descricao} com PIX ou boleto`}
+      >
+        Pagar
+      </Button>
+    )
+  }
   const comprovanteUrl = cobranca.pagamento?.comprovanteUrl
   if (comprovanteUrl) {
     return (
       <Button
         size="sm"
-        variant="outline"
-        icon="eye"
         onClick={() => onVerComprovante(comprovanteUrl)}
         aria-label={`Ver o comprovante de ${cobranca.descricao}`}
       >
@@ -307,30 +318,5 @@ function AcaoDaCobranca({
     )
   }
   // Baixa feita pela escola: o Eduka não tem comprovante para mostrar.
-  return cobranca.status === 'PAGA' ? <span className={styles.secundario}>Sem comprovante</span> : null
-}
-
-/** "Pagar": abre o modal, onde o aluno escolhe PIX ou boleto. */
-function BotaoPagar({
-  cobranca,
-  onPagar,
-  tamanho,
-}: {
-  cobranca: CobrancaDoHistorico
-  onPagar: AcaoPagar
-  tamanho: 'sm' | 'md'
-}) {
-  return (
-    <div className={styles.botoes}>
-      <Button
-        size={tamanho}
-        variant="primary"
-        icon="card"
-        onClick={() => onPagar(cobranca)}
-        aria-label={`Pagar ${cobranca.descricao} com PIX ou boleto`}
-      >
-        Pagar
-      </Button>
-    </div>
-  )
+  return cobranca.status === 'PAGA' ? <span className={t.secundario}>Sem comprovante</span> : null
 }

@@ -1,5 +1,8 @@
 import { useNavigate } from 'react-router'
+import { Badge } from '../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../components/ui/Button/Button'
+import { Moldura, Tabela } from '../../../../components/ui/Tabela/Tabela'
+import t from '../../../../components/ui/Tabela/Tabela.module.css'
 import { Icon } from '../../../../components/ui/Icon/Icon'
 import { Atalhos, EstadoDashboard, Medidor, Painel, PainelVazio } from '../../../../components/layout/Dashboard/Dashboard'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
@@ -14,14 +17,8 @@ import { PedidosCorrecao } from '../../components/alunos/PedidosCorrecao/Pedidos
 import { SecretariaLayout } from '../../layouts/SecretariaLayout'
 import styles from './Inicio.module.css'
 
-/** Ordem da legenda da situação das matrículas; a cor de cada uma vem do CSS. */
+/** Ordem das linhas na situação das matrículas. */
 const SITUACOES: StatusMatricula[] = ['ATIVA', 'CONCLUIDA', 'TRANCADA', 'CANCELADA']
-const COR_SITUACAO: Record<StatusMatricula, string> = {
-  ATIVA: styles.ativa,
-  CONCLUIDA: styles.concluida,
-  TRANCADA: styles.trancada,
-  CANCELADA: styles.cancelada,
-}
 
 type Curso = {
   nome: string
@@ -68,7 +65,6 @@ export function Inicio() {
 
       <Atalhos
         titulo="Atalhos do dia"
-        horizontal
         itens={[
           {
             rotulo: 'Cadastrar aluno',
@@ -86,21 +82,14 @@ export function Inicio() {
         ]}
       />
 
-      <div className={`${styles.grade} ${dados ? '' : styles.soPedidos}`}>
-        <div className={styles.areaPedidos}>
-          <PedidosCorrecao onVerAlunos={() => navigate(paths.secretaria.alunos)} />
-        </div>
-        {dados && (
-          <>
-            <div className={styles.areaTurmas}>
-              <OcupacaoDasTurmas turmas={dados.turmas} />
-            </div>
-            <div className={styles.areaSituacao}>
-              <SituacaoDasMatriculas porSituacao={dados.matriculasPorSituacao} />
-            </div>
-          </>
-        )}
-      </div>
+      <PedidosCorrecao onVerAlunos={() => navigate(paths.secretaria.alunos)} />
+
+      {dados && (
+        <>
+          <OcupacaoDasTurmas turmas={dados.turmas} />
+          <SituacaoDasMatriculas porSituacao={dados.matriculasPorSituacao} />
+        </>
+      )}
     </SecretariaLayout>
   )
 }
@@ -124,7 +113,6 @@ function Numeros({ dados }: { dados: DashboardSecretaria }) {
               ? 'Nenhuma turma ativa'
               : `Em ${turmas.length} ${plural(turmas.length, 'turma ativa', 'turmas ativas')}`
           }
-          destaque
         />
         <StatCard
           label="Vagas ocupadas"
@@ -207,11 +195,25 @@ function OcupacaoDasTurmas({ turmas }: { turmas: OcupacaoTurma[] }) {
                   {plural(curso.vagas - curso.alunos, 'vaga livre', 'vagas livres')}
                 </span>
               </header>
-              <ul className={styles.turmas}>
-                {curso.turmas.map((turma) => (
-                  <LinhaTurma key={turma.turmaId} turma={turma} />
-                ))}
-              </ul>
+              <Moldura>
+                <Tabela legenda={`Turmas de ${curso.nome}`} larguraMinima={420} className={styles.ocupacao}>
+                  <thead>
+                    <tr>
+                      <th scope="col">Turma</th>
+                      <th scope="col">Turno</th>
+                      <th scope="col" className={t.numero}>
+                        Ocupação
+                      </th>
+                      <th scope="col">Situação</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {curso.turmas.map((turma) => (
+                      <LinhaTurma key={turma.turmaId} turma={turma} />
+                    ))}
+                  </tbody>
+                </Tabela>
+              </Moldura>
             </section>
           ))}
         </div>
@@ -223,25 +225,23 @@ function OcupacaoDasTurmas({ turmas }: { turmas: OcupacaoTurma[] }) {
 function LinhaTurma({ turma }: { turma: OcupacaoTurma }) {
   const lotada = turma.matriculasAtivas >= turma.vagas
   return (
-    <li className={styles.turma}>
-      <span className={styles.turmaNome}>
-        <strong>{turma.turmaNome}</strong>
-        <span className={styles.turno}>{ROTULOS_TURNO[turma.turno]}</span>
-      </span>
-      <Medidor
-        valor={turma.matriculasAtivas}
-        maximo={turma.vagas}
-        rotulo={`Ocupação da turma ${turma.turmaNome}`}
-        alerta={lotada}
-      />
-      <span className={`${styles.turmaNumero} ${lotada ? styles.lotada : ''}`}>
-        {turma.matriculasAtivas}/{turma.vagas}
-      </span>
-    </li>
+    <tr>
+      <td className={t.principal}>{turma.turmaNome}</td>
+      <td data-rotulo="Turno">{ROTULOS_TURNO[turma.turno]}</td>
+      <td data-rotulo="Ocupação" className={t.numero}>
+        <Medidor
+          valor={turma.matriculasAtivas}
+          maximo={turma.vagas}
+          rotulo={`Ocupação da turma ${turma.turmaNome}`}
+          alerta={lotada}
+        />
+      </td>
+      <td data-rotulo="Situação">{lotada ? <Badge tone="danger">Lotada</Badge> : '—'}</td>
+    </tr>
   )
 }
 
-/** Uma barra só, dividida pela situação, com a legenda abaixo. */
+/** Quantas matrículas há em cada situação, inclusive as zeradas. */
 function SituacaoDasMatriculas({ porSituacao }: { porSituacao: Record<StatusMatricula, number> }) {
   const navigate = useNavigate()
   const total = SITUACOES.reduce((soma, s) => soma + (porSituacao[s] ?? 0), 0)
@@ -259,33 +259,28 @@ function SituacaoDasMatriculas({ porSituacao }: { porSituacao: Record<StatusMatr
       {total === 0 ? (
         <PainelVazio>Nenhuma matrícula registrada ainda.</PainelVazio>
       ) : (
-        <>
-          <div
-            className={styles.barraSituacao}
-            role="img"
-            aria-label={SITUACOES.map((s) => `${ROTULOS_STATUS_MATRICULA[s]}: ${porSituacao[s] ?? 0}`).join(', ')}
-          >
-            {SITUACOES.filter((s) => (porSituacao[s] ?? 0) > 0).map((s) => (
-              <span
-                key={s}
-                className={`${styles.segmento} ${COR_SITUACAO[s]}`}
-                style={{ flexGrow: porSituacao[s] }}
-              />
-            ))}
-          </div>
-          <ul className={styles.legenda}>
-            {SITUACOES.map((s) => {
-              const quantidade = porSituacao[s] ?? 0
-              return (
-                <li key={s} className={quantidade === 0 ? styles.legendaZerada : ''}>
-                  <span className={`${styles.amostra} ${COR_SITUACAO[s]}`} aria-hidden="true" />
-                  <span className={styles.legendaRotulo}>{ROTULOS_STATUS_MATRICULA[s]}</span>
-                  <strong>{quantidade}</strong>
-                </li>
-              )
-            })}
-          </ul>
-        </>
+        <Moldura>
+          <Tabela legenda="Matrículas por situação" larguraMinima={320}>
+            <thead>
+              <tr>
+                <th scope="col">Situação</th>
+                <th scope="col" className={t.numero}>
+                  Matrículas
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {SITUACOES.map((s) => (
+                <tr key={s}>
+                  <td className={t.principal}>{ROTULOS_STATUS_MATRICULA[s]}</td>
+                  <td data-rotulo="Matrículas" className={t.numero}>
+                    {porSituacao[s] ?? 0}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Tabela>
+        </Moldura>
       )}
     </Painel>
   )

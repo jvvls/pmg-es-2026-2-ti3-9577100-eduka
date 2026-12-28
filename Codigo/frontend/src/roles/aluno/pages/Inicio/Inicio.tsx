@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { Colunas, Painel } from '../../../../components/layout/Dashboard/Dashboard'
 import { Button } from '../../../../components/ui/Button/Button'
+import { Dados } from '../../../../components/ui/Dados/Dados'
+import { Estado } from '../../../../components/ui/Estado/Estado'
 import { paths } from '../../../../routes/paths'
 import { temModulo } from '../../../../services/acesso/modulosSessao'
 import { buscarHistoricoFinanceiro } from '../../../../services/financeiro/pagamentoAlunoService'
@@ -45,26 +48,19 @@ export function Inicio() {
       }
     >
       {comFinanceiro && <Mensalidade />}
-      <div className={styles.grade}>
-        <div className={styles.principal}>
-          <ProximasAvaliacoes />
-        </div>
-        <aside className={styles.lateral}>
-          <Desempenho />
-        </aside>
-      </div>
+      <Colunas>
+        <ProximasAvaliacoes />
+        <Desempenho />
+      </Colunas>
     </AlunoLayout>
   )
 }
 
 function Erro({ mensagem, onTentarDeNovo }: { mensagem: string; onTentarDeNovo: () => void }) {
   return (
-    <div className={styles.mensagem} role="alert">
-      <span>{mensagem}</span>
-      <Button size="sm" onClick={onTentarDeNovo}>
-        Tentar novamente
-      </Button>
-    </div>
+    <Estado tipo="erro" className={styles.estado} onTentarDeNovo={onTentarDeNovo}>
+      {mensagem}
+    </Estado>
   )
 }
 
@@ -106,32 +102,22 @@ function Mensalidade() {
 }
 
 type MetricaProps = {
-  rotulo: string
   valor: string
   sufixo?: string
-  /** Largura da barra, de 0 a 100; nula sem dado. */
-  percentual: number | null
   descricao: string
   alerta?: boolean
 }
 
-/** Uma métrica do painel: número grande, barra de 0 a 100% e uma linha de explicação. */
-function Metrica({ rotulo, valor, sufixo, percentual, descricao, alerta = false }: MetricaProps) {
+/** Uma métrica do painel: o número e uma linha de explicação. */
+function Metrica({ valor, sufixo, descricao, alerta = false }: MetricaProps) {
   return (
-    <div className={styles.metrica}>
-      <span className={styles.metricaRotulo}>{rotulo}</span>
-      <span className={`${styles.metricaValor} ${alerta ? styles.alerta : ''}`}>
+    <>
+      <span className={`${styles.metrica} ${alerta ? styles.alerta : ''}`}>
         <strong>{valor}</strong>
-        {sufixo && <small>{sufixo}</small>}
+        {sufixo && <small> {sufixo}</small>}
       </span>
-      <span className={styles.barra} aria-hidden="true">
-        <span
-          className={`${styles.barraValor} ${alerta ? styles.barraAlerta : ''}`}
-          style={{ width: `${Math.max(0, Math.min(100, percentual ?? 0))}%` }}
-        />
-      </span>
-      <span className={styles.metricaDescricao}>{descricao}</span>
-    </div>
+      <span className={styles.descricao}>{descricao}</span>
+    </>
   )
 }
 
@@ -147,9 +133,9 @@ function Desempenho() {
 
   if (carregando) {
     return (
-      <div className={styles.mensagem} role="status">
+      <Estado tipo="carregando" className={styles.estado}>
         Carregando suas notas…
-      </div>
+      </Estado>
     )
   }
   if (erro) return <Erro mensagem={erro} onTentarDeNovo={recarregar} />
@@ -158,10 +144,9 @@ function Desempenho() {
   const disciplinas = ativas.flatMap((t) => t.disciplinas)
   if (disciplinas.length === 0) {
     return (
-      <div className={styles.mensagem}>
-        <strong>Você ainda não está cursando nenhuma turma.</strong>
-        <span>Assim que a secretaria fizer sua matrícula, suas notas aparecem aqui.</span>
-      </div>
+      <Estado tipo="vazio" className={styles.estado} titulo="Você ainda não está cursando nenhuma turma.">
+        Assim que a secretaria fizer sua matrícula, suas notas aparecem aqui.
+      </Estado>
     )
   }
 
@@ -193,75 +178,72 @@ function Desempenho() {
     .sort((a, b) => (a.percentual ?? 101) - (b.percentual ?? 101) || a.nome.localeCompare(b.nome, 'pt-BR'))
 
   return (
-    <section className={styles.painel} aria-label="Seu desempenho">
-      <header className={styles.painelTopo}>
-        <h2 className={styles.painelTitulo}>Seu desempenho</h2>
-        {bimestreAtual && (
-          <span className={styles.agora}>
-            {bimestreAtual.numero}º bimestre · até {formatarDiaMes(bimestreAtual.fim)}
-          </span>
-        )}
-      </header>
+    <Painel
+      titulo="Seu desempenho"
+      descricao={bimestreAtual && `${bimestreAtual.numero}º bimestre · até ${formatarDiaMes(bimestreAtual.fim)}`}
+      acao={
+        <Button size="sm" onClick={() => navigate(paths.aluno.boletim)}>
+          Ver boletim
+        </Button>
+      }
+    >
+      <Dados
+        itens={[
+          {
+            rotulo: 'Média geral',
+            valor: (
+              <Metrica
+                valor={media === null ? '—' : formatarPontos(media)}
+                sufixo="de 10"
+                descricao={
+                  media === null
+                    ? 'Sem notas lançadas ainda'
+                    : abaixo.length === 0
+                      ? 'Todas as disciplinas na média'
+                      : `Abaixo da média: ${abaixo.map((d) => d.disciplinaNome).join(', ')}`
+                }
+                alerta={media !== null && media < PERCENTUAL_APROVACAO * 10}
+              />
+            ),
+          },
+          ...(comFrequencia
+            ? [
+                {
+                  rotulo: 'Frequência',
+                  valor: (
+                    <Metrica
+                      valor={frequencia === null ? '—' : `${formatarPontos(frequencia.percentualFrequencia)}%`}
+                      descricao={
+                        frequencia === null
+                          ? 'Sem aulas registradas ainda'
+                          : maisFaltas
+                            ? `Mais faltas em ${maisFaltas.disciplinaNome}: ${faltasDela} ${plural(faltasDela, 'falta', 'faltas')}`
+                            : 'Nenhuma falta até agora'
+                      }
+                      alerta={frequencia?.alertaFaltas}
+                    />
+                  ),
+                },
+              ]
+            : []),
+        ]}
+      />
 
-      <div className={`${styles.metricas} ${comFrequencia ? '' : styles.metricaUnica}`}>
-        <Metrica
-          rotulo="Média geral"
-          valor={media === null ? '—' : formatarPontos(media)}
-          sufixo="de 10"
-          percentual={media === null ? null : media * 10}
-          descricao={
-            media === null
-              ? 'Sem notas lançadas ainda'
-              : abaixo.length === 0
-                ? 'Todas as disciplinas na média'
-                : `Abaixo da média: ${abaixo.map((d) => d.disciplinaNome).join(', ')}`
-          }
-          alerta={media !== null && media < PERCENTUAL_APROVACAO * 10}
-        />
-        {comFrequencia && (
-          <Metrica
-            rotulo="Frequência"
-            valor={frequencia === null ? '—' : `${formatarPontos(frequencia.percentualFrequencia)}%`}
-            percentual={frequencia?.percentualFrequencia ?? null}
-            descricao={
-              frequencia === null
-                ? 'Sem aulas registradas ainda'
-                : maisFaltas
-                  ? `Mais faltas em ${maisFaltas.disciplinaNome}: ${faltasDela} ${plural(faltasDela, 'falta', 'faltas')}`
-                  : 'Nenhuma falta até agora'
-            }
-            alerta={frequencia?.alertaFaltas}
-          />
-        )}
-      </div>
-
-      <div className={styles.disciplinas}>
-        <h3 className={styles.subtitulo}>Por disciplina</h3>
-        <ul className={styles.listaDisciplinas}>
-          {porDisciplina.map((d) => {
-            const abaixoDaMedia = d.percentual !== null && d.percentual < PERCENTUAL_APROVACAO * 100
-            return (
-              <li key={d.id} className={styles.disciplina}>
-                <span className={styles.disciplinaNome}>{d.nome}</span>
-                <span className={styles.barraPequena} aria-hidden="true">
-                  <span
-                    className={`${styles.barraValor} ${abaixoDaMedia ? styles.barraAlerta : ''}`}
-                    style={{ width: `${d.percentual ?? 0}%` }}
-                  />
-                </span>
-                <span className={`${styles.disciplinaPercentual} ${abaixoDaMedia ? styles.alerta : ''}`}>
-                  {d.percentual === null ? '—' : `${d.percentual}%`}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-
-      <Button icon="book" onClick={() => navigate(paths.aluno.boletim)}>
-        Ver boletim
-      </Button>
-    </section>
+      <h3 className={styles.subtitulo}>Por disciplina</h3>
+      <ul className={styles.disciplinas}>
+        {porDisciplina.map((d) => {
+          const abaixoDaMedia = d.percentual !== null && d.percentual < PERCENTUAL_APROVACAO * 100
+          return (
+            <li key={d.id}>
+              <span>{d.nome}</span>
+              <span className={`${styles.percentual} ${abaixoDaMedia ? styles.alerta : ''}`}>
+                {d.percentual === null ? '—' : `${d.percentual}%`}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </Painel>
   )
 }
 
@@ -271,9 +253,9 @@ function ProximasAvaliacoes() {
 
   if (carregando) {
     return (
-      <div className={styles.mensagem} role="status">
+      <Estado tipo="carregando" className={styles.estado}>
         Carregando suas provas e tarefas…
-      </div>
+      </Estado>
     )
   }
   if (erro) return <Erro mensagem={erro} onTentarDeNovo={recarregar} />
@@ -290,7 +272,7 @@ function ProximasAvaliacoes() {
       avaliacoes={proximas}
       resumo
       acao={
-        <Button size="sm" icon="calendar" onClick={() => navigate(`${paths.aluno.boletim}?aba=provas`)}>
+        <Button size="sm" onClick={() => navigate(`${paths.aluno.boletim}?aba=provas`)}>
           Ver todas as provas e tarefas
         </Button>
       }

@@ -1,64 +1,19 @@
-/* Abas "Boletim" e "Tarefas e provas", em pílulas como no Acadêmico da secretaria. */
-.abas {
-  display: flex;
-  align-self: flex-start;
-  gap: 4px;
-  max-width: 100%;
-  padding: 5px;
-  overflow-x: auto;
-  border: var(--glass-border);
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow-sm);
-  backdrop-filter: var(--glass-blur);
-}
-
-.aba {
-  padding: 9px 18px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: 14.5px;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.15s,
-    color 0.15s;
-}
-
-.aba:hover {
-  color: var(--color-primary-text);
-}
-
-.abaAtiva,
-.abaAtiva:hover {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
 .painel {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
 }
 
-/* ---- Cabeçalho: ano letivo, turmas e o recorte (ano todo ou bimestre) ---- */
+.estado {
+  padding: 8px 0;
+}
+
+/* ---------- Ano, turmas e bimestre ---------- */
 
 .cabecalho {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 24px 26px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(120% 140% at 100% 0%, var(--color-primary-soft) 0%, transparent 55%),
-    var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
+  gap: 16px;
 }
 
 .cabecalhoTopo {
@@ -66,729 +21,206 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-}
-
-.identificacao {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
+  gap: 12px 24px;
 }
 
 .sobretitulo {
-  color: var(--color-primary-text);
-  font-family: var(--font-display);
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
 }
 
 .anoTitulo {
-  font-family: var(--font-display);
-  font-size: 34px;
-  font-weight: 900;
-  letter-spacing: -0.8px;
-  line-height: 1.1;
+  font-size: var(--texto-xl);
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .turmas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
-  color: var(--color-text-muted);
-  font-size: 14px;
 }
 
 .turmas li {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 2px 10px;
+  color: var(--color-text-muted);
 }
 
 .turmas strong {
   color: var(--color-text);
-}
-
-.turmas svg {
-  flex-shrink: 0;
-  color: var(--color-primary-text);
+  font-weight: 600;
 }
 
 .campoAno {
   width: 200px;
 }
 
-/* Os recortes: "Ano todo" e um botão por bimestre, com as datas. */
-.recortes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
-}
-
-.recorte {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 12px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-text);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 0.15s,
-    background-color 0.15s,
-    transform 0.15s;
-}
-
-.recorte:hover {
-  border-color: var(--color-primary);
-  transform: translateY(-1px);
-}
-
-.recorte:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.recorteAtivo,
-.recorteAtivo:hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.recorteNome {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.recorteDatas {
-  color: var(--color-text-muted);
-  font-size: 12.5px;
-}
-
-.recorteAtivo .recorteDatas {
-  color: inherit;
-  opacity: 0.85;
-}
-
-/* Etiqueta "agora" no bimestre de hoje. */
-.agora {
-  padding: 1px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--color-success-bg);
-  color: var(--color-success);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-}
-
-/* ---- Quadro de notas ---- */
-
-.quadro {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-  padding: 22px 24px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
-}
+/* ---------- Quadro de notas ---------- */
 
 .quadroTopo {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 24px;
+  margin-bottom: 12px;
 }
 
 .quadroTitulo {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 900;
-  letter-spacing: -0.3px;
+  font-size: var(--texto-lg);
+  font-weight: 700;
 }
 
 .quadroDica {
   color: var(--color-text-muted);
-  font-size: 13.5px;
+  font-size: var(--texto-sm);
 }
 
 .quadroAcoes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 8px 16px;
 }
 
 .legenda {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 2px 14px;
   margin: 0;
   padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
   list-style: none;
-  color: var(--color-text-muted);
-  font-size: 12.5px;
 }
 
-.legenda li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.ponto {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-
-.ponto.na-media {
-  background: var(--color-success);
-}
-
-.ponto.abaixo {
-  background: var(--color-danger);
-}
-
-.ponto.sem-notas {
-  background: var(--color-border-strong);
-}
-
-.rolagem {
-  /* Relative: o que é absoluto na tabela (texto só para leitor de tela) rola junto, sem alargar a página. */
-  position: relative;
-  overflow-x: auto;
-}
-
-.tabela {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-}
-
-.tabela thead th {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.6px;
-  text-align: left;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.tabela td,
-.tabela tbody th {
-  padding: 12px;
-  border-bottom: 1px solid var(--color-border);
-  vertical-align: middle;
-}
-
-.linha {
-  transition: background-color 0.15s;
-}
-
-.linha:hover,
-.linhaAberta {
-  background: var(--glass-bg-tint);
-}
-
-.linhaAberta > td,
-.linhaAberta > th {
-  border-bottom-color: transparent;
-}
-
-.tabela thead .colNota,
-.colNota {
-  text-align: center;
-  white-space: nowrap;
-}
-
-/* Coluna do recorte escolhido (o bimestre, ou o total no ano todo). */
-.tabela thead .colAtiva {
-  color: var(--color-primary-text);
-}
-
-.colAtiva {
-  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
-}
-
-.colTotal {
-  border-left: 1px dashed var(--color-border);
-}
-
-.colDisciplina {
-  min-width: 200px;
-  text-align: left;
+/* A chave das cores dos números. */
+.legenda span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  background: currentColor;
 }
 
 .disciplina {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
+  min-width: 180px;
   padding: 0;
   border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
+  background: transparent;
+  font-weight: 600;
   text-align: left;
-  cursor: pointer;
-}
-
-.disciplina:focus-visible {
-  border-radius: var(--radius-sm);
-  outline: 2px solid var(--color-primary);
-  outline-offset: 4px;
-}
-
-.disciplinaTexto {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.disciplinaNome {
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 800;
-}
-
-.professor {
-  color: var(--color-text-muted);
-  font-size: 13px;
-  font-weight: 400;
 }
 
 .seta {
   flex-shrink: 0;
   color: var(--color-text-muted);
-  transition: transform 0.2s var(--curva, ease);
+  transition: transform 0.15s;
 }
 
-.linhaAberta .seta {
+.disciplina[aria-expanded='true'] .seta {
   transform: rotate(180deg);
 }
 
-/* Nota: número grande na cor da situação, com "de X" embaixo. */
-.nota {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 58px;
-  padding: 5px 10px;
-  border-radius: var(--radius-md);
-  line-height: 1.15;
+/* A coluna do bimestre escolhido (ou o Total, no ano todo). */
+.colAtiva {
+  background: var(--color-primary-soft);
+}
+
+/* O número leva a cor da situação; "de 10" ao lado, apagado. */
+.nota small {
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
 }
 
 .nota strong {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 900;
-}
-
-.nota small {
-  font-size: 11.5px;
   font-weight: 600;
-  opacity: 0.8;
 }
 
-.nota.na-media {
-  background: var(--color-success-bg);
+.na-media {
   color: var(--color-success);
 }
 
-.nota.abaixo {
-  background: var(--color-danger-bg);
+.abaixo {
   color: var(--color-danger);
 }
 
-.nota.sem-notas {
-  background: var(--color-neutral-bg);
-  color: var(--color-text-muted);
-}
-
-.colTotal .nota {
-  min-width: 68px;
-  box-shadow: inset 0 0 0 1.5px currentColor;
-}
-
-.semAvaliacao {
+.sem-notas {
   color: var(--color-text-subtle);
-  font-size: 13px;
-}
-
-.frequencia {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.2;
 }
 
 .frequencia strong {
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 800;
-}
-
-.frequencia small {
-  color: var(--color-text-muted);
-  font-size: 11.5px;
-}
-
-.frequenciaAlerta strong,
-.frequenciaAlerta small {
-  color: var(--color-danger);
-}
-
-.colSituacao {
-  min-width: 140px;
+  font-weight: 600;
 }
 
 .situacao {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
-/* ---- Detalhe da disciplina: as avaliações do recorte ---- */
+/* ---------- Avaliações da disciplina aberta ---------- */
 
-.detalhe > td {
-  padding: 0 12px 16px;
-  background: var(--glass-bg-tint);
-}
-
-.detalheConteudo {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+.detalhe,
+.detalhe:hover {
   background: var(--color-surface);
-  animation: var(--animacao-aparecer, none);
+}
+
+/* 640px: com a tabela rolando de lado, as notas daqui ficam à vista sem rolar. */
+.detalheConteudo {
+  max-width: 640px;
+  padding: 4px 0 8px 12px;
 }
 
 .detalheTopo {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 4px 12px;
-  font-size: 14px;
-}
-
-.detalheTopo span {
+  gap: 2px 16px;
+  padding-bottom: 8px;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--texto-sm);
 }
 
-.avaliacoes {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.avaliacao {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 0;
-  border-top: 1px solid var(--color-border);
-}
-
-.avaliacao:first-child {
-  border-top: 0;
-}
-
-/* Data num bloquinho de calendário: dia grande, mês embaixo. */
-.data {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  border-radius: var(--radius-md);
-  background: var(--glass-bg-tint);
-  color: var(--color-primary-text);
-  line-height: 1.05;
-}
-
-.data strong {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 900;
-}
-
-.data small {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.avaliacaoTexto {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.avaliacaoEtiquetas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-/* Etiqueta pequena do tipo: "Prova", "Trabalho"... */
-.tipo,
-.etiquetaBimestre {
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.tipo {
-  background: var(--glass-bg-tint);
-  color: var(--color-primary-text);
-}
-
-.etiquetaBimestre {
-  background: var(--color-neutral-bg);
-  color: var(--color-text-muted);
-}
-
-.avaliacaoTitulo {
-  font-weight: 700;
-  overflow-wrap: anywhere;
+.detalheTopo strong {
+  color: var(--color-text);
+  font-weight: 600;
 }
 
 .observacao {
-  color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
 }
-
-.avaliacaoNota {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-}
-
-.barra {
-  width: 72px;
-  height: 5px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-neutral-bg);
-}
-
-.barraValor {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  transition: width 0.4s var(--curva, ease);
-}
-
-.barraValor.na-media {
-  background: var(--color-success);
-}
-
-.barraValor.abaixo {
-  background: var(--color-danger);
-}
-
-.vazio {
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-/* ---- Regras e mensagens ---- */
 
 .regras {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  max-width: 90ch;
   color: var(--color-text-muted);
-  font-size: 13.5px;
+  font-size: var(--texto-sm);
 }
 
-.regras svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--color-primary-text);
-}
-
-.regras strong {
-  color: var(--color-text);
-}
-
-.mensagem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 36px 20px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow-sm);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-.mensagem strong {
-  color: var(--color-text);
-}
-
-/* Celular: cada disciplina vira um card, com os bimestres lado a lado e o resto embaixo. */
-@media (max-width: 760px) {
-  .cabecalho,
-  .quadro {
-    padding: 18px 16px;
-  }
-
-  .anoTitulo {
-    font-size: 28px;
-  }
-
+@media (max-width: 640px) {
   .campoAno {
     width: 100%;
   }
 
-  .recortes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .colAtiva {
+    background: transparent;
   }
 
-  /* "Ano todo" na largura toda; os bimestres, dois a dois embaixo. */
-  .recorte:first-child {
-    grid-column: 1 / -1;
+  .colAtiva::before {
+    font-weight: 600;
   }
 
-  .recorteNome {
-    flex-wrap: wrap;
-    gap: 4px 8px;
-  }
-
-  .tabela,
-  .tabela tbody {
-    display: block;
-  }
-
-  .tabela thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .tabela tbody tr.linha {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
-    gap: 10px 8px;
-    padding: 14px 4px;
-    border-top: 1px solid var(--color-border);
-  }
-
-  .tabela tbody tr.linha:first-child {
-    border-top: 0;
-  }
-
-  .tabela tbody tr.linha > th,
-  .tabela tbody tr.linha > td {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  .detalheConteudo {
     padding: 0;
-    border: 0;
-    background: none;
-  }
-
-  .tabela tbody tr.linha > .colDisciplina,
-  .tabela tbody tr.linha > .colSituacao {
-    grid-column: 1 / -1;
-    align-items: stretch;
-    min-width: 0;
-  }
-
-  .tabela tbody tr.linha > .colSituacao {
-    order: 1;
-  }
-
-  .tabela tbody tr.linha > td[data-rotulo]::before {
-    content: attr(data-rotulo);
-    margin-bottom: 4px;
-    color: var(--color-text-subtle);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-  }
-
-  .tabela tbody tr.linha > .colSituacao::before {
-    display: none;
-  }
-
-  .tabela tbody tr.linha > .colAtiva .nota {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-  }
-
-  .colTotal {
-    border-left: 0;
-  }
-
-  .tabela tbody tr.detalhe {
-    display: block;
-  }
-
-  .tabela tbody tr.detalhe > td {
-    display: block;
-    padding: 0 0 14px;
-    background: none;
-  }
-
-  .avaliacao {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .avaliacaoNota {
-    grid-column: 2;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .tabela tbody tr.linha .nota {
-    min-width: 0;
-    width: 100%;
   }
 }

@@ -51,7 +51,7 @@ function abrir(uso: RespostaApi) {
 }
 
 function linhaDa(nome: string): HTMLElement {
-  const linha = screen.getByText(nome).closest('li')
+  const linha = screen.getByText(nome).closest('tr')
   if (!linha) throw new Error(`Linha de ${nome} não encontrada`)
   return linha
 }

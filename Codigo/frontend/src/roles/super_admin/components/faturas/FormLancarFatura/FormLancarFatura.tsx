@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '../../../../../components/ui/Button/Button'
 import { Campo } from '../../../../../components/formulario/Campo/Campo'
 import { CampoData } from '../../../../../components/formulario/CampoData/CampoData'
-import { Icon } from '../../../../../components/ui/Icon/Icon'
+import { Aviso } from '../../../../../components/ui/Aviso/Aviso'
 import { Select } from '../../../../../components/formulario/Select/Select'
 import { ROTULOS_PLANO, type Escola } from '../../../../../types/escola/escola'
 import type { FaturaPlataforma, LancarFaturaRequest } from '../../../../../types/escola/faturaPlataforma'
@@ -94,7 +94,7 @@ export function FormLancarFatura({ escolas, faturas, onLancar, children }: FormL
   }
 
   return (
-    <form className={styles.cartao} onSubmit={enviar} noValidate aria-labelledby="titulo-lancar-fatura">
+    <form className={styles.formulario} onSubmit={enviar} noValidate aria-labelledby="titulo-lancar-fatura">
       <h2 id="titulo-lancar-fatura" className={styles.titulo}>
         Lançar fatura
       </h2>
@@ -147,15 +147,10 @@ export function FormLancarFatura({ escolas, faturas, onLancar, children }: FormL
           )}
         </Campo>
       </div>
-      <p className={styles.aviso}>
-        <Icon name="info" size={16} />
-        <span>O valor vem da última fatura da escola e pode ser ajustado. O dinheiro cai na conta do Eduka.</span>
+      <p className={styles.nota}>
+        O valor vem da última fatura da escola e pode ser ajustado. O dinheiro cai na conta do Eduka.
       </p>
-      {erroEnvio && (
-        <p role="alert" className={styles.erro}>
-          {erroEnvio}
-        </p>
-      )}
+      {erroEnvio && <Aviso tom="erro">{erroEnvio}</Aviso>}
       <Button type="submit" variant="primary" disabled={enviando} className={styles.enviar}>
         {enviando ? 'Lançando…' : 'Lançar fatura'}
       </Button>

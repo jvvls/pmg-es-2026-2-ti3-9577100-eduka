@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../components/ui/Button/Button'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { Opcoes } from '../../../../components/ui/Filtros/Filtros'
+import filtrosCss from '../../../../components/ui/Filtros/Filtros.module.css'
 import { Icon } from '../../../../components/ui/Icon/Icon'
+import { LinkVoltar } from '../../../../components/ui/LinkVoltar/LinkVoltar'
+import { Moldura } from '../../../../components/ui/Tabela/Tabela'
+import campoCss from '../../../../components/formulario/Campo/Campo.module.css'
 import { CampoData } from '../../../../components/formulario/CampoData/CampoData'
+import { AcoesFormulario, SecaoFormulario } from '../../../../components/formulario/Formulario/Formulario'
+import formularioCss from '../../../../components/formulario/Formulario/Formulario.module.css'
 import { Select } from '../../../../components/formulario/Select/Select'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
 import { useRotasFinanceiras } from '../../../../routes/areas'
@@ -19,7 +28,7 @@ import styles from './NovaCobranca.module.css'
 
 const TIPOS_COBRANCA: TipoCobranca[] = ['MENSALIDADE', 'MATRICULA', 'MATERIAL', 'OUTRO']
 
-/** Cartões de aluno exibidos de uma vez; os demais aparecem pela busca. */
+/** Alunos exibidos de uma vez; os demais aparecem pela busca. */
 const LIMITE_ALUNOS = 12
 
 /** Campo que a validação recusou, com o id do controle que recebe o foco. */
@@ -230,103 +239,87 @@ export function NovaCobranca() {
     <FinanceiroLayout
       titulo="Nova cobrança"
       subtitulo="Preencha os dados abaixo para gerar a cobrança do aluno."
-      acao={
-        <Link to={rotas.cobrancas} className={styles.botaoVoltar}>
-          <span aria-hidden="true">←</span>
-          Voltar
-        </Link>
-      }
+      voltar={<LinkVoltar to={rotas.cobrancas}>Voltar</LinkVoltar>}
     >
-      <form onSubmit={handleSubmit} className={styles.container} noValidate>
-        {/* Seção 1: Aluno */}
-        <section className={styles.secao}>
-          <h2 id="tituloAluno" className={styles.secaoTitulo}>
-            Aluno
-          </h2>
-          <div className={styles.buscaWrapper}>
-            <Icon name="search" size={18} className={styles.buscaIcone} />
+      <form onSubmit={handleSubmit} className={formularioCss.formulario} noValidate>
+        <SecaoFormulario titulo="Aluno">
+          <label className={`${filtrosCss.busca} ${styles.busca}`}>
+            <Icon name="search" size={16} />
             <input
               id={IDS.aluno}
-              type="text"
-              className={styles.buscaInput}
+              type="search"
               placeholder="Procurar pelo nome ou pela matrícula"
               aria-label="Procurar aluno pelo nome ou pela matrícula"
               value={buscaAluno}
               onChange={(e) => setBuscaAluno(e.target.value)}
               {...invalidez('aluno')}
             />
-          </div>
+          </label>
 
           {alunoSelecionado && (
-            <p className={styles.helperBoleto} aria-live="polite">
+            <p className={styles.largo} aria-live="polite">
               Aluno selecionado: <strong>{alunoSelecionado.nome}</strong> · Matrícula {alunoSelecionado.matricula}
             </p>
           )}
 
-          {carregandoAlunos && (
-            <p className={styles.helperBoleto} role="status">
-              Carregando alunos…
-            </p>
-          )}
-
-          {!carregandoAlunos && erroAlunos && (
-            <div className={styles.avisoAlunos} role="alert">
-              <span className={styles.mensagemErro}>{erroAlunos}</span>
-              <Button size="sm" onClick={() => setTentativaAlunos((n) => n + 1)}>
-                Tentar novamente
-              </Button>
-            </div>
-          )}
-
-          {!carregandoAlunos && !erroAlunos && (
-            <>
-              <div className={styles.alunosGrid} role="group" aria-labelledby="tituloAluno">
-                {alunosVisiveis.map((aluno) => {
-                  const ativo = alunoSelecionado?.id === aluno.id
-                  return (
+          {!erroAlunos && (
+            <Moldura className={styles.largo}>
+              {carregandoAlunos ? (
+                <Estado tipo="carregando">Carregando alunos…</Estado>
+              ) : alunosFiltrados.length === 0 ? (
+                <Estado tipo="vazio">
+                  {alunos.length === 0 ? 'Nenhum aluno cadastrado na escola.' : 'Nenhum aluno encontrado para a busca.'}
+                </Estado>
+              ) : (
+                <div className={styles.alunos} role="group" aria-label="Aluno">
+                  {alunosVisiveis.map((aluno) => (
                     <button
                       key={aluno.id}
                       type="button"
-                      aria-pressed={ativo}
-                      className={`${styles.alunoCard} ${ativo ? styles.alunoCardAtivo : ''}`}
+                      aria-pressed={alunoSelecionado?.id === aluno.id}
+                      className={styles.aluno}
                       onClick={() => handleSelecionarAluno(aluno.id)}
                     >
                       <span className={styles.alunoNome}>{aluno.nome}</span>
                       <span className={styles.alunoDetalhe}>Matrícula {aluno.matricula}</span>
                     </button>
-                  )
-                })}
-              </div>
-              {alunos.length === 0 && <p className={styles.helperBoleto}>Nenhum aluno cadastrado na escola.</p>}
-              {alunos.length > 0 && alunosFiltrados.length === 0 && (
-                <p className={styles.helperBoleto}>Nenhum aluno encontrado para a busca.</p>
+                  ))}
+                </div>
               )}
-              {alunosFiltrados.length > LIMITE_ALUNOS && (
-                <p className={styles.helperBoleto}>
-                  Mostrando {LIMITE_ALUNOS} de {alunosFiltrados.length} alunos. Procure pelo nome ou pela
-                  matrícula para encontrar os demais.
-                </p>
-              )}
-            </>
+            </Moldura>
+          )}
+
+          {!carregandoAlunos && erroAlunos && (
+            <Moldura className={styles.largo}>
+              <Estado tipo="erro" onTentarDeNovo={() => setTentativaAlunos((n) => n + 1)}>
+                {erroAlunos}
+              </Estado>
+            </Moldura>
+          )}
+
+          {!carregandoAlunos && !erroAlunos && alunosFiltrados.length > LIMITE_ALUNOS && (
+            <p className={`${styles.largo} ${styles.ajuda}`}>
+              Mostrando {LIMITE_ALUNOS} de {alunosFiltrados.length} alunos. Procure pelo nome ou pela matrícula para
+              encontrar os demais.
+            </p>
           )}
 
           {erroMatriculas && (
-            <div className={styles.helperBoleto} role="alert">
-              <span>{erroMatriculas} </span>
-              <Button size="sm" onClick={recarregarMatriculas}>
-                Tentar novamente
-              </Button>
-            </div>
+            <Moldura className={styles.largo}>
+              <Estado tipo="erro" onTentarDeNovo={recarregarMatriculas}>
+                {erroMatriculas}
+              </Estado>
+            </Moldura>
           )}
 
           {precisaEscolherMatricula && (
-            <div className={styles.campoMatricula}>
-              <label htmlFor={IDS.matricula} className={styles.secaoTitulo}>
+            <div className={`${campoCss.field} ${styles.largo}`}>
+              <label htmlFor={IDS.matricula} className={campoCss.label}>
                 Matrícula que recebe a cobrança
               </label>
               <Select
                 id={IDS.matricula}
-                className={styles.inputPadrao}
+                className={campoCss.control}
                 aria-label="Matrícula que recebe a cobrança"
                 placeholder="Selecione a matrícula"
                 valor={matriculaEscolhida}
@@ -342,44 +335,31 @@ export function NovaCobranca() {
               />
             </div>
           )}
-        </section>
+        </SecaoFormulario>
 
-        {/* Seção 2: Tipo de cobrança */}
-        <section className={styles.secao}>
-          <h2 id="tituloTipo" className={styles.secaoTitulo}>
-            Tipo de cobrança
-          </h2>
-          <div className={styles.tiposGrid} role="group" aria-labelledby="tituloTipo">
-            {TIPOS_COBRANCA.map((tipo) => {
-              const ativo = tipoCobranca === tipo
-              return (
-                <button
-                  key={tipo}
-                  type="button"
-                  aria-pressed={ativo}
-                  className={`${styles.tipoBotao} ${ativo ? styles.tipoBotaoAtivo : ''}`}
-                  onClick={() => handleSelecionarTipo(tipo)}
-                >
-                  {ROTULOS_TIPO_COBRANCA[tipo]}
-                </button>
-              )
-            })}
+        <SecaoFormulario titulo="Tipo de cobrança">
+          <div className={styles.largo}>
+            <Opcoes
+              rotulo="Tipo de cobrança"
+              opcoes={TIPOS_COBRANCA.map((tipo) => ({ valor: tipo, rotulo: ROTULOS_TIPO_COBRANCA[tipo] }))}
+              valor={tipoCobranca}
+              onChange={handleSelecionarTipo}
+            />
           </div>
-        </section>
+        </SecaoFormulario>
 
-        {/* Seção 3: Valor e Vencimento */}
-        <div className={styles.linhaDupla}>
-          <section className={styles.secao}>
-            <label htmlFor={IDS.valor} className={styles.secaoTitulo}>
+        <SecaoFormulario titulo="Dados da cobrança">
+          <div className={campoCss.field}>
+            <label htmlFor={IDS.valor} className={campoCss.label}>
               Valor
             </label>
-            <div className={styles.inputMoedaWrapper}>
+            <div className={styles.moeda}>
               <span className={styles.cifrao}>R$</span>
               <input
                 id={IDS.valor}
                 type="text"
                 inputMode="decimal"
-                className={styles.inputMoeda}
+                className={`${campoCss.control} ${styles.valor}`}
                 value={valor}
                 onChange={(e) => {
                   setValor(e.target.value.replace(/^R\$\s*/, ''))
@@ -390,15 +370,15 @@ export function NovaCobranca() {
                 {...invalidez('valor')}
               />
             </div>
-          </section>
+          </div>
 
-          <section className={styles.secao}>
-            <label htmlFor={IDS.vencimento} className={styles.secaoTitulo}>
+          <div className={campoCss.field}>
+            <label htmlFor={IDS.vencimento} className={campoCss.label}>
               Vencimento
             </label>
             <CampoData
               id={IDS.vencimento}
-              className={styles.inputPadrao}
+              className={campoCss.control}
               valor={dataVencimento}
               onChange={(data) => {
                 setDataVencimento(data)
@@ -407,64 +387,53 @@ export function NovaCobranca() {
               required
               {...invalidez('vencimento')}
             />
-          </section>
-        </div>
-
-        {/* Seção 4: Descrição */}
-        <section className={styles.secao}>
-          <label htmlFor={IDS.descricao} className={styles.secaoTitulo}>
-            Descrição
-          </label>
-          <input
-            id={IDS.descricao}
-            type="text"
-            className={styles.inputPadrao}
-            value={descricao}
-            onChange={(e) => {
-              setDescricao(e.target.value)
-              setDescricaoPersonalizada(e.target.value.trim() !== '')
-              corrigiu('descricao')
-            }}
-            placeholder="Ex: Mensalidade de outubro de 2026"
-            required
-            {...invalidez('descricao')}
-          />
-        </section>
-
-        {/* Seção 5: Boleto. O envio do PDF ainda não existe no backend. */}
-        <section className={styles.secao}>
-          <span className={styles.secaoTitulo}>Boleto</span>
-          <div className={`${styles.dropzone} ${styles.dropzoneEmBreve}`}>
-            <div className={styles.dropzoneConteudo}>
-              <Icon name="download" size={20} />
-              <span>Anexar o PDF do boleto: em breve</span>
-            </div>
           </div>
-          <p className={styles.helperBoleto}>
-            Por enquanto a cobrança é criada sem arquivo. O aluno paga com PIX ou boleto gerado na tela Pagamentos.
-          </p>
-        </section>
+
+          <div className={`${campoCss.field} ${styles.largo}`}>
+            <label htmlFor={IDS.descricao} className={campoCss.label}>
+              Descrição
+            </label>
+            <input
+              id={IDS.descricao}
+              type="text"
+              className={campoCss.control}
+              value={descricao}
+              onChange={(e) => {
+                setDescricao(e.target.value)
+                setDescricaoPersonalizada(e.target.value.trim() !== '')
+                corrigiu('descricao')
+              }}
+              placeholder="Ex: Mensalidade de outubro de 2026"
+              required
+              {...invalidez('descricao')}
+            />
+          </div>
+        </SecaoFormulario>
+
+        {/* O envio do PDF ainda não existe no backend. */}
+        <SecaoFormulario titulo="Boleto">
+          <div className={styles.largo}>
+            <p>Anexar o PDF do boleto: em breve</p>
+            <p className={styles.ajuda}>
+              Por enquanto a cobrança é criada sem arquivo. O aluno paga com PIX ou boleto gerado na tela Pagamentos.
+            </p>
+          </div>
+        </SecaoFormulario>
 
         {erro && (
-          <p id={ERRO_ID} className={styles.mensagemErro} role="alert">
+          <Aviso tom="erro" id={ERRO_ID} className={styles.aviso}>
             {erro}
-          </p>
+          </Aviso>
         )}
 
-        {/* Rodapé: Ações */}
-        <div className={styles.acoesFormulario}>
-          <button
-            type="button"
-            className={styles.botaoCancelar}
-            onClick={() => navigate(rotas.cobrancas)}
-            disabled={isSubmitting}
-          >
+        <AcoesFormulario>
+          <Button onClick={() => navigate(rotas.cobrancas)} disabled={isSubmitting}>
             Cancelar
-          </button>
-          <button type="submit" className={styles.botaoCriar} disabled={isSubmitting}>
+          </Button>
+          <Button type="submit" variant="primary" disabled={isSubmitting}>
             {isSubmitting ? 'Criando…' : 'Criar cobrança'}
-          </button>
-        </div>
+          </Button>
+        </AcoesFormulario>
       </form>
     </FinanceiroLayout>
   )

@@ -1,103 +1,117 @@
-/* Uma coluna por dia; em tela estreita as colunas descem uma embaixo da outra. */
+/* Uma linha por dia: o nome do dia à esquerda e as aulas dele ao lado. */
 .semana {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 10px;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .dia {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.hoje {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 1px var(--color-primary);
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 0 16px;
+  padding: 6px 0;
+  border-top: 1px solid var(--color-border);
 }
 
 .cabecalho {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 14.5px;
-  font-weight: 800;
+  flex-direction: column;
+  padding: 6px 0;
+  font-size: var(--texto-md);
+  font-weight: 500;
 }
 
-.data {
-  color: var(--color-text-subtle);
-  font-family: var(--font-sans);
-  font-size: 12px;
+.hoje .cabecalho {
   font-weight: 700;
 }
 
+.data {
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
+  font-weight: 400;
+}
+
 .hoje .data {
-  color: var(--color-primary-text);
-  text-transform: uppercase;
+  color: var(--color-text);
+  font-weight: 600;
 }
 
 .vazio {
-  margin: 0;
-  color: var(--color-text-subtle);
-  font-size: 13px;
+  padding: 6px 0;
+  color: var(--color-text-muted);
 }
 
 .aulas {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .aula {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 10px;
-  border-radius: var(--radius-md);
-  background: rgba(150, 103, 224, 0.1);
-  font-size: 13px;
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1.4fr) 140px;
+  align-items: center;
+  gap: 2px 16px;
+  min-height: 34px;
+  padding: 2px 0;
 }
 
 .hora {
-  color: var(--color-primary-text);
-  font-size: 12px;
-  font-weight: 700;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .turma {
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .disciplina {
   color: var(--color-text-muted);
-  font-size: 12.5px;
   overflow-wrap: anywhere;
+}
+
+.chamada {
+  justify-self: end;
 }
 
 .feita {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 4px;
   color: var(--color-success);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--texto-sm);
 }
 
-.botao {
-  align-self: stretch;
-  margin-top: 6px;
+@media (max-width: 640px) {
+  .dia {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px 0;
+  }
+
+  .cabecalho {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    padding: 0 0 4px;
+  }
+
+  .vazio {
+    padding: 0;
+  }
+
+  .aula {
+    grid-template-columns: 100px minmax(0, 1fr) auto;
+    gap: 0 12px;
+    padding: 6px 0;
+  }
+
+  .disciplina {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .chamada {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
 }

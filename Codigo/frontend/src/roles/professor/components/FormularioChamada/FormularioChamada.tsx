@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Badge } from '../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../components/ui/Button/Button'
 import { Campo } from '../../../../components/formulario/Campo/Campo'
-import { Icon } from '../../../../components/ui/Icon/Icon'
 import { paraData } from '../../../../components/formulario/CampoData/datas'
 import { ApiError } from '../../../../services/api'
 import type { AlunoDaChamada, Aula, DadosAula } from '../../../../types/academico/aula'
@@ -147,50 +146,34 @@ export function FormularioChamada({
 
   return (
     <form className={styles.formulario} onSubmit={enviar} noValidate>
-      {/* Um cartão só: a aula à esquerda e, à direita, o resumo da chamada que vai sendo marcada. */}
       <section className={styles.cabecalho} aria-label="Aula do dia">
         <div className={styles.aula}>
+          <h2 className={styles.titulo}>{hoje ? 'Aula de hoje' : `Aula de ${formatarData(data)}`}</h2>
+          <Badge tone={aula ? 'success' : 'warning'} icon={aula ? 'check' : 'clock'}>
+            {aula ? 'Chamada registrada' : 'Chamada por registrar'}
+          </Badge>
           <span className={styles.contexto}>
             {diaDaSemana(data)} · {turma} · {disciplina}
-          </span>
-          <h2 className={styles.titulo}>{hoje ? 'Aula de hoje' : `Aula de ${formatarData(data)}`}</h2>
-          <span>
-            <Badge tone={aula ? 'success' : 'warning'} icon={aula ? 'check' : 'clock'}>
-              {aula ? 'Chamada registrada' : 'Chamada por registrar'}
-            </Badge>
           </span>
         </div>
 
         <div className={styles.resumo} role="region" aria-label="Resumo da chamada">
-          <div className={styles.totais}>
-            <p className={styles.presentes}>
-              <strong className={styles.numeroPresentes}>{presentes}</strong> de {linhas.length}{' '}
-              {plural(presentes, 'presente', 'presentes')}
-            </p>
-            <span className={styles.percentual}>{percentual}%</span>
-          </div>
-          <div
-            className={styles.barra}
-            role="img"
-            aria-label={`${presentes} ${plural(presentes, 'presente', 'presentes')} e ${faltas} ${plural(faltas, 'falta', 'faltas')}`}
-          >
-            {presentes > 0 && <span className={styles.barraPresentes} style={{ flexGrow: presentes }} />}
-            {faltas > 0 && <span className={styles.barraFaltas} style={{ flexGrow: faltas }} />}
-          </div>
+          <strong>
+            {presentes} de {linhas.length} {plural(presentes, 'presente', 'presentes')}
+          </strong>
+          {' · '}
           {faltas === 0 ? (
-            <p className={styles.semFaltas}>
-              <Icon name="check" size={15} strokeWidth={2.4} />
-              Turma completa, nenhuma falta
-            </p>
+            'Turma completa, nenhuma falta'
           ) : (
-            <p className={styles.comFaltas}>
+            <span className={styles.comFaltas}>
               {faltas} {plural(faltas, 'falta', 'faltas')}
-            </p>
+            </span>
           )}
+          {` · ${percentual}%`}
         </div>
       </section>
 
-      <section className={styles.card} aria-label="Chamada dos alunos">
+      <section className={styles.chamada} aria-label="Chamada dos alunos">
         <Campo label="Conteúdo da aula" obrigatorio erro={erroConteudo ?? undefined} largo>
           {(props) => (
             <textarea
@@ -223,7 +206,7 @@ export function FormularioChamada({
 
         <ul className={styles.lista}>
           {linhas.map((l) => (
-            <li key={l.alunoId} className={`${styles.linha} ${l.presente ? '' : styles.linhaFalta}`}>
+            <li key={l.alunoId} className={styles.linha}>
               <div className={styles.aluno}>
                 <span className={styles.nome}>{l.alunoNome}</span>{' '}
                 {l.situacaoMatricula !== 'ATIVA' && (
@@ -287,7 +270,7 @@ export function FormularioChamada({
                 Descartar alterações
               </Button>
             )}
-            <Button type="submit" variant="accent" disabled={salvando}>
+            <Button type="submit" variant="primary" disabled={salvando}>
               {salvando ? 'Salvando…' : aula ? 'Salvar alterações' : 'Salvar chamada'}
             </Button>
           </div>

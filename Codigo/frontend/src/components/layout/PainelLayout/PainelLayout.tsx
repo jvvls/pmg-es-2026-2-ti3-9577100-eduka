@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router'
-import iconeEduka from '../../../assets/eduka-icone.svg'
+import logoEduka from '../../../assets/eduka-logo.svg'
 import { paths } from '../../../routes/paths'
 import { EVENTO_ESCOLA_SUSPENSA, EVENTO_MODULO_NAO_CONTRATADO, rotaAcessoSuspenso } from '../../../services/api'
 import { limparSessao, obterUsuarioLogado } from '../../../services/acesso/authService'
@@ -9,14 +9,13 @@ import type { ModuloEscola } from '../../../types/escola/escola'
 import { AjudaContexto } from '../../ajuda/AjudaContexto'
 import { CentralAjuda } from '../../ajuda/CentralAjuda/CentralAjuda'
 import { AvisoSuspensao } from '../AvisoSuspensao/AvisoSuspensao'
-import { iniciais } from '../../../utils/formatters'
 import { Button } from '../../ui/Button/Button'
 import { Icon, type IconName } from '../../ui/Icon/Icon'
 import { Modal } from '../../modal/Modal/Modal'
 import { Dica } from '../../ui/Dica/Dica'
 import styles from './PainelLayout.module.css'
 
-/** Item do menu flutuante; sem `to` ainda não tem página e aparece desabilitado. */
+/** Item da barra lateral; sem `to` ainda não tem página e aparece desabilitado. */
 export type ItemMenu = {
   label: string
   icon: IconName
@@ -27,21 +26,20 @@ export type ItemMenu = {
   to?: string
   /** Módulo que a escola precisa ter contratado; sem ele, o item some. */
   modulo?: ModuloEscola
+  /** Título acima do item (ex.: "Financeiro"); itens seguidos com o mesmo grupo ficam juntos. */
+  grupo?: string
 }
 
 type PainelLayoutProps = {
-  /** Área na linha da marca, depois de "eduka ·" (ex.: "Secretaria"). */
+  /** Área, embaixo da logo na barra lateral (ex.: "Secretaria"). */
   contexto: string
   titulo: string
   subtitulo?: ReactNode
-  /**
-   * Botões da tela (ex.: "Nova despesa"), logo abaixo de "Ajuda" e "Sair". Eles
-   * ficam à parte para "Ajuda" e "Sair" estarem sempre no topo direito, em toda tela.
-   */
+  /** Botões da tela (ex.: "Nova despesa"), à direita do título. */
   acao?: ReactNode
-  /** Link de volta, exibido no lugar da linha da marca. */
+  /** Link de volta (LinkVoltar), acima do título. */
   voltar?: ReactNode
-  /** Sem itens, a tela fica sem menu flutuante. */
+  /** Sem itens, a barra lateral fica só com a marca, "Ajuda" e "Sair". */
   menu?: ItemMenu[]
   /** Rótulo acessível do menu (ex.: "Navegação da secretaria"). */
   menuRotulo?: string
@@ -52,14 +50,26 @@ type PainelLayoutProps = {
   ajuda?: ReactNode
   /** Para onde o "Sair" leva; o padrão é o login da escola. */
   rotaSaida?: string
-  /** Quem está logado, em um card antes de "Ajuda" (ex.: o login e o perfil). */
+  /** Quem está logado, antes de "Ajuda" (ex.: o login e o perfil). */
   usuario?: { nome: string; papel: string }
   children: ReactNode
 }
 
+/** Junta os itens seguidos do mesmo grupo, na ordem em que vieram. */
+function agrupar(itens: ItemMenu[]): { grupo?: string; itens: ItemMenu[] }[] {
+  const blocos: { grupo?: string; itens: ItemMenu[] }[] = []
+  for (const item of itens) {
+    const ultimo = blocos.at(-1)
+    if (ultimo && ultimo.grupo === item.grupo) ultimo.itens.push(item)
+    else blocos.push({ grupo: item.grupo, itens: [item] })
+  }
+  return blocos
+}
+
 /**
- * Casca das telas logadas de todos os perfis: cabeçalho com a marca, título,
- * "Ajuda" e "Sair", o conteúdo e o menu flutuante no rodapé.
+ * Casca das telas logadas de todos os perfis: barra lateral com a marca, o
+ * menu, "Ajuda" e "Sair", e o conteúdo com título e ações. Abaixo de 1080px a
+ * barra vira uma gaveta, aberta pelo botão "Menu".
  */
 export function PainelLayout({
   contexto,
@@ -76,9 +86,12 @@ export function PainelLayout({
 }: PainelLayoutProps) {
   const navigate = useNavigate()
   const [ajudaAberta, setAjudaAberta] = useState(false)
+  const [menuAberto, setMenuAberto] = useState(false)
+  const botaoMenu = useRef<HTMLButtonElement>(null)
+  const botaoFechar = useRef<HTMLButtonElement>(null)
+  const idLateral = useId()
   const temModulo = useModulos()
   const itens = menu.filter((item) => !item.modulo || temModulo(item.modulo))
-  const temMenu = itens.length > 0
   const perfil = obterUsuarioLogado()?.perfil ?? null
   const ehMaster = perfil === 'MASTER'
 
@@ -108,7 +121,37 @@ export function PainelLayout({
     return () => window.removeEventListener(EVENTO_MODULO_NAO_CONTRATADO, aoPerderModulo)
   }, [navigate])
 
+  // Gaveta aberta: a página atrás não rola nem recebe foco (inert), Esc fecha
+  // e o foco volta ao botão "Menu". Numa janela larga não há gaveta.
+  useEffect(() => {
+    if (!menuAberto) return
+    const origem = botaoMenu.current
+    const overflowAnterior = document.body.style.overflow
+    const telaLarga = window.matchMedia?.('(min-width: 1080px)')
+    function aoTeclar(evento: KeyboardEvent) {
+      if (evento.key === 'Escape') setMenuAberto(false)
+    }
+    function aoAlargar(evento: MediaQueryListEvent) {
+      if (evento.matches) setMenuAberto(false)
+    }
+    document.body.style.overflow = 'hidden'
+    botaoFechar.current?.focus()
+    document.addEventListener('keydown', aoTeclar)
+    telaLarga?.addEventListener('change', aoAlargar)
+    return () => {
+      document.body.style.overflow = overflowAnterior
+      document.removeEventListener('keydown', aoTeclar)
+      telaLarga?.removeEventListener('change', aoAlargar)
+      origem?.focus()
+    }
+  }, [menuAberto])
+
+  function fecharMenu() {
+    setMenuAberto(false)
+  }
+
   function abrirAjuda() {
+    fecharMenu()
     setAjudaAberta(true)
   }
 
@@ -119,78 +162,124 @@ export function PainelLayout({
     navigate(rotaSaida, { replace: true })
   }
 
+  function renderizarItem(item: ItemMenu) {
+    if (item.to) {
+      return (
+        <NavLink
+          key={item.label}
+          to={item.to}
+          className={({ isActive }) => `${styles.item} ${isActive ? styles.ativo : ''}`}
+          onClick={fecharMenu}
+        >
+          <Icon name={item.icon} size={16} />
+          <span>{item.label}</span>
+        </NavLink>
+      )
+    }
+    return (
+      <Dica key={item.label} texto="Em breve" className={`${styles.alvoItem} ${styles.semPagina}`}>
+        <button type="button" className={styles.item} disabled>
+          <Icon name={item.icon} size={16} />
+          <span>{item.label}</span>
+        </button>
+      </Dica>
+    )
+  }
+
   return (
-    <div className={`${styles.shell} ${temMenu ? styles.comMenu : ''}`}>
-      <header className={`${styles.header} ${acao ? styles.comAcao : ''}`}>
-        <div className={styles.texto}>
-          {voltar ?? (
-            <div className={styles.brand}>
-              <img src={iconeEduka} alt="" className={styles.logoIcon} width={26} height={26} />
-              <span className={styles.logo}>eduka</span>
-              <span className={styles.contexto}> · {contexto}</span>
-            </div>
+    <div className={styles.shell}>
+      <a className={styles.pular} href="#conteudo" inert={menuAberto}>
+        Pular para o conteúdo
+      </a>
+
+      {/* Só em tela estreita: abre a barra lateral como gaveta. */}
+      <div className={styles.barraMovel} inert={menuAberto}>
+        <button
+          ref={botaoMenu}
+          type="button"
+          className={styles.botaoMenu}
+          aria-expanded={menuAberto}
+          aria-controls={idLateral}
+          onClick={() => setMenuAberto(true)}
+        >
+          <Icon name="list" size={18} />
+          Menu
+        </button>
+        <img src={logoEduka} alt="" height={24} />
+      </div>
+
+      {menuAberto && <div className={styles.fundo} onClick={fecharMenu} />}
+
+      <aside id={idLateral} className={`${styles.lateral} ${menuAberto ? styles.aberta : ''}`}>
+        <div className={styles.marca}>
+          <img src={logoEduka} alt="eduka" height={28} />
+          <span className={styles.contexto}>{contexto}</span>
+          {menuAberto && (
+            <button
+              ref={botaoFechar}
+              type="button"
+              className={styles.fecharMenu}
+              aria-label="Fechar o menu"
+              onClick={fecharMenu}
+            >
+              <Icon name="close" size={18} />
+            </button>
           )}
-          <h1 className={styles.title}>{titulo}</h1>
-          {subtitulo && <p className={styles.subtitle}>{subtitulo}</p>}
         </div>
 
-        {/* Quem está logado, "Ajuda" e "Sair": sempre no topo direito. */}
+        {itens.length > 0 && (
+          <nav className={styles.nav} aria-label={menuRotulo}>
+            {agrupar(itens).map(({ grupo, itens }, indice) =>
+              grupo ? (
+                <div key={grupo} className={styles.grupo} role="group" aria-labelledby={`${idLateral}-grupo-${indice}`}>
+                  <span id={`${idLateral}-grupo-${indice}`} className={styles.grupoRotulo}>
+                    {grupo}
+                  </span>
+                  {itens.map(renderizarItem)}
+                </div>
+              ) : (
+                itens.map(renderizarItem)
+              ),
+            )}
+          </nav>
+        )}
+
+        {/* Quem está logado, "Ajuda" e "Sair": sempre no pé da barra. */}
         <div className={styles.conta}>
           {usuario && (
-            <div className={styles.usuario}>
-              <span className={styles.avatar} aria-hidden="true">
-                {iniciais(usuario.nome)}
-              </span>
-              <span className={styles.usuarioTexto}>
-                <strong>{usuario.nome}</strong>
-                <span>{usuario.papel}</span>
-              </span>
+            <div className={styles.usuario} title={usuario.nome}>
+              <strong>{usuario.nome}</strong>
+              <span>{usuario.papel}</span>
             </div>
           )}
-          <Dica texto="Contato da escola, suporte e dúvidas frequentes">
-            <button type="button" className={styles.pilula} onClick={abrirAjuda} aria-haspopup="dialog">
-              <Icon name="help" size={17} />
+          <Dica texto="Contato da escola, suporte e dúvidas frequentes" className={styles.alvoItem}>
+            <button type="button" className={styles.item} onClick={abrirAjuda} aria-haspopup="dialog">
+              <Icon name="help" size={16} />
               Ajuda
             </button>
           </Dica>
-          <button type="button" className={styles.pilula} onClick={sair}>
-            <Icon name="logout" size={17} />
+          <button type="button" className={styles.item} onClick={sair}>
+            <Icon name="logout" size={16} />
             Sair
           </button>
         </div>
+      </aside>
 
-        {acao && <div className={styles.acaoTela}>{acao}</div>}
-      </header>
-
-      <main className={styles.main}>
+      <main id="conteudo" tabIndex={-1} className={styles.conteudo} inert={menuAberto}>
         {ehMaster && <AvisoSuspensao />}
-        {/* Os indicadores de ajuda das telas (IndicadorAjuda) abrem a Central por aqui. */}
-        <AjudaContexto.Provider value={abrirAjuda}>{children}</AjudaContexto.Provider>
+        <header className={styles.topo}>
+          <div className={styles.texto}>
+            {voltar && <div className={styles.voltar}>{voltar}</div>}
+            <h1 className={styles.titulo}>{titulo}</h1>
+            {subtitulo && <p className={styles.subtitulo}>{subtitulo}</p>}
+          </div>
+          {acao && <div className={styles.acoes}>{acao}</div>}
+        </header>
+        <div className={styles.pagina}>
+          {/* Os indicadores de ajuda das telas (IndicadorAjuda) abrem a Central por aqui. */}
+          <AjudaContexto.Provider value={abrirAjuda}>{children}</AjudaContexto.Provider>
+        </div>
       </main>
-
-      {temMenu && (
-        <nav className={styles.nav} aria-label={menuRotulo}>
-          {itens.map((item) =>
-            item.to ? (
-              <NavLink
-                key={item.label}
-                to={item.to}
-                className={({ isActive }) => `${styles.item} ${isActive ? styles.active : ''}`}
-              >
-                <Icon name={item.icon} size={16} />
-                <span>{item.label}</span>
-              </NavLink>
-            ) : (
-              <Dica key={item.label} texto="Em breve">
-                <button type="button" className={styles.item} disabled>
-                  <Icon name={item.icon} size={16} />
-                  <span>{item.label}</span>
-                </button>
-              </Dica>
-            ),
-          )}
-        </nav>
-      )}
 
       {ajudaAberta && (
         <Modal

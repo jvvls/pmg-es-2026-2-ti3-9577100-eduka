@@ -35,24 +35,24 @@ Os `.png` servem para onde SVG não é aceito (documentos, apresentações, rede
 
 | Fonte | Uso | Token no frontend |
 |---|---|---|
-| **Nunito** (pesos 700 a 900) | Títulos, números, botões e a palavra "eduka" da logo | `--font-display` |
-| **Figtree** (400 a 700) | Textos, legendas e campos de formulário | `--font-sans` |
+| **Nunito** (pesos 700 a 900) | Só a palavra "eduka" da logo | — |
+| **Figtree** (400 a 700) | Toda a interface | `--font-sans` |
 
-As duas vêm do Google Fonts, carregadas em `Codigo/frontend/index.html`. A interface usa apenas
+A Figtree vem do Google Fonts, carregada em `Codigo/frontend/index.html`. A interface usa apenas
 tema claro.
 
 ## Cor da marca
 
-Paleta do protótipo, espelhada nos tokens de `Codigo/frontend/src/styles/global.css`:
+Tokens de `Codigo/frontend/src/styles/global.css`:
 
 | Cor | Hex | Uso |
 |---|---|---|
-| Lavender Purple | `#9667E0` | Botões e ações principais (`--color-primary`) |
-| Mauve | `#D4BBFC` | Gráficos, bordas e realces |
-| Lavender Veil | `#EBD9FC` | Vidro de cards e seletores ativos |
-| Lavender Mist | `#F2EBFB` | Superfícies suaves e rodapés |
+| Roxo | `#6D3FC7` | Botão principal, seleção e foco (`--color-primary`) |
+| Roxo escuro | `#5B32AD` | Links e texto de item ativo (`--color-primary-text`) |
+| Roxo claro | `#F1EBFB` | Fundo de item ativo (`--color-primary-soft`) |
+| Cinza claro | `#F6F6F9` | Cabeçalho de tabela (`--color-mist`) |
 | Branco | `#FFFFFF` | Fundo de todas as telas |
-| Tinta | `#221A33` | Textos e títulos |
+| Tinta | `#1F1B2D` | Textos e títulos (`--color-text`) |
 
 O ícone usado no frontend (`src/assets/eduka-icone.svg` e `eduka-logo.svg`) já segue a paleta
 nova, com o brilho de vidro no topo. Os PNG e SVG desta pasta ainda usam o roxo antigo

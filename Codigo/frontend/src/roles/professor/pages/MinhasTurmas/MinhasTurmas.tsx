@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Button } from '../../../../components/ui/Button/Button'
-import { Icon } from '../../../../components/ui/Icon/Icon'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { BarraFiltros, CampoBusca } from '../../../../components/ui/Filtros/Filtros'
+import f from '../../../../components/ui/Filtros/Filtros.module.css'
 import { Paginacao } from '../../../../components/ui/Paginacao/Paginacao'
 import { Select, type OpcaoSelect } from '../../../../components/formulario/Select/Select'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
@@ -12,7 +13,8 @@ import { obterDashboardProfessor } from '../../../../services/portal/portalProfe
 import type { AvaliacaoResumo } from '../../../../types/dashboard/dashboard'
 import type { TurmaDoProfessor } from '../../../../types/academico/turmaProfessor'
 import { plural } from '../../../../utils/formatters'
-import { GradeSemanal } from '../../components/GradeSemanal/GradeSemanal'
+import { EstadoTurmas } from '../../components/EstadoTurmas/EstadoTurmas'
+import { GradeSemanal }from '../../components/GradeSemanal/GradeSemanal'
 import { ModalAlunosDaTurma } from '../../components/ModalAlunosDaTurma/ModalAlunosDaTurma'
 import { TurmaCard } from '../../components/TurmaCard/TurmaCard'
 import { useMinhasTurmas } from '../../hooks/useMinhasTurmas'
@@ -104,7 +106,6 @@ export function MinhasTurmas() {
               label="Turmas"
               value={turmas.length}
               descricao={ativas === turmas.length ? 'Todas ativas' : `${ativas} ativas`}
-              destaque
             />
             <StatCard label="Disciplinas" value={disciplinas} descricao="Que você leciona" />
             <StatCard label="Carga horária" value={`${cargaHoraria} h`} descricao="Somando todas as turmas" />
@@ -120,17 +121,13 @@ export function MinhasTurmas() {
             />
           </StatCards>
 
-          <div className={styles.toolbar}>
-            <label className={styles.busca}>
-              <Icon name="search" size={17} />
-              <input
-                type="search"
-                placeholder="Procurar turma, curso ou disciplina"
-                aria-label="Buscar turma, curso ou disciplina"
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-              />
-            </label>
+          <BarraFiltros>
+            <CampoBusca
+              rotulo="Buscar turma, curso ou disciplina"
+              placeholder="Procurar turma, curso ou disciplina"
+              valor={busca}
+              onChange={setBusca}
+            />
             {/* Só vale filtrar quando há turmas em mais de um período. */}
             {opcoesPeriodo.length > 2 && (
               <Select
@@ -138,38 +135,28 @@ export function MinhasTurmas() {
                 valor={periodo}
                 onChange={setPeriodo}
                 aria-label="Filtrar por período letivo"
-                className={`${styles.filtro} ${periodo !== TODOS_PERIODOS ? styles.filtrando : ''}`}
+                className={`${f.controle} ${periodo !== TODOS_PERIODOS ? f.controleAtivo : ''}`}
               />
             )}
-          </div>
+          </BarraFiltros>
         </>
       )}
 
-      {carregando && <div className={styles.mensagem} role="status">Carregando suas turmas…</div>}
-
-      {!carregando && erro && (
-        <div className={styles.mensagem} role="alert">
-          <span>{erro}</span>
-          <Button size="sm" onClick={recarregar}>
-            Tentar novamente
-          </Button>
-        </div>
-      )}
-
-      {!carregando && !erro && turmas.length === 0 && (
-        <div className={styles.mensagem}>
-          <strong>Você ainda não tem turmas.</strong>
-          <span>Assim que a secretaria alocar você em uma turma, ela aparece aqui.</span>
-        </div>
+      {(carregando || erro || turmas.length === 0) && (
+        <EstadoTurmas carregando={carregando} erro={erro} onTentarDeNovo={recarregar}>
+          Assim que a secretaria alocar você em uma turma, ela aparece aqui.
+        </EstadoTurmas>
       )}
 
       {temTurmas && visiveis.length === 0 && (
-        <div className={styles.mensagem}>Nenhuma turma encontrada para o filtro.</div>
+        <Estado tipo="vazio" className={styles.estado}>
+          Nenhuma turma encontrada para o filtro.
+        </Estado>
       )}
 
       {temTurmas && visiveis.length > 0 && (
         <>
-          <section ref={topo} className={styles.grid} aria-label="Turmas">
+          <section ref={topo} className={styles.turmas} aria-label="Turmas">
             {paginacao.itensDaPagina.map((turma) => (
               <TurmaCard
                 key={turma.id}

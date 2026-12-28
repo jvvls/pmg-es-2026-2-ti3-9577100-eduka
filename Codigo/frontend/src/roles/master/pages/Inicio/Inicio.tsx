@@ -8,7 +8,6 @@ import {
   Numeros,
   Painel,
   PainelVazio,
-  Pilha,
 } from '../../../../components/layout/Dashboard/Dashboard'
 import {
   EntrouESaiu,
@@ -25,7 +24,6 @@ import type { DashboardEscola, DashboardFinanceiro } from '../../../../types/das
 import { temModulo } from '../../../../services/acesso/modulosSessao'
 import { formatarMoeda, plural } from '../../../../utils/formatters'
 import { MasterLayout } from '../../layouts/MasterLayout'
-import styles from './Inicio.module.css'
 
 /** `financeiro` é nulo quando a escola não contratou a gestão financeira. */
 type DadosInicio = { escola: DashboardEscola; financeiro: DashboardFinanceiro | null }
@@ -85,7 +83,6 @@ function Resumo({ escola, financeiro }: { escola: DashboardEscola; financeiro: D
           label="Alunos matriculados"
           value={pessoas.alunosAtivos}
           descricao={`De ${pessoas.alunos} ${plural(pessoas.alunos, 'aluno cadastrado', 'alunos cadastrados')}`}
-          destaque
         />
         <StatCard
           label="Recebido este mês"
@@ -105,15 +102,11 @@ function Resumo({ escola, financeiro }: { escola: DashboardEscola; financeiro: D
         />
       </StatCards>
 
-      <Colunas esticar>
-        <EntrouESaiu meses={financeiro.ultimosMeses} />
-        <Pilha>
-          <AtalhosDaGestao comFinanceiro />
-          <OcupacaoDasVagas escola={escola} />
-        </Pilha>
-      </Colunas>
+      <AtalhosDaGestao comFinanceiro />
 
-      <Colunas esticar>
+      <EntrouESaiu meses={financeiro.ultimosMeses} />
+
+      <Colunas>
         <VencemNaSemana
           cobrancas={financeiro.vencemNaSemana}
           totalEmAtraso={emAtraso.cobrancas}
@@ -132,17 +125,16 @@ function Resumo({ escola, financeiro }: { escola: DashboardEscola; financeiro: D
         <AlunosEmRisco />
       </Colunas>
 
-      <Colunas esticar>
-        <UltimasAcoes acoes={financeiro.ultimasAcoes} />
-        <EscolaEmNumeros escola={escola} />
-      </Colunas>
+      <UltimasAcoes acoes={financeiro.ultimasAcoes} />
+      <OcupacaoDasVagas escola={escola} />
+      <EscolaEmNumeros escola={escola} />
     </>
   )
 }
 
 /**
  * Escola sem a gestão financeira contratada: o resumo fica com o acadêmico,
- * sem os cards de dinheiro, as cobranças e os atalhos do financeiro.
+ * sem os números de dinheiro, as cobranças e os atalhos do financeiro.
  */
 function ResumoSemFinanceiro({ escola }: { escola: DashboardEscola }) {
   const { pessoas, estrutura } = escola
@@ -154,7 +146,6 @@ function ResumoSemFinanceiro({ escola }: { escola: DashboardEscola }) {
           label="Alunos matriculados"
           value={pessoas.alunosAtivos}
           descricao={`De ${pessoas.alunos} ${plural(pessoas.alunos, 'aluno cadastrado', 'alunos cadastrados')}`}
-          destaque
         />
         <StatCard
           label="Turmas ativas"
@@ -170,11 +161,8 @@ function ResumoSemFinanceiro({ escola }: { escola: DashboardEscola }) {
         />
       </StatCards>
 
-      <Colunas esticar>
-        <AtalhosDaGestao comFinanceiro={false} />
-        <OcupacaoDasVagas escola={escola} />
-      </Colunas>
-
+      <AtalhosDaGestao comFinanceiro={false} />
+      <OcupacaoDasVagas escola={escola} />
       <EscolaEmNumeros escola={escola} />
     </>
   )
@@ -223,20 +211,24 @@ function OcupacaoDasVagas({ escola }: { escola: DashboardEscola }) {
       {ocupacao.percentual === null ? (
         <PainelVazio>Nenhuma turma ativa com vagas ofertadas.</PainelVazio>
       ) : (
-        <div className={styles.ocupacao}>
-          <strong className={styles.percentual}>{ocupacao.percentual}%</strong>
-          <div className={styles.barra}>
-            <Medidor
-              valor={ocupacao.matriculasAtivas}
-              maximo={ocupacao.vagasOfertadas}
-              rotulo="Ocupação das vagas da escola"
-            />
-            <span>
-              {ocupacao.matriculasAtivas} de {ocupacao.vagasOfertadas} vagas · {vagasLivres}{' '}
-              {plural(vagasLivres, 'livre', 'livres')}
-            </span>
-          </div>
-        </div>
+        <Numeros
+          itens={[
+            {
+              rotulo: 'Ocupação',
+              valor: (
+                <Medidor
+                  valor={ocupacao.matriculasAtivas}
+                  maximo={ocupacao.vagasOfertadas}
+                  rotulo="Ocupação das vagas da escola"
+                  textoDoValor={`${ocupacao.percentual}%`}
+                />
+              ),
+            },
+            { rotulo: 'Matrículas ativas', valor: ocupacao.matriculasAtivas },
+            { rotulo: 'Vagas ofertadas', valor: ocupacao.vagasOfertadas },
+            { rotulo: 'Vagas livres', valor: vagasLivres },
+          ]}
+        />
       )}
     </Painel>
   )

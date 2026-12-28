@@ -1,12 +1,14 @@
-import type { ReactNode, Ref } from 'react'
+import type { Ref } from 'react'
 import { Badge } from '../../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../../components/ui/Button/Button'
 import { Dica } from '../../../../../components/ui/Dica/Dica'
+import { Estado } from '../../../../../components/ui/Estado/Estado'
 import { MenuBotao, type ItemMenu } from '../../../../../components/ui/MenuBotao/MenuBotao'
 import { Paginacao } from '../../../../../components/ui/Paginacao/Paginacao'
+import { Moldura, Tabela } from '../../../../../components/ui/Tabela/Tabela'
+import t from '../../../../../components/ui/Tabela/Tabela.module.css'
 import type { EstadoPaginacao } from '../../../../../hooks/usePaginacao'
 import { ROTULOS_VINCULO, type Professor } from '../../../../../types/pessoas/professor'
-import { iniciais } from '../../../../../utils/formatters'
 import type { VisaoAlocacoes } from '../AlocacoesProfessorModal/AlocacoesProfessorModal'
 import styles from './ProfessoresTable.module.css'
 
@@ -81,7 +83,7 @@ type ProfessoresTableProps = {
   onExcluir: (professor: Professor) => void
 }
 
-/** Tabela de professores num card de vidro, com os estados de carregando, erro e vazio. */
+/** Tabela de professores, com os estados de carregando, erro e vazio. */
 export function ProfessoresTable({
   paginacao,
   topo,
@@ -102,35 +104,25 @@ export function ProfessoresTable({
   const professores = !erro && paginacao ? paginacao.itensDaPagina : []
   return (
     <>
-      <section ref={topo} className={styles.card} aria-label="Professores cadastrados" aria-busy={atualizando}>
-        <div className={styles.rolagem}>
-          <table className={styles.tabela}>
+      <Moldura ref={topo} aria-label="Professores cadastrados" aria-busy={atualizando}>
+        <Tabela larguraMinima={900}>
             <thead>
               <tr>
-                <th scope="col" className={styles.colPrincipal}>
-                  Professor
-                </th>
+                <th scope="col">Professor</th>
                 <th scope="col">Alocação</th>
                 <th scope="col">Vínculo</th>
                 <th scope="col">Situação</th>
-                <th scope="col" className={styles.colAcoes}>
+                <th scope="col" className={t.acoes}>
                   Ações
                 </th>
               </tr>
             </thead>
             <tbody>
               {professores.map((professor) => (
-                  <tr key={professor.id} className={professor.ativo ? '' : styles.inativo}>
-                    <td className={styles.colPrincipal}>
-                      <div className={styles.professor}>
-                        <span className={styles.avatar} aria-hidden="true">
-                          {iniciais(professor.nome)}
-                        </span>
-                        <div className={styles.info}>
-                          <strong className={styles.nome}>{professor.nome}</strong>
-                          {professor.email && <span className={styles.email}>{professor.email}</span>}
-                        </div>
-                      </div>
+                  <tr key={professor.id} className={professor.ativo ? undefined : t.inativa}>
+                    <td className={t.principal}>
+                      <strong>{professor.nome}</strong>
+                      {professor.email && <span className={t.subtexto}>{professor.email}</span>}
                     </td>
                     <td data-rotulo="Alocação">
                       <div className={styles.alocacao}>
@@ -152,7 +144,7 @@ export function ProfessoresTable({
                         </Button>
                       </div>
                     </td>
-                    <td data-rotulo="Vínculo" className={styles.vinculo}>
+                    <td data-rotulo="Vínculo">
                       {professor.vinculo ? ROTULOS_VINCULO[professor.vinculo] : SEM_DADO}
                     </td>
                     <td data-rotulo="Situação">
@@ -169,50 +161,40 @@ export function ProfessoresTable({
                         )}
                       </div>
                     </td>
-                    <td className={styles.colAcoes}>
-                      <div className={styles.acoes}>
-                        <Button size="sm" icon="eye" onClick={() => onVer(professor)}>
-                          Ver
-                        </Button>
-                        <Button size="sm" icon="edit" onClick={() => onEditar(professor)}>
-                          Editar
-                        </Button>
-                        <MenuBotao
-                          somenteIcone
-                          icon="more"
-                          size="sm"
-                          itens={maisAcoesDoProfessor(professor, { onReenviarAcesso, onAlternarSituacao, onExcluir })}
-                          // Enquanto reenvia, inativa ou reativa este professor, o menu dele espera.
-                          disabled={reenviandoId === professor.id || alternandoId === professor.id}
-                        >
-                          {`Mais ações para ${professor.nome}`}
-                        </MenuBotao>
-                      </div>
+                    <td className={t.acoes}>
+                      <Button size="sm" icon="eye" onClick={() => onVer(professor)}>
+                        Ver
+                      </Button>
+                      <Button size="sm" icon="edit" onClick={() => onEditar(professor)}>
+                        Editar
+                      </Button>
+                      <MenuBotao
+                        somenteIcone
+                        icon="more"
+                        size="sm"
+                        itens={maisAcoesDoProfessor(professor, { onReenviarAcesso, onAlternarSituacao, onExcluir })}
+                        // Enquanto reenvia, inativa ou reativa este professor, o menu dele espera.
+                        disabled={reenviandoId === professor.id || alternandoId === professor.id}
+                      >
+                        {`Mais ações para ${professor.nome}`}
+                      </MenuBotao>
                     </td>
                   </tr>
                 ))}
             </tbody>
-          </table>
-        </div>
+        </Tabela>
 
-        {carregando && <Mensagem>Carregando professores…</Mensagem>}
+        {carregando && <Estado tipo="carregando">Carregando professores…</Estado>}
         {!carregando && erro && (
-          <Mensagem>
-            <span role="alert">{erro}</span>
-            <Button size="sm" onClick={onTentarNovamente}>
-              Tentar novamente
-            </Button>
-          </Mensagem>
+          <Estado tipo="erro" onTentarDeNovo={onTentarNovamente}>
+            {erro}
+          </Estado>
         )}
-        {!carregando && !erro && professores.length === 0 && <Mensagem>{mensagemVazia}</Mensagem>}
-      </section>
+        {!carregando && !erro && professores.length === 0 && <Estado tipo="vazio">{mensagemVazia}</Estado>}
+      </Moldura>
       {paginacao && !erro && (
         <Paginacao paginacao={paginacao} rotulo="Páginas dos professores" carregando={atualizando} />
       )}
     </>
   )
-}
-
-function Mensagem({ children }: { children: ReactNode }) {
-  return <div className={styles.mensagem}>{children}</div>
 }

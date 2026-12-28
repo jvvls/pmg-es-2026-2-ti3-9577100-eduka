@@ -1,4 +1,5 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
 import { EVENTO_MODULO_NAO_CONTRATADO } from '../../../services/api'
@@ -14,7 +15,7 @@ const MENU: ItemMenu[] = [
   { label: 'Cobranças', icon: 'card', to: '/painel/cobrancas', modulo: 'GESTAO_FINANCEIRA' },
 ]
 
-function abrir() {
+function abrir(menu = MENU) {
   // O MASTER vê o aviso de suspensão prevista: sem suspensão, 204.
   simularApi(() => ({ status: 204 }))
   const router = createMemoryRouter(
@@ -22,7 +23,7 @@ function abrir() {
       {
         path: '/painel',
         element: (
-          <PainelLayout contexto="Teste" titulo="Painel" menu={MENU} menuRotulo="Navegação de teste">
+          <PainelLayout contexto="Teste" titulo="Painel" menu={menu} menuRotulo="Navegação de teste">
             <p>conteúdo</p>
           </PainelLayout>
         ),
@@ -41,6 +42,65 @@ function perderModulo(modulo: ModuloEscola) {
     window.dispatchEvent(new CustomEvent(EVENTO_MODULO_NAO_CONTRATADO, { detail: modulo }))
   })
 }
+
+describe('PainelLayout: barra lateral', () => {
+  afterEach(() => localStorage.clear())
+
+  it('marca o item da tela aberta', () => {
+    logarComo('MASTER')
+    abrir()
+
+    const menu = screen.getByRole('navigation', { name: 'Navegação de teste' })
+    expect(within(menu).getByRole('link', { name: 'Início' })).toHaveAttribute('aria-current', 'page')
+    expect(within(menu).getByRole('link', { name: 'Cobranças' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('separa os itens em grupos com nome, e o grupo sem itens some', () => {
+    logarComo('MASTER')
+    gravarSessao('gestor@escola.com', ['PORTAL_ALUNO'])
+    abrir([
+      { label: 'Início', icon: 'home', to: '/painel' },
+      { label: 'Cobranças', icon: 'card', to: '/painel/cobrancas', modulo: 'GESTAO_FINANCEIRA', grupo: 'Financeiro' },
+      { label: 'Equipe', icon: 'users', to: '/painel/equipe', grupo: 'Escola' },
+    ])
+
+    const escola = screen.getByRole('group', { name: 'Escola' })
+    expect(within(escola).getAllByRole('link')).toHaveLength(1)
+    expect(within(escola).getByRole('link', { name: 'Equipe' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Financeiro' })).not.toBeInTheDocument()
+  })
+
+  it('o menu abre com o foco em "Fechar o menu"; Esc fecha e devolve o foco', async () => {
+    logarComo('MASTER')
+    abrir()
+    const botao = screen.getByRole('button', { name: 'Menu' })
+    expect(botao).toHaveAttribute('aria-expanded', 'false')
+    // Só existe com a gaveta aberta.
+    expect(screen.queryByRole('button', { name: 'Fechar o menu' })).not.toBeInTheDocument()
+
+    await userEvent.click(botao)
+    expect(botao).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Fechar o menu' })).toHaveFocus()
+    expect(document.querySelector('main')).toHaveAttribute('inert')
+    expect(document.body.style.overflow).toBe('hidden')
+
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('button', { name: 'Fechar o menu' })).not.toBeInTheDocument()
+    expect(botao).toHaveFocus()
+    expect(document.querySelector('main')).not.toHaveAttribute('inert')
+    expect(document.body.style.overflow).toBe('')
+  })
+
+  it('"Sair" limpa a sessão e volta para o login', async () => {
+    logarComo('MASTER')
+    abrir()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sair' }))
+
+    expect(await screen.findByText('tela de login')).toBeInTheDocument()
+    expect(obterToken()).toBeNull()
+  })
+})
 
 describe('PainelLayout e os módulos da escola', () => {
   afterEach(() => localStorage.clear())

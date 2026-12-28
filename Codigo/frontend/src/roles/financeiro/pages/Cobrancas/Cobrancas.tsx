@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../components/ui/Button/Button'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { BarraFiltros, CampoBusca, Opcoes } from '../../../../components/ui/Filtros/Filtros'
+import { Moldura } from '../../../../components/ui/Tabela/Tabela'
 import { Campo } from '../../../../components/formulario/Campo/Campo'
 import { CampoData } from '../../../../components/formulario/CampoData/CampoData'
 import { ModalComprovante } from '../../../../components/financeiro/Comprovante/ModalComprovante'
 import { ConfirmarExclusao } from '../../../../components/modal/ConfirmarExclusao/ConfirmarExclusao'
-import { Icon } from '../../../../components/ui/Icon/Icon'
 import { Paginacao } from '../../../../components/ui/Paginacao/Paginacao'
 import { Select } from '../../../../components/formulario/Select/Select'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
@@ -206,7 +209,7 @@ export function Cobrancas() {
     setVencimentoAte('')
   }
 
-  /** A seta do card abre os detalhes; clicar de novo fecha. Só um aberto por vez. */
+  /** A seta da linha abre os detalhes; clicar de novo fecha. Só um aberto por vez. */
   function alternar(id: string) {
     setIdAberto((atual) => (atual === id ? null : id))
     setMensagemSandbox(null)
@@ -214,7 +217,7 @@ export function Cobrancas() {
 
   const cobrancas = paginacao?.itensDaPagina ?? []
 
-  // Pílulas: o backend conta cada situação com os filtros de aluno, período e vencimento, sem o de situação nem a busca.
+  // Opções de situação: o backend conta cada situação com os filtros de aluno, período e vencimento, sem o de situação nem a busca.
   const quantidade = (status: StatusCobranca) => dados?.totaisPorStatus.find((t) => t.status === status)?.quantidade ?? 0
   const contadores: Record<FiltroCobranca, number> = {
     TODAS: dados?.totaisPorStatus.reduce((soma, t) => soma + t.quantidade, 0) ?? 0,
@@ -239,71 +242,62 @@ export function Cobrancas() {
         </Button>
       }
     >
-      {/* Barra de Busca e Filtros com Contadores */}
-      <div className={styles.toolbar}>
-        <div className={styles.busca}>
-          <span className={styles.buscaIcone} aria-hidden="true">
-            <Icon name="search" size={18} />
-          </span>
-          <input
-            type="search"
-            className={styles.buscaInput}
+      <div className={styles.filtros}>
+        <BarraFiltros>
+          <CampoBusca
+            rotulo="Procurar pelo nome do aluno"
             placeholder="Procurar pelo nome do aluno"
-            aria-label="Procurar pelo nome do aluno"
-            value={termoBusca}
-            onChange={(e) => setTermoBusca(e.target.value)}
+            valor={termoBusca}
+            onChange={setTermoBusca}
           />
-        </div>
+          <Opcoes
+            rotulo="Filtrar por status"
+            opcoes={FILTROS.map((filtro) => ({
+              valor: filtro,
+              rotulo: ROTULOS_FILTRO[filtro],
+              quantidade: contadores[filtro],
+            }))}
+            valor={filtroStatus}
+            onChange={setFiltroStatus}
+          />
+        </BarraFiltros>
 
-        <div className={styles.filtrosPills} role="group" aria-label="Filtrar por status">
-          {FILTROS.map((filtro) => (
-            <button
-              key={filtro}
-              type="button"
-              aria-pressed={filtroStatus === filtro}
-              className={`${styles.pillBtn} ${filtroStatus === filtro ? styles.pillAtivo : ''}`}
-              onClick={() => setFiltroStatus(filtro)}
-            >
-              {ROTULOS_FILTRO[filtro]}
-              <span className={styles.badge}>{contadores[filtro]}</span>
-            </button>
-          ))}
-        </div>
+        <BarraFiltros aria-label="Filtrar por período" className={styles.filtrosPeriodo}>
+          <Campo label="Período letivo" className={styles.periodoLetivo}>
+            {(campo) => (
+              <Select
+                {...campo}
+                opcoes={[
+                  { valor: '', rotulo: 'Todos os períodos' },
+                  ...periodos.dados.map((p) => ({ valor: String(p.id), rotulo: p.nome })),
+                ]}
+                valor={periodoLetivoId}
+                onChange={setPeriodoLetivoId}
+              />
+            )}
+          </Campo>
+          <Campo label="Vencimento de" className={styles.data}>
+            {(campo) => (
+              <CampoData {...campo} valor={vencimentoDe} max={vencimentoAte || undefined} onChange={setVencimentoDe} />
+            )}
+          </Campo>
+          <Campo label="Vencimento até" className={styles.data}>
+            {(campo) => (
+              <CampoData {...campo} valor={vencimentoAte} min={vencimentoDe || undefined} onChange={setVencimentoAte} />
+            )}
+          </Campo>
+          {temFiltroDePeriodo && (
+            <Button icon="close" onClick={limparFiltroDePeriodo}>
+              Limpar período e vencimento
+            </Button>
+          )}
+          {periodoLetivoId && (
+            <p className={styles.dicaFiltro}>
+              Cobranças avulsas, sem matrícula, não entram no filtro de período letivo.
+            </p>
+          )}
+        </BarraFiltros>
       </div>
-
-      <section className={styles.filtrosPeriodo} aria-label="Filtrar por período">
-        <Campo label="Período letivo" className={styles.periodoLetivo}>
-          {(campo) => (
-            <Select
-              {...campo}
-              opcoes={[
-                { valor: '', rotulo: 'Todos os períodos' },
-                ...periodos.dados.map((p) => ({ valor: String(p.id), rotulo: p.nome })),
-              ]}
-              valor={periodoLetivoId}
-              onChange={setPeriodoLetivoId}
-            />
-          )}
-        </Campo>
-        <Campo label="Vencimento de" className={styles.data}>
-          {(campo) => (
-            <CampoData {...campo} valor={vencimentoDe} max={vencimentoAte || undefined} onChange={setVencimentoDe} />
-          )}
-        </Campo>
-        <Campo label="Vencimento até" className={styles.data}>
-          {(campo) => (
-            <CampoData {...campo} valor={vencimentoAte} min={vencimentoDe || undefined} onChange={setVencimentoAte} />
-          )}
-        </Campo>
-        {temFiltroDePeriodo && (
-          <Button size="sm" icon="close" onClick={limparFiltroDePeriodo}>
-            Limpar período e vencimento
-          </Button>
-        )}
-        {periodoLetivoId && (
-          <p className={styles.dicaFiltro}>Cobranças avulsas, sem matrícula, não entram no filtro de período letivo.</p>
-        )}
-      </section>
 
       {alunoId && (
         <div className={styles.filtroAluno}>
@@ -317,31 +311,21 @@ export function Cobrancas() {
         </div>
       )}
 
-      {(aviso ?? sucesso) && (
-        <p className={styles.sucesso} role="status">
-          {aviso ?? sucesso}
-        </p>
-      )}
+      {(aviso ?? sucesso) && <Aviso tom="sucesso">{aviso ?? sucesso}</Aviso>}
 
-      <div ref={topo} className={styles.lista} aria-busy={atualizando}>
+      <Moldura ref={topo} className={styles.lista} aria-busy={atualizando}>
         {carregando ? (
-          <div className={styles.vazio}>
-            <p role="status">Carregando cobranças…</p>
-          </div>
+          <Estado tipo="carregando">Carregando cobranças…</Estado>
         ) : erro ? (
-          <div className={styles.vazio} role="alert">
-            <Icon name="fileText" size={32} />
-            <p>{erro}</p>
-          </div>
+          <Estado tipo="erro" onTentarDeNovo={recarregar}>
+            {erro}
+          </Estado>
         ) : cobrancas.length === 0 ? (
-          <div className={styles.vazio}>
-            <Icon name="fileText" size={32} />
-            <p>
-              {alunoId
-                ? 'Nenhuma cobrança deste aluno para este filtro.'
-                : 'Nenhuma cobrança encontrada para este filtro.'}
-            </p>
-          </div>
+          <Estado tipo="vazio">
+            {alunoId
+              ? 'Nenhuma cobrança deste aluno para este filtro.'
+              : 'Nenhuma cobrança encontrada para este filtro.'}
+          </Estado>
         ) : (
           cobrancas.map((c) => (
             <CobrancaCard
@@ -364,7 +348,7 @@ export function Cobrancas() {
             </CobrancaCard>
           ))
         )}
-      </div>
+      </Moldura>
 
       {paginacao && !erro && (
         <Paginacao paginacao={paginacao} rotulo="Páginas das cobranças" carregando={atualizando} />

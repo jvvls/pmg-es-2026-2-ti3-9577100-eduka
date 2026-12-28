@@ -84,15 +84,24 @@ resolve:
 
 | Componente | Para quê |
 |---|---|
-| `PainelLayout` | Casca de toda tela logada: marca, título, subtítulo, "Ajuda", "Sair" e o menu flutuante. Cada perfil tem um `*Layout` em `roles/<perfil>/layouts/` que só define o contexto e os itens do menu. |
-| `StatCards` + `StatCard` | Faixa de números no topo de listagens e dashboards (até 4 por linha; `destaque` para o principal, `alerta` em vermelho, `atencao` em âmbar). |
-| `Dashboard` | Peças das telas de Início: `Painel`, `Colunas`, `Medidor`, `Linhas`, `Atalhos`, `GraficoBarras`, `GraficoComparativo` (duas séries lado a lado, com legenda), `PainelVazio` e `EstadoDashboard`. |
+| `PainelLayout` | Casca de toda tela logada: barra lateral com a marca, o menu, "Ajuda" e "Sair" (gaveta abaixo de 1080px), e o topo da página com título, subtítulo, voltar e ações. Cada perfil tem um `*Layout` em `roles/<perfil>/layouts/` que só define o contexto e os itens do menu, com `grupo` opcional. |
+| `StatCards` + `StatCard` | Faixa única de números no topo de listagens e dashboards (`alerta` em vermelho, `atencao` em âmbar). |
+| `Tabela` + `Moldura` | Tabela padrão, com as classes de célula (`principal`, `numero`, `acoes`...). No celular cada linha vira um bloco, com o rótulo de `data-rotulo`. |
+| `Rolagem` | Área com rolagem que mostra uma sombra leve no lado que esconde conteúdo. Já vem na `Tabela`; use direto em lista com altura limitada. |
+| `Lista` + `ItemLista` | Linhas de título, detalhe, valor e ação, quando não há colunas a comparar. |
+| `BarraFiltros`, `CampoBusca`, `Opcoes` | Busca e filtros acima de uma tabela ou lista. |
+| `Abas` | Troca de painel dentro da mesma tela. |
+| `Estado`, `Aviso` | Carregando, erro e vazio; e mensagens de sucesso, erro, atenção ou informação. |
+| `Dados`, `Formulario`, `LinkVoltar` | Rótulo e valor em detalhes; seções e ações de formulário de página; link de volta. |
+| `TelaAcesso` | Casca das telas sem login: entrar, recuperar senha, aviso de privacidade, página não encontrada. |
+| `SecaoTurmas` | Turmas com suas disciplinas, no perfil do professor e nos dados do aluno. |
+| `Dashboard` | Peças das telas de Início: `Painel`, `Colunas`, `Medidor` (em texto), `Linhas`, `Atalhos`, `TabelaComparativa` (séries por período, com total), `PainelVazio` e `EstadoDashboard`. |
 | `PainelFinanceiro` | Blocos do resumo financeiro (`GET /dashboard/financeiro`), comuns ao Início do financeiro e ao do `MASTER`: `EntrouESaiu`, `VencemNaSemana`, `UltimosPagamentos` e `UltimasAcoes`. |
 | `Modal` | Casca de todo diálogo: título, botão de fechar, corpo com rolagem e rodapé (`tamanho` pequeno, médio ou grande; `ocupado` impede fechar enquanto salva). Com `onEnviar`, vira formulário. |
 | `ModalCadastro` | Formulário curto em duas colunas, com Cancelar/Salvar e tratamento do erro de envio. |
 | `ModalDetalhes` | Detalhe somente leitura, em seções de rótulo/valor. |
 | `ConfirmarExclusao` | Pergunta antes de excluir; aceita texto próprio e uma ação alternativa (ex.: "Inativar em vez disso"). |
-| `Button` | Variantes `primary`/`accent` (roxo), `outline` (vidro), `danger` (excluir confirmado) e `dangerOutline` (excluir na linha da tabela). Sem texto, fica compacto. |
+| `Button` | Variantes `primary`/`accent` (roxo), `outline` (borda), `danger` (excluir confirmado) e `dangerOutline` (excluir na linha da tabela). Sem texto, fica compacto. |
 | `Campo`, `Select`, `CampoData`, `Switch` | Campos de formulário com rótulo, dica e erro. Use `Select` e `CampoData` em vez dos controles nativos do navegador. |
 | `Badge`, `Icon` | Situação (ativo, suspenso...) e ícones SVG. |
 | `Paginacao` | Rodapé de toda lista paginada: "1–10 de 42", itens por página (10, 20 ou 50), números das páginas, Anterior e Próxima. Some quando tudo cabe numa página. Recebe o estado de `usePaginacao` ou de `useListaPaginada` (ver abaixo). |
@@ -129,18 +138,19 @@ Nenhuma tela chama `fetch` diretamente. Tudo passa por `apiRequest` (`services/a
 ## Estilo
 
 * **Tokens em `styles/global.css`.** Cores, raios e sombras são variáveis CSS (`--color-primary`,
-  `--color-primary-text`, `--color-veil`, `--shadow-lg`...). Não use cores fixas nos módulos.
-* **Liquid glass:** cards, botões secundários, filtros e a navegação são superfícies de vidro sobre o
-  fundo lavanda do `body`. Use `--glass-bg` (ou `--glass-bg-tint` para o card em destaque),
-  `--glass-border`, `--glass-shadow` e `--glass-blur`; o botão principal usa
-  `--button-primary-bg` e `--button-primary-shadow`.
-* **Fontes:** Nunito 800/900 em títulos, números, rótulos e botões (`--font-display`); Figtree no
-  texto e nos campos (`--font-sans`). Carregadas do Google Fonts em `index.html`.
+  `--color-primary-text`, `--color-border`, `--shadow-lg`...). Não use cores fixas nos módulos.
+* **Plano:** a página se organiza com título de seção, linha divisória e moldura (borda de 1px, para
+  tabela, lista, faixa de números e formulário). Sem moldura dentro de moldura, gradiente ou vidro.
+  Sombra (`--shadow-lg`) só no que abre por cima: modal, menu, calendário, dica e gaveta.
+  A única outra é o sinal de rolagem da `Rolagem`.
+* **Sem gráficos nem ilustrações:** o dado aparece em tabela, lista ou número. Ícone só no menu e em
+  ações.
+* **Roxo é ação ou seleção:** botão principal (um por tela), link, item ativo e foco.
+* **Pontos de quebra:** 1180px (duas colunas viram uma), 1079px (a barra lateral vira gaveta) e 640px
+  (a tabela vira blocos).
+* **Fonte:** Figtree, nos pesos 400 a 700 (`--font-sans`), do Google Fonts em `index.html`.
 * **Tema:** apenas claro. Não há modo escuro.
-* **Animações:** curtas e discretas, expostas como variáveis (`--animacao-surgir`,
-  `--animacao-entrar`, `--animacao-aparecer`), porque o CSS Modules renomeia `@keyframes` por
-  arquivo. São desligadas quando o sistema pede movimento reduzido (`prefers-reduced-motion`).
-* **Vidro opaco** (`--glass-bg-opaque`, `--glass-shadow-opaque`) em tudo que abre por cima de
-  campos e textos: modais, menus do `Select` e calendário do `CampoData`.
+* **Animação:** só `--animacao-aparecer`, em variável porque o CSS Modules renomeia `@keyframes` por
+  arquivo. É desligada quando o sistema pede movimento reduzido (`prefers-reduced-motion`).
 * **Âmbar** (`--color-warning`) para pendência que não é erro; vermelho (`--color-danger`) para erro
   e ação destrutiva.

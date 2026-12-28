@@ -1,413 +1,114 @@
-/* Painel de vidro com as avaliações agrupadas por dia. */
+.estado {
+  padding: 8px 0;
+}
+
 .secao {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
   min-width: 0;
-  padding: 22px 24px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
 }
 
 .secaoTopo {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
 }
 
 .secaoTitulo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 900;
-  letter-spacing: -0.3px;
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .contador {
-  padding: 1px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg-tint);
-  color: var(--color-primary-text);
-  font-size: 13px;
-  font-weight: 800;
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
 .resumo {
   color: var(--color-text-muted);
-  font-size: 13.5px;
+  font-size: var(--texto-sm);
 }
 
 .resumo strong {
-  color: var(--color-text);
+  font-weight: 600;
 }
 
-/* Linha do tempo: um bloco por dia, ligados por uma linha à esquerda. */
+/* ---------- Dias ---------- */
+
 .dias {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.dia {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-left: 22px;
-}
-
-.dia::before {
-  content: '';
-  position: absolute;
-  top: 6px;
-  left: 4px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--color-primary);
-  box-shadow: 0 0 0 4px var(--color-primary-soft);
-}
-
-.dia::after {
-  content: '';
-  position: absolute;
-  top: 22px;
-  bottom: -14px;
-  left: 8px;
-  width: 1px;
-  background: var(--color-border);
-}
-
-.dia:last-child::after {
-  display: none;
-}
-
-/* Dia que já passou: ponto cinza na linha do tempo. */
-.diaPassado::before {
-  background: var(--color-border-strong);
-  box-shadow: 0 0 0 4px var(--color-neutral-bg);
 }
 
 .diaTopo {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
+  align-items: baseline;
+  gap: 0 10px;
+  padding-bottom: 6px;
+  font-size: var(--texto-sm);
 }
 
 .diaNome {
-  font-family: var(--font-display);
-  font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
-/* Quanto falta: neutro, âmbar amanhã, vermelho hoje. */
+.diaNome::first-letter {
+  text-transform: capitalize;
+}
+
 .quando {
-  padding: 1px 9px;
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg-tint);
-  color: var(--color-primary-text);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.quando.amanha {
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
-}
-
-.quando.hoje {
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
-}
-
-.quando.passado {
-  background: var(--color-neutral-bg);
   color: var(--color-text-muted);
 }
 
-.itens {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  list-style: none;
-}
-
-.item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--color-border);
-}
-
-.item:first-child {
-  border-top: 0;
-}
-
-/* Quadradinho com o ícone do tipo, na cor do tipo. */
-.icone {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-md);
-}
-
-.icone.prova,
-.tipo.prova {
-  background: var(--glass-bg-tint);
-  color: var(--color-primary-text);
-}
-
-.icone.trabalho,
-.tipo.trabalho {
-  background: var(--color-warning-bg);
+/* Hoje e amanhã. */
+.perto {
   color: var(--color-warning);
+  font-weight: 600;
 }
 
-.icone.tarefa,
-.tipo.tarefa {
-  background: var(--color-success-bg);
-  color: var(--color-success);
-}
-
-.corpo {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.linhaTitulo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-}
+/* ---------- Avaliação ---------- */
 
 .titulo {
-  font-size: 15px;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-
-.tipo {
-  padding: 0 8px;
-  border-radius: var(--radius-pill);
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.disciplina {
-  color: var(--color-text-muted);
-  font-size: 13.5px;
-}
-
-.bimestre {
-  color: var(--color-text-subtle);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
 }
 
 .descricao {
-  display: -webkit-box;
   margin-top: 2px;
-  overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: 13px;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
 }
 
 .pontos {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  align-items: flex-end;
-  line-height: 1.15;
-  text-align: right;
-}
-
-.pontos > strong {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 900;
-}
-
-.pontos > span {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
 }
 
-.pontos > .aguardando {
-  margin-top: 3px;
-  padding: 0 7px;
-  border-radius: var(--radius-pill);
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
-  font-size: 11px;
-  font-weight: 700;
+.pontos strong {
+  color: var(--color-text);
+  font-size: var(--texto-md);
 }
 
-.nota {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 54px;
-  padding: 4px 10px;
-  border-radius: var(--radius-md);
-}
-
-.nota strong {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 900;
-}
-
-.nota span {
-  font-size: 11.5px;
-  font-weight: 600;
-  opacity: 0.85;
-}
-
-.naMedia {
-  background: var(--color-success-bg);
+.pontos .naMedia {
   color: var(--color-success);
 }
 
-.abaixo {
-  background: var(--color-danger-bg);
+.pontos .abaixo {
   color: var(--color-danger);
 }
 
-.vazio {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 16px;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-lg);
+.aguardando {
   color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-.vazio svg {
-  flex-shrink: 0;
-  color: var(--color-success);
-}
-
-.rodape {
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* Filtro por bimestre: pílulas com quantas avaliações cada um tem. */
-.filtro {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.opcao {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    border-color 0.15s,
-    background-color 0.15s;
-}
-
-.opcao:hover {
-  border-color: var(--color-primary);
-}
-
-.opcao:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.opcaoAtiva,
-.opcaoAtiva:hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.opcaoContador {
-  padding: 0 7px;
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg-tint);
-  color: var(--color-primary-text);
-  font-size: 12px;
-}
-
-.opcaoAtiva .opcaoContador {
-  background: color-mix(in srgb, var(--color-on-primary) 22%, transparent);
-  color: inherit;
-}
-
-.mensagem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 36px 20px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow-sm);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-.mensagem strong {
-  color: var(--color-text);
-}
-
-@media (max-width: 560px) {
-  .secao {
-    padding: 18px 16px;
-  }
-
-  .dia {
-    padding-left: 18px;
-  }
-
-  .item {
-    gap: 12px;
-    padding: 12px;
-  }
-
-  .icone {
-    width: 34px;
-    height: 34px;
-  }
-
-  .rodape > button {
-    width: 100%;
-  }
+  font-size: var(--texto-sm);
 }

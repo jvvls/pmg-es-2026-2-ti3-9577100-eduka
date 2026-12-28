@@ -1,4 +1,3 @@
-import { Icon } from '../../../../../components/ui/Icon/Icon'
 import { ROTULOS_TURNO, type Turma } from '../../../../../types/academico/alocacao'
 import { Dica } from '../../../../../components/ui/Dica/Dica'
 import styles from './TurmasAlocacao.module.css'
@@ -24,7 +23,7 @@ function agruparPorPeriodo(turmas: Turma[]): { periodo: string; turmas: Turma[] 
     .sort((a, b) => b.periodo.localeCompare(a.periodo, 'pt-BR', { numeric: true }))
 }
 
-/** Cartões das turmas, com o quanto da grade de cada uma já tem professor. */
+/** Turmas em linhas, com o quanto da grade de cada uma já tem professor. */
 export function TurmasAlocacao({
   turmas,
   turmaSelecionadaId,
@@ -40,20 +39,20 @@ export function TurmasAlocacao({
             Turmas de {grupo.periodo}
             <span className={styles.quantidade}>{grupo.turmas.length}</span>
           </h2>
-          {grupo.turmas.map((turma) => {
-            const total = turma.disciplinas.length
-            const alocadas = alocadasPorTurma.get(turma.id) ?? 0
-            const completa = total > 0 && alocadas === total
-            const selecionada = turma.id === turmaSelecionadaId
-            return (
-              <button
-                key={turma.id}
-                type="button"
-                className={`${styles.cartao} ${selecionada ? styles.selecionado : ''}`}
-                aria-pressed={selecionada}
-                onClick={() => onSelecionar(turma)}
-              >
-                <span className={styles.linha}>
+          <div className={styles.cartoes}>
+            {grupo.turmas.map((turma) => {
+              const total = turma.disciplinas.length
+              const alocadas = alocadasPorTurma.get(turma.id) ?? 0
+              const completa = total > 0 && alocadas === total
+              const selecionada = turma.id === turmaSelecionadaId
+              return (
+                <button
+                  key={turma.id}
+                  type="button"
+                  className={`${styles.cartao} ${selecionada ? styles.selecionado : ''}`}
+                  aria-pressed={selecionada}
+                  onClick={() => onSelecionar(turma)}
+                >
                   <span className={styles.info}>
                     <strong className={styles.nome}>
                       {turma.nome}
@@ -68,22 +67,15 @@ export function TurmasAlocacao({
                     </span>
                   </span>
                   <span className={`${styles.contador} ${completa ? styles.completa : ''}`}>
-                    {completa && <Icon name="check" size={13} strokeWidth={3} />}
                     <strong>{alocadas}</strong>/{total}
                   </span>
-                </span>
-                <span className={styles.trilho} aria-hidden="true">
-                  <span
-                    className={`${styles.barra} ${completa ? styles.barraCompleta : ''}`}
-                    style={{ width: `${total > 0 ? (alocadas / total) * 100 : 0}%` }}
-                  />
-                </span>
-                <span className={styles.oculto}>
-                  {alocadas} de {total} disciplinas com professor
-                </span>
-              </button>
-            )
-          })}
+                  <span className={styles.oculto}>
+                    {alocadas} de {total} disciplinas com professor
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         </section>
       ))}
     </div>

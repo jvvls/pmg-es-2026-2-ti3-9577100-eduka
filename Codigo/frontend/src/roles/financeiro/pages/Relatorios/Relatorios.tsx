@@ -7,12 +7,15 @@ import { CampoData } from '../../../../components/formulario/CampoData/CampoData
 import type { Periodo } from '../../../../components/formulario/CampoPeriodo/CampoPeriodo'
 import {
   EstadoDashboard,
-  GraficoComparativo,
   Medidor,
   Painel,
   PainelVazio,
+  TabelaComparativa,
 } from '../../../../components/layout/Dashboard/Dashboard'
-import { Pilulas } from '../../../../components/financeiro/PainelFinanceiro/PainelFinanceiro'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
+import { BarraFiltros, Opcoes } from '../../../../components/ui/Filtros/Filtros'
+import { Moldura, Tabela } from '../../../../components/ui/Tabela/Tabela'
+import t from '../../../../components/ui/Tabela/Tabela.module.css'
 import { erroDoPeriodo, nomeDoMes, quantasCobrancas, rotuladorDeMeses } from '../../../../components/financeiro/PainelFinanceiro/textos'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
@@ -26,7 +29,6 @@ import { ROTULOS_FORMA_PAGAMENTO } from '../../../../types/financeiro/pagamentoA
 import type { FormaRelatorio, LinhaResumo, RelatorioFinanceiro } from '../../../../types/financeiro/relatorioFinanceiro'
 import {
   formatarMoeda,
-  formatarMoedaCompacta,
   formatarPercentual,
   hojeIso,
   plural,
@@ -122,8 +124,14 @@ export function Relatorios() {
         </MenuBotao>
       }
     >
-      <section className={styles.filtros} aria-label="Período do relatório">
-        <Pilulas rotulo="Período rápido" opcoes={PERIODOS_RAPIDOS} valor={rapido} onChange={escolherRapido} />
+      <BarraFiltros className={styles.filtros} aria-label="Período do relatório">
+        <Opcoes
+          className={styles.rapidos}
+          rotulo="Período rápido"
+          opcoes={PERIODOS_RAPIDOS}
+          valor={rapido}
+          onChange={escolherRapido}
+        />
         <div className={styles.datas}>
           <Campo label="De" className={styles.data}>
             {(campo) => (
@@ -151,21 +159,19 @@ export function Relatorios() {
               />
             )}
           </Campo>
-          <Button onClick={aplicarPeriodo}>
-            Aplicar período
-          </Button>
+          <Button onClick={aplicarPeriodo}>Aplicar período</Button>
         </div>
         {erroPeriodo && (
-          <p className={styles.erroPeriodo} role="alert">
+          <Aviso tom="erro" className={styles.aviso}>
             {erroPeriodo}
-          </p>
+          </Aviso>
         )}
         {erroPlanilha && (
-          <p className={styles.erroPeriodo} role="alert">
+          <Aviso tom="erro" className={styles.aviso}>
             {erroPlanilha}
-          </p>
+          </Aviso>
         )}
-      </section>
+      </BarraFiltros>
 
       <EstadoDashboard carregando={carregando} erro={erro} onTentarDeNovo={recarregar} />
       {dados && <Relatorio dados={dados} />}
@@ -179,10 +185,8 @@ function Relatorio({ dados }: { dados: RelatorioFinanceiro }) {
   return (
     <>
       <Numeros dados={dados} />
-      <div className={styles.graficos}>
-        <ReceitasEDespesas dados={dados} />
-        <FormasDePagamento formas={dados.formasPagamento} />
-      </div>
+      <ReceitasEDespesas dados={dados} />
+      <FormasDePagamento formas={dados.formasPagamento} />
       <Resumo resumo={dados.resumo} />
     </>
   )
@@ -197,7 +201,6 @@ function Numeros({ dados }: { dados: RelatorioFinanceiro }) {
         label="Total recebido"
         value={formatarMoeda(recebido.valor)}
         descricao={estornado.valor > 0 ? `${pagamentos} · ${formatarMoeda(estornado.valor)} estornados` : pagamentos}
-        destaque
       />
       <StatCard
         label="Total de despesas"
@@ -236,11 +239,11 @@ function ReceitasEDespesas({ dados }: { dados: RelatorioFinanceiro }) {
       {semMovimento ? (
         <PainelVazio>Nenhum dinheiro entrou ou saiu neste período.</PainelVazio>
       ) : (
-        <GraficoComparativo
+        <TabelaComparativa
           rotulo="Receitas e despesas pagas por mês"
+          colunaGrupo="Mês"
           series={['Receitas', 'Despesas pagas']}
           formatar={formatarMoeda}
-          formatarEixo={formatarMoedaCompacta}
           resumo={[formatarMoeda(dados.recebido.valor), formatarMoeda(dados.despesasPagas.valor)]}
           grupos={meses.map((mes) => ({
             ...rotularMes(mes.mes),
@@ -256,28 +259,42 @@ function ReceitasEDespesas({ dados }: { dados: RelatorioFinanceiro }) {
 function FormasDePagamento({ formas }: { formas: FormaRelatorio[] }) {
   return (
     <Painel titulo="Formas de pagamento" descricao="Percentual sobre o total recebido no período.">
-      <ul className={styles.formas}>
-        {formas.map((forma) => {
-          const nome = forma.forma ? ROTULOS_FORMA_PAGAMENTO[forma.forma] : 'Baixa manual'
-          const percentual = formatarPercentual(forma.percentual)
-          return (
-            <li key={forma.forma ?? 'MANUAL'}>
-              <div className={styles.linhaForma}>
-                <strong>{nome}</strong>
-                <span>
-                  {formatarMoeda(forma.valor)} · {percentual}
-                </span>
-              </div>
-              <Medidor
-                rotulo={`Parte de ${nome} no total recebido`}
-                valor={Math.max(0, forma.percentual ?? 0)}
-                maximo={100}
-                textoDoValor={percentual}
-              />
-            </li>
-          )
-        })}
-      </ul>
+      <Moldura>
+        <Tabela rotulo="Formas de pagamento" larguraMinima={420}>
+          <thead>
+            <tr>
+              <th scope="col">Forma</th>
+              <th scope="col" className={t.numero}>
+                Valor
+              </th>
+              <th scope="col" className={t.numero}>
+                Percentual
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {formas.map((forma) => {
+              const nome = forma.forma ? ROTULOS_FORMA_PAGAMENTO[forma.forma] : 'Baixa manual'
+              return (
+                <tr key={forma.forma ?? 'MANUAL'}>
+                  <th scope="row">{nome}</th>
+                  <td className={t.numero} data-rotulo="Valor">
+                    {formatarMoeda(forma.valor)}
+                  </td>
+                  <td className={t.numero} data-rotulo="Percentual">
+                    <Medidor
+                      rotulo={`Parte de ${nome} no total recebido`}
+                      valor={Math.max(0, forma.percentual ?? 0)}
+                      maximo={100}
+                      textoDoValor={formatarPercentual(forma.percentual)}
+                    />
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </Tabela>
+      </Moldura>
     </Painel>
   )
 }
@@ -325,36 +342,36 @@ function Resumo({ resumo }: { resumo: RelatorioFinanceiro['resumo'] }) {
     <Painel
       titulo={titulo}
       descricao="Cobranças que vencem no período, sem as canceladas."
-      acao={<Pilulas rotulo="Agrupar o resumo" opcoes={AGRUPAMENTOS} valor={agrupamento} onChange={setAgrupamento} />}
+      acao={<Opcoes rotulo="Agrupar o resumo" opcoes={AGRUPAMENTOS} valor={agrupamento} onChange={setAgrupamento} />}
     >
       {linhas.length === 0 ? (
         <PainelVazio>Nenhuma cobrança vence neste período.</PainelVazio>
       ) : (
-        <div className={styles.rolagem}>
-          <table className={styles.tabela} aria-label={titulo}>
+        <Moldura>
+          <Tabela rotulo={titulo}>
             <thead>
               <tr>
                 <th scope="col">{coluna}</th>
-                <th scope="col" className={styles.numero}>Cobrado</th>
-                <th scope="col" className={styles.numero}>Recebido</th>
-                <th scope="col" className={styles.numero}>Em aberto</th>
-                <th scope="col" className={styles.numero}>Inadimplência</th>
+                <th scope="col" className={t.numero}>Cobrado</th>
+                <th scope="col" className={t.numero}>Recebido</th>
+                <th scope="col" className={t.numero}>Em aberto</th>
+                <th scope="col" className={t.numero}>Inadimplência</th>
               </tr>
             </thead>
             <tbody>
               {linhas.map((linha) => (
                 <tr key={linha.grupo}>
                   <th scope="row">{nomeDoGrupo(linha.grupo, agrupamento)}</th>
-                  <td className={styles.numero} data-rotulo="Cobrado">
+                  <td className={t.numero} data-rotulo="Cobrado">
                     {formatarMoeda(linha.cobrado)}
                   </td>
-                  <td className={`${styles.numero} ${styles.recebido}`} data-rotulo="Recebido">
+                  <td className={t.numero} data-rotulo="Recebido">
                     {formatarMoeda(linha.recebido)}
                   </td>
-                  <td className={styles.numero} data-rotulo="Em aberto">
+                  <td className={t.numero} data-rotulo="Em aberto">
                     {formatarMoeda(linha.emAberto)}
                   </td>
-                  <td className={styles.numero} data-rotulo="Inadimplência">
+                  <td className={t.numero} data-rotulo="Inadimplência">
                     <SeloInadimplencia percentual={linha.inadimplencia} />
                   </td>
                 </tr>
@@ -363,22 +380,22 @@ function Resumo({ resumo }: { resumo: RelatorioFinanceiro['resumo'] }) {
             <tfoot>
               <tr>
                 <th scope="row">Total do período</th>
-                <td className={styles.numero} data-rotulo="Cobrado">
+                <td className={t.numero} data-rotulo="Cobrado">
                   {formatarMoeda(resumo.total.cobrado)}
                 </td>
-                <td className={styles.numero} data-rotulo="Recebido">
+                <td className={t.numero} data-rotulo="Recebido">
                   {formatarMoeda(resumo.total.recebido)}
                 </td>
-                <td className={styles.numero} data-rotulo="Em aberto">
+                <td className={t.numero} data-rotulo="Em aberto">
                   {formatarMoeda(resumo.total.emAberto)}
                 </td>
-                <td className={styles.numero} data-rotulo="Inadimplência">
+                <td className={t.numero} data-rotulo="Inadimplência">
                   {formatarPercentual(resumo.total.inadimplencia)}
                 </td>
               </tr>
             </tfoot>
-          </table>
-        </div>
+          </Tabela>
+        </Moldura>
       )}
     </Painel>
   )

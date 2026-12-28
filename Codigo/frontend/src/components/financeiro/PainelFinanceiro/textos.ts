@@ -3,7 +3,7 @@ import { plural } from '../../../utils/formatters'
 
 // Textos do financeiro, comuns ao Início do FINANCEIRO, ao do MASTER e aos relatórios.
 
-export const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+const MESES =['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 const MESES_POR_EXTENSO = [
   'janeiro',
   'fevereiro',
@@ -26,7 +26,7 @@ export function nomeDoMes(mes: string): { curto: string; extenso: string } {
 }
 
 /**
- * Rótulos dos meses de um gráfico: com mais de um ano na tela, o mês curto leva
+ * Rótulos dos meses de uma tabela: com mais de um ano na tela, o mês curto leva
  * o ano junto ("out/25").
  */
 export function rotuladorDeMeses(meses: string[]): (mes: string) => { rotulo: string; titulo: string } {

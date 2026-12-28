@@ -3,6 +3,9 @@ import { useBlocker } from 'react-router'
 import { Button } from '../../../../components/ui/Button/Button'
 import { Medidor } from '../../../../components/layout/Dashboard/Dashboard'
 import { Modal } from '../../../../components/modal/Modal/Modal'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { Rolagem } from '../../../../components/ui/Rolagem/Rolagem'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
 import { obterToken } from '../../../../services/acesso/authService'
@@ -179,21 +182,16 @@ export function Alocacoes() {
       titulo="Alocação de professores"
       subtitulo="Escolha a turma e defina quem dá cada disciplina."
     >
-      {carregando && <p className={styles.estado} role="status">Carregando turmas e professores…</p>}
+      {carregando && <Estado tipo="carregando">Carregando turmas e professores…</Estado>}
 
       {!carregando && erro && (
-        <div className={styles.estado}>
-          <span>{erro}</span>
-          <Button size="sm" onClick={recarregar}>
-            Tentar novamente
-          </Button>
-        </div>
+        <Estado tipo="erro" onTentarDeNovo={recarregar}>
+          {erro}
+        </Estado>
       )}
 
       {!carregando && !erro && !turma && (
-        <p className={styles.estado}>
-          Nenhuma turma ativa ainda. Cadastre uma turma para alocar os professores.
-        </p>
+        <Estado tipo="vazio">Nenhuma turma ativa ainda. Cadastre uma turma para alocar os professores.</Estado>
       )}
 
       {!carregando && !erro && turma && (
@@ -203,7 +201,6 @@ export function Alocacoes() {
             label="Grade com professor"
             value={`${percentualGeral}%`}
             descricao={<Medidor valor={alocacoes.length} maximo={totalDisciplinas} rotulo="Grade com professor" />}
-            destaque
           />
           <StatCard
             label="Disciplinas sem professor"
@@ -217,27 +214,21 @@ export function Alocacoes() {
 
         <div className={styles.colunas}>
           <div className={styles.turmas}>
-            <TurmasAlocacao
-              turmas={turmas}
-              turmaSelecionadaId={turma.id}
-              alocadasPorTurma={alocadasPorTurma}
-              turmasComRascunho={turmasComRascunho}
-              onSelecionar={handleSelecionar}
-            />
+            <Rolagem classNameArea={styles.turmasArea}>
+              <TurmasAlocacao
+                turmas={turmas}
+                turmaSelecionadaId={turma.id}
+                alocadasPorTurma={alocadasPorTurma}
+                turmasComRascunho={turmasComRascunho}
+                onSelecionar={handleSelecionar}
+              />
+            </Rolagem>
           </div>
 
           <div className={styles.grade}>
-            {sucesso && (
-              <p className={styles.sucesso} role="status">
-                {sucesso}
-              </p>
-            )}
+            {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
 
-            {erroAcao && (
-              <p className={styles.alerta} role="alert">
-                {erroAcao}
-              </p>
-            )}
+            {erroAcao && <Aviso tom="erro">{erroAcao}</Aviso>}
 
             <GradeAlocacao
               turma={turma}

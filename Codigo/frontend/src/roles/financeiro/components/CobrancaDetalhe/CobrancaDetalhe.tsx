@@ -1,4 +1,6 @@
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../components/ui/Button/Button'
+import { Dados } from '../../../../components/ui/Dados/Dados'
 import { Icon } from '../../../../components/ui/Icon/Icon'
 import type { Cobranca } from '../../../../types/financeiro/cobranca'
 import { ROTULOS_FORMA_PAGAMENTO_MANUAL } from '../../../../types/financeiro/pagamentoAluno'
@@ -104,14 +106,7 @@ export function CobrancaDetalhe({
 
   return (
     <div className={styles.detalhe}>
-      <dl className={styles.campos}>
-        {campos.map((campo) => (
-          <div key={campo.rotulo} className={styles.campo}>
-            <dt>{campo.rotulo}</dt>
-            <dd>{campo.valor}</dd>
-          </div>
-        ))}
-      </dl>
+      <Dados colunas={4} itens={campos} />
 
       <section aria-label="Andamento do pagamento">
         <h3 className={styles.tituloAndamento}>Andamento do pagamento</h3>
@@ -119,7 +114,7 @@ export function CobrancaDetalhe({
           {etapasDoPagamento(cobranca).map((etapa, indice) => (
             <li key={etapa.titulo} className={styles[etapa.situacao]}>
               <span className={styles.marcador} aria-hidden="true">
-                {etapa.situacao === 'feita' ? <Icon name="check" size={12} /> : indice + 1}
+                {etapa.situacao === 'feita' ? <Icon name="check" size={16} /> : indice + 1}
               </span>
               <span>{etapa.titulo}</span>
             </li>
@@ -128,42 +123,36 @@ export function CobrancaDetalhe({
       </section>
 
       {emAberto && !cobranca.editavel && (
-        <div className={styles.avisoBloqueio} role="note">
-          <Icon name="lock" size={16} />
-          <span>Edição bloqueada: o aluno já iniciou o pagamento. Ainda dá para cancelar enquanto não for paga.</span>
-        </div>
+        <Aviso tom="atencao" role="note">
+          Edição bloqueada: o aluno já iniciou o pagamento. Ainda dá para cancelar enquanto não for paga.
+        </Aviso>
       )}
 
       {cobranca.pagaAposCancelamento && (
-        <div className={styles.avisoAposCancelamento} role="status">
-          <Icon name="alert" size={16} />
-          <span>
-            O pagamento chegou depois do cancelamento e a cobrança foi marcada como paga. Combine com o
-            pagador o que fazer com o valor.
-          </span>
-        </div>
+        <Aviso tom="atencao" role="status">
+          O pagamento chegou depois do cancelamento e a cobrança foi marcada como paga. Combine com o
+          pagador o que fazer com o valor.
+        </Aviso>
       )}
 
       {pagamento && (
-        <div className={styles.infoPagamento}>
-          <Icon name="check" size={16} />
-          <span>
-            Pago em {formatarDataBr(pagamento.dataPagamento)} · {formatarMoeda(pagamento.valorPago)}
-            {pagamento.forma && ` · ${ROTULOS_FORMA[pagamento.forma] ?? pagamento.forma}`}
-            {pagamento.formaManual && ` · ${ROTULOS_FORMA_PAGAMENTO_MANUAL[pagamento.formaManual]}`}
-            {pagamento.origem === 'MANUAL' ? ' · baixa manual da escola' : ' · online'}
-            {pagamento.valorEstornado > 0 && ` · ${formatarMoeda(pagamento.valorEstornado)} estornados`}
-          </span>
-        </div>
+        // Um dado da cobrança, não o resultado de uma ação: sem o papel de status.
+        <Aviso tom="sucesso" role={undefined}>
+          Pago em {formatarDataBr(pagamento.dataPagamento)} · {formatarMoeda(pagamento.valorPago)}
+          {pagamento.forma && ` · ${ROTULOS_FORMA[pagamento.forma] ?? pagamento.forma}`}
+          {pagamento.formaManual && ` · ${ROTULOS_FORMA_PAGAMENTO_MANUAL[pagamento.formaManual]}`}
+          {pagamento.origem === 'MANUAL' ? ' · baixa manual da escola' : ' · online'}
+          {pagamento.valorEstornado > 0 && ` · ${formatarMoeda(pagamento.valorEstornado)} estornados`}
+        </Aviso>
       )}
 
       <div className={styles.acoes}>
         {emAberto && (
           <>
-            <Button variant="accent" icon="dollarSign" onClick={() => onRegistrarPagamento(cobranca)}>
+            <Button icon="dollarSign" onClick={() => onRegistrarPagamento(cobranca)}>
               Registrar pagamento
             </Button>
-            <Button variant="outline" icon="edit" onClick={() => onEditar(cobranca)} disabled={!cobranca.editavel}>
+            <Button icon="edit" onClick={() => onEditar(cobranca)} disabled={!cobranca.editavel}>
               Editar
             </Button>
             <Button variant="dangerOutline" icon="trash" onClick={() => onCancelar(cobranca)}>
@@ -178,7 +167,6 @@ export function CobrancaDetalhe({
         )}
         {onSimularPagamento && emAberto && (
           <Button
-            variant="accent"
             icon="check"
             onClick={() => onSimularPagamento(cobranca)}
             disabled={simulandoPagamento}
@@ -189,12 +177,7 @@ export function CobrancaDetalhe({
       </div>
 
       {mensagemSandbox && (
-        <p
-          className={mensagemSandbox.erro ? styles.erroSandbox : styles.avisoSandbox}
-          role={mensagemSandbox.erro ? 'alert' : 'status'}
-        >
-          {mensagemSandbox.texto}
-        </p>
+        <Aviso tom={mensagemSandbox.erro ? 'erro' : 'sucesso'}>{mensagemSandbox.texto}</Aviso>
       )}
     </div>
   )

@@ -1,0 +1,12 @@
+/* Rádio de seleção ao lado do nome da escola. */
+.selecao {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.selecao input {
+  flex-shrink: 0;
+  margin-top: 4px;
+  accent-color: var(--color-primary);
+}

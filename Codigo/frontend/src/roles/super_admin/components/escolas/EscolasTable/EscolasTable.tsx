@@ -1,13 +1,17 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Badge } from '../../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../../components/ui/Button/Button'
-import { Icon } from '../../../../../components/ui/Icon/Icon'
+import { Painel } from '../../../../../components/layout/Dashboard/Dashboard'
+import { BarraFiltros, CampoBusca, Opcoes } from '../../../../../components/ui/Filtros/Filtros'
+import { Estado } from '../../../../../components/ui/Estado/Estado'
+import { Moldura, Tabela } from '../../../../../components/ui/Tabela/Tabela'
+import t from '../../../../../components/ui/Tabela/Tabela.module.css'
 import { MenuBotao } from '../../../../../components/ui/MenuBotao/MenuBotao'
 import { Paginacao } from '../../../../../components/ui/Paginacao/Paginacao'
 import type { OpcaoSelect } from '../../../../../components/formulario/Select/Select'
 import { usePaginacao } from '../../../../../hooks/usePaginacao'
 import { OPCOES_PLANO, ROTULOS_PLANO, type Escola, type PlanoEscola, type UsoEscola as Uso } from '../../../../../types/escola/escola'
-import { formatarCnpjCpf, iniciais, somenteDigitos } from '../../../../../utils/formatters'
+import { formatarCnpjCpf, somenteDigitos } from '../../../../../utils/formatters'
 import { FiltroDropdown } from '../FiltroDropdown/FiltroDropdown'
 import { UsoEscola } from '../UsoEscola/UsoEscola'
 import styles from './EscolasTable.module.css'
@@ -56,7 +60,7 @@ type EscolasTableProps = {
   onAlternarSituacao: (escola: Escola) => void
 }
 
-/** Lista de escolas em cards de vidro, com busca e filtros por situação e plano. */
+/** Tabela das escolas, com busca e filtros por situação e plano. */
 export function EscolasTable({
   escolas,
   uso = {},
@@ -78,7 +82,7 @@ export function EscolasTable({
   const ativas = filtradas.filter((e) => e.ativo)
   const suspensas = filtradas.filter((e) => !e.ativo)
   const visiveis = filtroSituacao === 'ativas' ? ativas : filtroSituacao === 'suspensas' ? suspensas : filtradas
-  const { paginacao, topo } = usePaginacao<Escola, HTMLUListElement>(visiveis, {
+  const { paginacao, topo } = usePaginacao<Escola, HTMLElement>(visiveis, {
     reiniciarCom: `${busca}|${filtroPlano}|${filtroSituacao}`,
   })
 
@@ -93,34 +97,15 @@ export function EscolasTable({
   else if (busca.trim()) mensagemVazia = 'Nenhuma escola encontrada para a busca.'
 
   return (
-    <section className={styles.secao} aria-labelledby="escolas-cadastradas">
-      <h2 id="escolas-cadastradas" className={styles.title}>
-        Escolas cadastradas
-      </h2>
-
-      <div className={styles.toolbar}>
-        <label className={styles.busca}>
-          <Icon name="search" size={17} />
-          <input
-            type="search"
+    <Painel titulo="Escolas cadastradas">
+      <div className={styles.conteudo}>
+        <BarraFiltros>
+          <CampoBusca
+            rotulo="Buscar escola por nome, CNPJ ou e-mail"
             placeholder="Procurar por nome, CNPJ ou e-mail"
-            aria-label="Buscar escola por nome, CNPJ ou e-mail"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
+            valor={busca}
+            onChange={setBusca}
           />
-        </label>
-        <div className={styles.filters} role="group" aria-label="Filtrar por situação">
-          {opcoesSituacao.map((opcao) => (
-            <button
-              key={opcao.valor}
-              type="button"
-              className={`${styles.chip} ${filtroSituacao === opcao.valor ? styles.chipAtivo : ''}`}
-              aria-pressed={filtroSituacao === opcao.valor}
-              onClick={() => setFiltroSituacao(opcao.valor)}
-            >
-              {opcao.rotulo}
-            </button>
-          ))}
           <FiltroDropdown
             aria-label="Filtrar por plano"
             opcoes={OPCOES_FILTRO_PLANO}
@@ -128,91 +113,99 @@ export function EscolasTable({
             valorPadrao="todos"
             onChange={setFiltroPlano}
           />
-        </div>
+          <Opcoes rotulo="Filtrar por situação" opcoes={opcoesSituacao} valor={filtroSituacao} onChange={setFiltroSituacao} />
+        </BarraFiltros>
+
+        <Moldura ref={topo} aria-label="Lista de escolas" aria-busy={carregando}>
+          {carregando && <Estado tipo="carregando">Carregando escolas…</Estado>}
+          {!carregando && erro && (
+            <Estado tipo="erro" onTentarDeNovo={onTentarNovamente}>
+              {erro}
+            </Estado>
+          )}
+          {!carregando && !erro && visiveis.length === 0 && <Estado tipo="vazio">{mensagemVazia}</Estado>}
+
+          {!carregando && !erro && visiveis.length > 0 && (
+            <Tabela rotulo="Escolas" larguraMinima={940}>
+              <thead>
+                <tr>
+                  <th scope="col">Escola</th>
+                  <th scope="col">CNPJ</th>
+                  <th scope="col">Plano</th>
+                  <th scope="col">Uso</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col" className={t.acoes}>
+                    Ações
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginacao.itensDaPagina.map((escola) => (
+                  <tr key={escola.id} className={escola.ativo ? undefined : t.inativa}>
+                    <td className={`${t.principal} ${styles.escola}`}>
+                      <span>{escola.nome}</span>
+                      {escola.email && <span className={t.subtexto}>{escola.email}</span>}
+                    </td>
+                    <td data-rotulo="CNPJ" className={t.semQuebra}>
+                      {escola.cnpjCpf ? formatarCnpjCpf(escola.cnpjCpf) : 'Sem CNPJ'}
+                    </td>
+                    <td data-rotulo="Plano">{escola.plano ? ROTULOS_PLANO[escola.plano] : 'Sem plano'}</td>
+                    <td data-rotulo="Uso" className={styles.uso}>
+                      <UsoEscola uso={uso[escola.id]} />
+                    </td>
+                    <td data-rotulo="Situação">
+                      {escola.ativo ? (
+                        <Badge tone="success" icon="check">
+                          Ativa
+                        </Badge>
+                      ) : (
+                        <Badge tone="danger">Suspensa</Badge>
+                      )}
+                    </td>
+                    <td className={t.acoes}>
+                      <Button size="sm" icon="eye" onClick={() => onVer(escola)}>
+                        Ver
+                      </Button>
+                      <Button size="sm" icon="edit" onClick={() => onEditar(escola)}>
+                        Editar
+                      </Button>
+                      {/* Faturas e suspender ficam no "⋯": o suspender corta o acesso da escola inteira. */}
+                      <MenuBotao
+                        somenteIcone
+                        icon="more"
+                        size="sm"
+                        disabled={alternandoId === escola.id}
+                        itens={[
+                          {
+                            id: 'faturas',
+                            rotulo: 'Faturas',
+                            descricao: 'O que a escola paga ao Eduka',
+                            icone: 'dollarSign',
+                            onSelecionar: () => onFaturas(escola),
+                          },
+                          {
+                            id: 'alternar',
+                            rotulo: escola.ativo ? 'Suspender' : 'Reativar',
+                            descricao: escola.ativo
+                              ? 'Corta o acesso da escola; pede confirmação antes'
+                              : 'Devolve o acesso da escola',
+                            icone: escola.ativo ? 'pause' : 'check',
+                            perigo: escola.ativo,
+                            onSelecionar: () => onAlternarSituacao(escola),
+                          },
+                        ]}
+                      >
+                        {`Mais ações para ${escola.nome}`}
+                      </MenuBotao>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Tabela>
+          )}
+        </Moldura>
+        {!carregando && !erro && <Paginacao paginacao={paginacao} rotulo="Páginas das escolas" />}
       </div>
-
-      {carregando && <Mensagem>Carregando escolas…</Mensagem>}
-      {!carregando && erro && (
-        <Mensagem>
-          <span>{erro}</span>
-          <Button size="sm" onClick={onTentarNovamente}>
-            Tentar novamente
-          </Button>
-        </Mensagem>
-      )}
-      {!carregando && !erro && visiveis.length === 0 && <Mensagem>{mensagemVazia}</Mensagem>}
-
-      {!carregando && !erro && visiveis.length > 0 && (
-        <ul ref={topo} className={styles.lista}>
-          {paginacao.itensDaPagina.map((escola) => (
-            <li key={escola.id} className={`${styles.linha} ${escola.ativo ? '' : styles.suspensa}`}>
-              <span className={styles.avatar} aria-hidden="true">
-                {iniciais(escola.nome)}
-              </span>
-              <div className={styles.info}>
-                <strong className={styles.nome}>{escola.nome}</strong>
-                <span className={styles.meta}>
-                  <span className={styles.cnpj}>
-                    {escola.cnpjCpf ? formatarCnpjCpf(escola.cnpjCpf) : 'Sem CNPJ'}
-                  </span>
-                  {' · '}
-                  {escola.plano ? `Plano ${ROTULOS_PLANO[escola.plano]}` : 'Sem plano'}
-                  {escola.email && ` · ${escola.email}`}
-                </span>
-                <UsoEscola uso={uso[escola.id]} />
-              </div>
-              {escola.ativo ? (
-                <Badge tone="success" icon="check">
-                  Ativa
-                </Badge>
-              ) : (
-                <Badge tone="danger">Suspensa</Badge>
-              )}
-              <div className={styles.actions}>
-                <Button size="sm" icon="eye" onClick={() => onVer(escola)}>
-                  Ver
-                </Button>
-                <Button size="sm" icon="edit" onClick={() => onEditar(escola)}>
-                  Editar
-                </Button>
-                {/* Faturas e suspender ficam no "⋯": o suspender corta o acesso da escola inteira. */}
-                <MenuBotao
-                  somenteIcone
-                  icon="more"
-                  size="sm"
-                  disabled={alternandoId === escola.id}
-                  itens={[
-                    {
-                      id: 'faturas',
-                      rotulo: 'Faturas',
-                      descricao: 'O que a escola paga ao Eduka',
-                      icone: 'dollarSign',
-                      onSelecionar: () => onFaturas(escola),
-                    },
-                    {
-                      id: 'alternar',
-                      rotulo: escola.ativo ? 'Suspender' : 'Reativar',
-                      descricao: escola.ativo
-                        ? 'Corta o acesso da escola; pede confirmação antes'
-                        : 'Devolve o acesso da escola',
-                      icone: escola.ativo ? 'pause' : 'check',
-                      perigo: escola.ativo,
-                      onSelecionar: () => onAlternarSituacao(escola),
-                    },
-                  ]}
-                >
-                  {`Mais ações para ${escola.nome}`}
-                </MenuBotao>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-      {!carregando && !erro && <Paginacao paginacao={paginacao} rotulo="Páginas das escolas" />}
-    </section>
+    </Painel>
   )
-}
-
-function Mensagem({ children }: { children: ReactNode }) {
-  return <div className={styles.mensagem}>{children}</div>
 }

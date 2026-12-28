@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { Abas } from '../../../../components/ui/Abas/Abas'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../components/ui/Button/Button'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { Opcoes } from '../../../../components/ui/Filtros/Filtros'
+import { Rolagem } from '../../../../components/ui/Rolagem/Rolagem'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
 import { useListaPaginada, type PaginaComResumo } from '../../../../hooks/usePaginacao'
@@ -172,29 +177,30 @@ export function Matriculas() {
 
   return (
     <SecretariaLayout titulo="Matrículas" subtitulo="Coloque os alunos nas turmas do período letivo.">
-      {carregando && <p className={styles.estado} role="status">Carregando turmas, alunos e matrículas…</p>}
+      {carregando && <Estado tipo="carregando">Carregando turmas, alunos e matrículas…</Estado>}
 
       {!carregando && erro && (
-        <div className={styles.estado}>
-          <span>{erro}</span>
-          <Button size="sm" onClick={recarregar}>
-            Tentar novamente
-          </Button>
-        </div>
+        <Estado tipo="erro" onTentarDeNovo={recarregar}>
+          {erro}
+        </Estado>
       )}
 
       {!carregando && !erro && !turma && (
-        <div className={styles.estado}>
-          <span>Nenhuma turma cadastrada ainda. Cadastre uma turma para matricular os alunos.</span>
-          <Button size="sm" onClick={() => navigate(`${rotas.academico}?aba=turmas`)}>
-            Ir para Turmas
-          </Button>
-        </div>
+        <Estado
+          tipo="vazio"
+          acao={
+            <Button size="sm" onClick={() => navigate(`${rotas.academico}?aba=turmas`)}>
+              Ir para Turmas
+            </Button>
+          }
+        >
+          Nenhuma turma cadastrada ainda. Cadastre uma turma para matricular os alunos.
+        </Estado>
       )}
 
       {!carregando && !erro && turma && (
         <StatCards rotulo="Resumo das matrículas da escola">
-          <StatCard label="Matrículas ativas" value={totalAtivas} descricao="Em todas as turmas" destaque />
+          <StatCard label="Matrículas ativas" value={totalAtivas} descricao="Em todas as turmas" />
           <StatCard label="Trancadas" value={trancadas} descricao="Podem ser reativadas" />
           <StatCard
             label="Alunos sem turma"
@@ -209,12 +215,14 @@ export function Matriculas() {
       {!carregando && !erro && turma && (
         <div className={styles.colunas}>
           <div className={styles.turmas}>
-            <TurmasMatricula
-              turmas={turmas}
-              turmaSelecionadaId={turma.id}
-              ativasPorTurma={ativasPorTurma}
-              onSelecionar={handleSelecionar}
-            />
+            <Rolagem classNameArea={styles.turmasArea}>
+              <TurmasMatricula
+                turmas={turmas}
+                turmaSelecionadaId={turma.id}
+                ativasPorTurma={ativasPorTurma}
+                onSelecionar={handleSelecionar}
+              />
+            </Rolagem>
           </div>
 
           <section className={styles.painel} aria-label={`Turma ${turma.nome}`}>
@@ -240,53 +248,29 @@ export function Matriculas() {
               </dl>
             </header>
 
-            <div className={styles.abas} role="tablist" aria-label={`Alunos da turma ${turma.nome}`}>
-              {(
-                [
-                  { id: 'alunos', rotulo: 'Alunos da turma', quantidade: totalNaTurma },
-                  { id: 'matricular', rotulo: 'Matricular alunos', quantidade: paraMatricular },
-                ] as const
-              ).map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  role="tab"
-                  id={`aba-turma-${a.id}`}
-                  aria-selected={aba === a.id}
-                  aria-controls="painel-turma"
-                  className={`${styles.aba} ${aba === a.id ? styles.abaAtiva : ''}`}
-                  onClick={() => setAba(a.id)}
-                >
-                  {a.rotulo}
-                  <span className={styles.abaQuantidade}>{a.quantidade}</span>
-                </button>
-              ))}
-            </div>
+            <Abas
+              rotulo={`Alunos da turma ${turma.nome}`}
+              itens={[
+                { id: 'alunos', rotulo: 'Alunos da turma', quantidade: totalNaTurma },
+                { id: 'matricular', rotulo: 'Matricular alunos', quantidade: paraMatricular },
+              ]}
+              ativa={aba}
+              onTrocar={setAba}
+              prefixoId="aba-turma-"
+              painelId="painel-turma"
+            />
 
-            {sucesso && (
-              <p className={styles.sucesso} role="status">
-                {sucesso}
-              </p>
-            )}
-            {erroAcao && (
-              <p className={styles.alerta} role="alert">
-                {erroAcao}
-              </p>
-            )}
+            {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
+            {erroAcao && <Aviso tom="erro">{erroAcao}</Aviso>}
 
             <div id="painel-turma" role="tabpanel" aria-labelledby={`aba-turma-${aba}`} className={styles.conteudo}>
               {aba === 'matricular' ? (
                 registros.carregando ? (
-                  <p className={styles.estadoSecao} role="status">
-                    Carregando os alunos que podem entrar na turma…
-                  </p>
+                  <Estado tipo="carregando">Carregando os alunos que podem entrar na turma…</Estado>
                 ) : registros.erro ? (
-                  <div className={styles.estadoSecao}>
-                    <span>{registros.erro}</span>
-                    <Button size="sm" onClick={registros.recarregar}>
-                      Tentar novamente
-                    </Button>
-                  </div>
+                  <Estado tipo="erro" onTentarDeNovo={registros.recarregar}>
+                    {registros.erro}
+                  </Estado>
                 ) : (
                   <MatricularAlunos
                     // Remonta ao trocar de turma, para não levar a seleção da anterior.
@@ -301,23 +285,15 @@ export function Matriculas() {
                 )
               ) : (
                 <>
-                  <div className={styles.filtros} role="group" aria-label="Filtrar por situação">
-                    {FILTROS.map((f) => {
-                      const quantidade = f.valor ? (resumoTurma?.porSituacao[f.valor] ?? 0) : totalNaTurma
-                      return (
-                        <button
-                          key={f.rotulo}
-                          type="button"
-                          aria-pressed={filtro === f.valor}
-                          className={`${styles.filtro} ${filtro === f.valor ? styles.filtroAtivo : ''}`}
-                          onClick={() => setFiltro(f.valor)}
-                        >
-                          {f.rotulo}
-                          <span className={styles.filtroQuantidade}>{quantidade}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
+                  <Opcoes<StatusMatricula | ''>
+                    rotulo="Filtrar por situação"
+                    opcoes={FILTROS.map((f) => ({
+                      ...f,
+                      quantidade: f.valor ? (resumoTurma?.porSituacao[f.valor] ?? 0) : totalNaTurma,
+                    }))}
+                    valor={filtro}
+                    onChange={setFiltro}
+                  />
 
                   <MatriculasTable
                     lista={daTurma}

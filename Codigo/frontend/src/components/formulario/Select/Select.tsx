@@ -14,6 +14,8 @@ type SelectProps<T extends string> = {
   onChange: (valor: T) => void
   /** Texto exibido quando o valor atual não corresponde a nenhuma opção (ex.: ''). */
   placeholder?: string
+  /** O que a lista aberta mostra quando não há opção nenhuma. */
+  textoVazio?: string
   /**
    * Opção destacada ao abrir enquanto nada foi escolhido (ex.: o mês atual
    * numa lista longa de meses); sem ela, a primeira.
@@ -51,6 +53,7 @@ export function Select<T extends string>({
   valor,
   onChange,
   placeholder = 'Selecione…',
+  textoVazio = 'Nenhuma opção disponível',
   sugestao,
   prefixo,
   className,
@@ -106,6 +109,8 @@ export function Select<T extends string>({
   }
 
   function escolher(indice: number) {
+    // Lista vazia: Enter não tem o que escolher.
+    if (!opcoes[indice]) return
     onChange(opcoes[indice].valor)
     fechar()
   }
@@ -215,6 +220,11 @@ export function Select<T extends string>({
           aria-activedescendant={`${idBase}-opcao-${destacado}`}
           onKeyDown={handleTeclaLista}
         >
+          {opcoes.length === 0 && (
+            <li role="presentation" className={styles.vazio}>
+              {textoVazio}
+            </li>
+          )}
           {opcoes.map((opcao, indice) => {
             const selecionada = opcao.valor === valor
             return (

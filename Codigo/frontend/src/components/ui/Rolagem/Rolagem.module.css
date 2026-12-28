@@ -1,0 +1,42 @@
+.caixa {
+  position: relative;
+  min-width: 0;
+}
+
+.area {
+  /* Relative: o texto só para leitor de tela rola junto, sem alargar a página. */
+  position: relative;
+  overflow: auto;
+}
+
+/* Sombra na borda que ainda esconde conteúdo; o clique passa através. */
+.caixa::before,
+.caixa::after {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.caixa[data-mais~='esquerda']::before {
+  content: '';
+  inset: 0 auto 0 0;
+  width: 12px;
+  background: linear-gradient(to right, var(--color-sombra-rolagem), transparent);
+}
+
+.caixa[data-mais~='direita']::after {
+  content: '';
+  inset: 0 0 0 auto;
+  width: var(--sinal-direita, 12px);
+  background: linear-gradient(to left, var(--color-sombra-rolagem), transparent);
+}
+
+/* Na vertical a última linha some aos poucos: deixa claro que a lista continua. */
+.caixa[data-mais~='abaixo']::after {
+  content: '';
+  inset: auto 0 0;
+  width: auto;
+  height: 48px;
+  border-bottom: 1px solid var(--color-border-strong);
+  background: linear-gradient(to top, var(--color-surface), transparent);
+}

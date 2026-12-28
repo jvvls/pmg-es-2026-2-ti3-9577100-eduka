@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../components/ui/Button/Button'
+import { BarraFiltros, CampoBusca, Opcoes } from '../../../../components/ui/Filtros/Filtros'
+import f from '../../../../components/ui/Filtros/Filtros.module.css'
 import { Icon } from '../../../../components/ui/Icon/Icon'
 import { Select, type OpcaoSelect } from '../../../../components/formulario/Select/Select'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
@@ -195,7 +198,7 @@ export function Alunos() {
     filtrar({ situacao: null, financeiro: null, faixaAtraso: null, venceEm7Dias: false, semMensalidade: false })
   }
 
-  // As pílulas de inativo e anonimizado só aparecem se houver algum aluno nelas.
+  // As opções de inativo e anonimizado só aparecem se houver algum aluno nelas.
   const pilulasAcademicas = FILTROS.filter(
     (f) =>
       !SO_COM_ALUNOS.includes(f.valor) ||
@@ -225,7 +228,8 @@ export function Alunos() {
       rotulo: comQuantidade(ROTULOS_FAIXA_ATRASO[faixa], resumoFinanceiro?.porFaixaAtraso[faixa]),
     })),
   ]
-  const classeDoSeletor = (filtrando: boolean) => `${styles.seletor} ${filtrando ? styles.seletorAtivo : ''}`
+  const classeDoSeletor = (filtrando: boolean) =>
+    `${f.controle} ${styles.seletor} ${filtrando ? f.controleAtivo : ''}`
 
   const mensagemVazia =
     resumo?.total === 0
@@ -235,34 +239,6 @@ export function Alunos() {
         : filtros.financeiro || filtros.venceEm7Dias || filtros.semMensalidade
           ? 'Nenhum aluno com esses filtros.'
           : 'Nenhum aluno nesta situação.'
-
-  const pilulasDaSituacao = (
-    <div className={styles.filtros} role="group" aria-label="Filtrar por situação">
-      {pilulasAcademicas.map((f) => (
-        <Pilula
-          key={f.valor}
-          ativa={filtro === f.valor}
-          onClick={() => filtrar({ situacao: f.valor === 'TODOS' ? null : f.valor })}
-          quantidade={quantidadeNaEscola(f.valor)}
-        >
-          {f.rotulo}
-        </Pilula>
-      ))}
-    </div>
-  )
-
-  const campoDeBusca = (
-    <label className={styles.busca}>
-      <Icon name="search" size={17} />
-      <input
-        type="search"
-        placeholder="Procurar pelo nome ou matrícula"
-        aria-label="Buscar aluno pelo nome ou matrícula"
-        value={busca}
-        onChange={(e) => setBusca(e.target.value)}
-      />
-    </label>
-  )
 
   function limparAvisos() {
     setSucesso(null)
@@ -379,12 +355,24 @@ export function Alunos() {
         />
       )}
 
-      <div className={styles.toolbar}>
+      <BarraFiltros
+        acao={
+          podeCadastrar && (
+            <Button variant="primary" icon="plus" onClick={abrirCadastro}>
+              Novo aluno
+            </Button>
+          )
+        }
+      >
+        <CampoBusca
+          rotulo="Buscar aluno pelo nome ou matrícula"
+          placeholder="Procurar pelo nome ou matrícula"
+          valor={busca}
+          onChange={setBusca}
+        />
         {veFinanceiro ? (
-          // Busca e os três critérios numa linha só; o de atraso aparece ao lado,
-          // sem empurrar a tabela, quando o financeiro está em "Em atraso".
-          <div className={styles.controles}>
-            {campoDeBusca}
+          // O atraso só aparece quando o financeiro está em "Em atraso".
+          <>
             <Select<Filtro>
               prefixo="Na escola"
               aria-label="Filtrar por situação"
@@ -411,40 +399,35 @@ export function Alunos() {
                 className={classeDoSeletor(filtros.faixaAtraso !== null)}
               />
             )}
-          </div>
-        ) : (
-          // Sem o financeiro, as pílulas cabem na mesma linha da busca, como sempre foram.
-          <>
-            {campoDeBusca}
-            {pilulasDaSituacao}
           </>
+        ) : (
+          <Opcoes
+            rotulo="Filtrar por situação"
+            opcoes={pilulasAcademicas.map((o) => ({ ...o, quantidade: quantidadeNaEscola(o.valor) }))}
+            valor={filtro}
+            onChange={(v) => filtrar({ situacao: v === 'TODOS' ? null : v })}
+          />
         )}
-        {podeCadastrar && (
-          <Button variant="primary" icon="plus" onClick={abrirCadastro}>
-            Novo aluno
-          </Button>
-        )}
-      </div>
+      </BarraFiltros>
 
+      {/* Numa linha só dela, para "Novo aluno" ficar sempre na primeira, com a busca. */}
       {veFinanceiro && (
-        <div className={styles.extras}>
+        <div className={styles.maisFiltros}>
           <div className={styles.filtros} role="group" aria-label="Mais filtros financeiros">
-            <Pilula
-              ativa={filtros.venceEm7Dias}
-              marcavel
+            <FiltroMarcavel
+              ativo={filtros.venceEm7Dias}
               onClick={() => filtrar({ venceEm7Dias: !filtros.venceEm7Dias })}
               quantidade={resumoFinanceiro?.venceEm7Dias}
             >
               Vence nos próximos 7 dias
-            </Pilula>
-            <Pilula
-              ativa={filtros.semMensalidade}
-              marcavel
+            </FiltroMarcavel>
+            <FiltroMarcavel
+              ativo={filtros.semMensalidade}
               onClick={() => filtrar({ semMensalidade: !filtros.semMensalidade })}
               quantidade={resumoFinanceiro?.semMensalidadeNoMes}
             >
               Sem mensalidade neste mês
-            </Pilula>
+            </FiltroMarcavel>
           </div>
           {temFiltro(filtros) && (
             <button type="button" className={styles.limpar} onClick={limparFiltros}>
@@ -454,17 +437,9 @@ export function Alunos() {
         </div>
       )}
 
-      {sucesso && (
-        <p className={styles.sucesso} role="status">
-          {sucesso}
-        </p>
-      )}
+      {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
 
-      {erroAcao && (
-        <p className={styles.alerta} role="alert">
-          {erroAcao}
-        </p>
-      )}
+      {erroAcao && <Aviso tom="erro">{erroAcao}</Aviso>}
 
       <AlunosTable
         paginacao={lista.paginacao}
@@ -514,29 +489,26 @@ export function Alunos() {
   )
 }
 
-type PilulaProps = {
-  ativa: boolean
+type FiltroMarcavelProps = {
+  ativo: boolean
   onClick: () => void
-  /** Quantos alunos a pílula traz; sem ela (resumo ainda não chegou), não mostra o número. */
+  /** Quantos alunos o filtro traz; sem ele (resumo ainda não chegou), não mostra o número. */
   quantidade?: number
-  /** Liga e desliga sozinha (combina com as outras), em vez de escolher uma entre várias. */
-  marcavel?: boolean
   children: string
 }
 
-function Pilula({ ativa, onClick, quantidade, marcavel = false, children }: PilulaProps) {
+/** Liga e desliga sozinho (combina com os outros), em vez de escolher uma entre várias opções. */
+function FiltroMarcavel({ ativo, onClick, quantidade, children }: FiltroMarcavelProps) {
   return (
     <button
       type="button"
-      aria-pressed={ativa}
-      className={`${styles.filtro} ${ativa ? styles.filtroAtivo : ''}`}
+      aria-pressed={ativo}
+      className={`${styles.filtro} ${ativo ? styles.filtroAtivo : ''}`}
       onClick={onClick}
     >
-      {marcavel && (
-        <span className={`${styles.marca} ${ativa ? styles.marcaLigada : ''}`} aria-hidden="true">
-          {ativa && <Icon name="check" size={12} strokeWidth={3} />}
-        </span>
-      )}
+      <span className={`${styles.marca} ${ativo ? styles.marcaLigada : ''}`} aria-hidden="true">
+        {ativo && <Icon name="check" size={10} strokeWidth={3} />}
+      </span>
       {children}
       {quantidade !== undefined && <span className={styles.filtroQuantidade}>{quantidade}</span>}
     </button>

@@ -3,7 +3,7 @@ import { EMAIL_SUPORTE, mailtoSuporte } from '../../../config/suporte'
 import { buscarContatoDaEscola } from '../../../services/escola/contatoEscolaService'
 import type { ContatoEscola } from '../../../types/escola/contatoEscola'
 import { mascararTelefone, somenteDigitos } from '../../../utils/formatters'
-import { Icon, type IconName } from '../../ui/Icon/Icon'
+import { Icon } from '../../ui/Icon/Icon'
 import {
   ESCOLA_RESOLVE,
   ROTULO_PERFIL,
@@ -43,20 +43,20 @@ export function CentralAjuda({ perfil, tela, dicas }: CentralAjudaProps) {
   return (
     <div className={styles.central}>
       {dicas && (
-        <Secao icone="info" titulo="Nesta área">
+        <Secao titulo="Nesta área">
           <div className={styles.dicas}>{dicas}</div>
         </Secao>
       )}
 
       {procuraAEscola(perfil) ? (
-        <Secao icone="home" titulo={TITULO_ESCOLA[perfil]} destaque>
+        <Secao titulo={TITULO_ESCOLA[perfil]}>
           <ContatoDaEscola />
           <p className={styles.legenda}>Procure a escola para:</p>
           <Lista itens={ESCOLA_RESOLVE[perfil]} />
         </Secao>
       ) : (
         perfil === null && (
-          <Secao icone="graduationCap" titulo="É aluno, professor ou funcionário de uma escola?" destaque>
+          <Secao titulo="É aluno, professor ou funcionário de uma escola?">
             <p className={styles.texto}>
               Senha provisória, e-mail de acesso e dados cadastrais são da sua escola: fale com a secretaria dela
               primeiro, que resolve mais rápido.
@@ -65,7 +65,7 @@ export function CentralAjuda({ perfil, tela, dicas }: CentralAjudaProps) {
         )
       )}
 
-      <Secao icone="help" titulo="Suporte da plataforma Eduka">
+      <Secao titulo="Suporte da plataforma Eduka">
         {procuraAEscola(perfil) && (
           <p className={styles.texto}>
             Para dúvidas sobre a escola, fale primeiro com ela. O suporte do Eduka cuida do sistema:
@@ -81,7 +81,7 @@ export function CentralAjuda({ perfil, tela, dicas }: CentralAjudaProps) {
         </p>
       </Secao>
 
-      <Secao icone="list" titulo="Perguntas frequentes">
+      <Secao titulo="Perguntas frequentes">
         <div className={styles.perguntas}>
           {perguntasFrequentes(perfil).map((p) => (
             <details key={p.pergunta} className={styles.pergunta}>
@@ -173,7 +173,7 @@ function ContatoDaEscola() {
 }
 
 /**
- * E-mail longo é uma palavra só: sem ponto de quebra, ele vaza do cartão.
+ * E-mail longo é uma palavra só: sem ponto de quebra, ele vaza do modal.
  * Marca antes do "@" e depois de cada "." como os lugares preferidos para
  * quebrar a linha; se um pedaço ainda não couber, o CSS quebra onde precisar.
  */
@@ -187,25 +187,10 @@ function emailQuebravel(email: string): ReactNode {
   ))
 }
 
-function Secao({
-  icone,
-  titulo,
-  destaque = false,
-  children,
-}: {
-  icone: IconName
-  titulo: string
-  destaque?: boolean
-  children: ReactNode
-}) {
+function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <section className={`${styles.secao} ${destaque ? styles.secaoDestaque : ''}`} aria-label={titulo}>
-      <h3 className={styles.secaoTitulo}>
-        <span className={styles.secaoIcone} aria-hidden="true">
-          <Icon name={icone} size={15} />
-        </span>
-        {titulo}
-      </h3>
+    <section className={styles.secao} aria-label={titulo}>
+      <h3 className={styles.secaoTitulo}>{titulo}</h3>
       {children}
     </section>
   )
@@ -215,10 +200,7 @@ function Lista({ itens }: { itens: string[] }) {
   return (
     <ul className={styles.lista}>
       {itens.map((item) => (
-        <li key={item}>
-          <Icon name="check" size={14} />
-          {item}
-        </li>
+        <li key={item}>{item}</li>
       ))}
     </ul>
   )

@@ -2,11 +2,15 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { rotuloDoPeriodo } from '../../../../components/formulario/CampoData/datas'
 import { CampoPeriodo, type Periodo } from '../../../../components/formulario/CampoPeriodo/CampoPeriodo'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Badge } from '../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../components/ui/Button/Button'
-import { Icon } from '../../../../components/ui/Icon/Icon'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { BarraFiltros, Opcoes } from '../../../../components/ui/Filtros/Filtros'
 import { Paginacao } from '../../../../components/ui/Paginacao/Paginacao'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
+import { Moldura, Tabela } from '../../../../components/ui/Tabela/Tabela'
+import t from '../../../../components/ui/Tabela/Tabela.module.css'
 import { useListaPaginada, type PaginaComResumo } from '../../../../hooks/usePaginacao'
 import { ApiError } from '../../../../services/api'
 import {
@@ -47,9 +51,9 @@ function periodoDoMes(anoMes: string): PeriodoDespesas {
 /** Período da lista: o mês atual (padrão), todas as datas ou um intervalo escolhido no calendário. */
 type PeriodoDaLista = { tipo: 'MES' } | { tipo: 'TODAS' } | { tipo: 'INTERVALO'; periodo: Periodo }
 
-const ATALHOS_DE_PERIODO: { tipo: 'MES' | 'TODAS'; rotulo: string }[] = [
-  { tipo: 'MES', rotulo: 'Este mês' },
-  { tipo: 'TODAS', rotulo: 'Todas as datas' },
+const ATALHOS_DE_PERIODO: { valor: 'MES' | 'TODAS'; rotulo: string }[] = [
+  { valor: 'MES', rotulo: 'Este mês' },
+  { valor: 'TODAS', rotulo: 'Todas as datas' },
 ]
 
 /** O intervalo de vencimento que o período pede ao backend; "todas as datas" não manda nenhum. */
@@ -257,195 +261,150 @@ export function Despesas() {
       titulo="Despesas"
       subtitulo="Tudo o que a escola gasta: contas, salários, materiais e consertos."
       acao={
-        <div className={styles.acoesTopo}>
+        <>
           <Button onClick={() => setGerenciandoCategorias(true)}>Gerenciar categorias</Button>
           <Button variant="primary" icon="plus" onClick={() => abrirModal({ tipo: 'nova' })}>
             Nova despesa
           </Button>
-        </div>
+        </>
       }
     >
-      <div className={styles.conteudo}>
-        <StatCards rotulo="Resumo das despesas">
-          <StatCard
-            label={recorte ? `Já pago no ${recorte}` : 'Já pago'}
-            value={formatarMoeda(pagas.valor)}
-            descricao={plural(pagas.quantidade, 'despesa quitada', 'despesas quitadas')}
-          />
-          <StatCard
-            label="Ainda falta pagar"
-            value={formatarMoeda(aPagar.valor)}
-            descricao={plural(aPagar.quantidade, 'despesa em aberto', 'despesas em aberto')}
-            destaque
-          />
-          <StatCard
-            label={recorte ? `Total do ${recorte}` : 'Total'}
-            value={formatarMoeda(pagas.valor + aPagar.valor)}
-            descricao={rotuloPeriodo}
-          />
-        </StatCards>
+      <StatCards rotulo="Resumo das despesas">
+        <StatCard
+          label={recorte ? `Já pago no ${recorte}` : 'Já pago'}
+          value={formatarMoeda(pagas.valor)}
+          descricao={plural(pagas.quantidade, 'despesa quitada', 'despesas quitadas')}
+        />
+        <StatCard
+          label="Ainda falta pagar"
+          value={formatarMoeda(aPagar.valor)}
+          descricao={plural(aPagar.quantidade, 'despesa em aberto', 'despesas em aberto')}
+        />
+        <StatCard
+          label={recorte ? `Total do ${recorte}` : 'Total'}
+          value={formatarMoeda(pagas.valor + aPagar.valor)}
+          descricao={rotuloPeriodo}
+        />
+      </StatCards>
 
-        <section className={styles.cartao} aria-labelledby="tituloDespesas">
-          <header className={styles.cabecalho}>
-            <h2 id="tituloDespesas" className={styles.tituloSecao}>
-              {tituloDaLista}
-            </h2>
-            <div className={styles.filtros}>
-              {/* Data: o mês atual por padrão, todas as datas ou um intervalo do calendário. */}
-              <div className={styles.pilulas} role="group" aria-label="Filtrar despesas por data">
-                {ATALHOS_DE_PERIODO.map((a) => (
-                  <button
-                    key={a.tipo}
-                    type="button"
-                    aria-pressed={tipoPeriodo === a.tipo}
-                    className={`${styles.pilula} ${tipoPeriodo === a.tipo ? styles.pilulaAtiva : ''}`}
-                    onClick={() => setPeriodo({ tipo: a.tipo })}
-                  >
-                    {a.rotulo}
-                  </button>
-                ))}
-                <CampoPeriodo
-                  valor={intervalo}
-                  onChange={(escolhido) => setPeriodo({ tipo: 'INTERVALO', periodo: escolhido })}
-                  placeholder="Escolher datas"
-                  max={ultimoDiaDoCalendario(hoje)}
-                  mesInicial={hoje}
-                  aria-pressed={intervalo !== null}
-                  className={`${styles.pilula} ${intervalo ? styles.pilulaAtiva : ''}`}
-                />
-              </div>
-              <div className={styles.pilulas} role="group" aria-label="Filtrar despesas por situação">
-                {FILTROS.map((f) => (
-                  <button
-                    key={f.valor}
-                    type="button"
-                    aria-pressed={filtro === f.valor}
-                    className={`${styles.pilula} ${filtro === f.valor ? styles.pilulaAtiva : ''}`}
-                    onClick={() => setFiltro(f.valor)}
-                  >
-                    {f.rotulo}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </header>
+      <section className={styles.secao} aria-labelledby="tituloDespesas">
+        <h2 id="tituloDespesas" className={styles.tituloSecao}>
+          {tituloDaLista}
+        </h2>
+        <BarraFiltros>
+          {/* Data: o mês atual por padrão, todas as datas ou um intervalo do calendário. */}
+          <Opcoes
+            rotulo="Filtrar despesas por data"
+            opcoes={ATALHOS_DE_PERIODO}
+            valor={periodo.tipo === 'INTERVALO' ? null : periodo.tipo}
+            onChange={(tipo) => setPeriodo({ tipo })}
+          >
+            <CampoPeriodo
+              valor={intervalo}
+              onChange={(escolhido) => setPeriodo({ tipo: 'INTERVALO', periodo: escolhido })}
+              placeholder="Escolher datas"
+              max={ultimoDiaDoCalendario(hoje)}
+              mesInicial={hoje}
+              aria-pressed={intervalo !== null}
+            />
+          </Opcoes>
+          <Opcoes rotulo="Filtrar despesas por situação" opcoes={FILTROS} valor={filtro} onChange={setFiltro} />
+        </BarraFiltros>
 
-          {/* Sem as categorias, o modal não tem o que oferecer na escolha. */}
-          {erroCategorias && (
-            <p className={styles.erro} role="alert">
-              {erroCategorias}
-            </p>
-          )}
-          {erroAcao && (
-            <p className={styles.erro} role="alert">
-              {erroAcao}
-            </p>
-          )}
-          {avisoLista && (
-            <p className={styles.sucesso} role="status">
-              {avisoLista}
-            </p>
-          )}
+        {/* Sem as categorias, o modal não tem o que oferecer na escolha. */}
+        {erroCategorias && <Aviso tom="erro">{erroCategorias}</Aviso>}
+        {erroAcao && <Aviso tom="erro">{erroAcao}</Aviso>}
+        {avisoLista && <Aviso tom="sucesso">{avisoLista}</Aviso>}
 
-          <div ref={topo} className={styles.rolagem} aria-busy={atualizando}>
-            {carregando ? (
-              <p className={styles.vazio} role="status">
-                Carregando despesas…
-              </p>
-            ) : erroLista || !paginacao ? (
-              <div className={styles.vazio} role="alert">
-                <span>{erroLista}</span>
-                <Button size="sm" onClick={recarregar}>
-                  Tentar novamente
-                </Button>
-              </div>
-            ) : paginacao.total === 0 ? (
-              <p className={styles.vazio}>{mensagemVazia}</p>
-            ) : (
-              <table className={styles.tabela}>
-                <thead>
-                  <tr>
-                    <th scope="col">Descrição</th>
-                    <th scope="col">Situação</th>
-                    <th scope="col">Categoria</th>
-                    <th scope="col">Responsável</th>
-                    <th scope="col">Data</th>
-                    <th scope="col" className={styles.numero}>
-                      Valor
-                    </th>
-                    <th scope="col" className={styles.acao}>
-                      <span className={styles.somenteLeitor}>Ação</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {paginacao.itensDaPagina.map((d) => (
-                    <tr key={d.id}>
-                      <td className={styles.colPrincipal}>
-                        <span className={styles.descricao}>{d.descricao}</span>
-                      </td>
-                      {/* Pagar (ou desfazer) fica onde a situação aparece. */}
-                      <td data-rotulo="Situação" className={styles.colSituacao}>
-                        <div className={styles.situacao}>
-                          <Badge tone={d.situacao === 'PAGA' ? 'success' : 'warning'}>
-                            {d.situacao === 'PAGA' ? 'Paga' : 'A pagar'}
-                          </Badge>
-                          <button
-                            type="button"
-                            className={`${styles.marcar} ${d.situacao === 'PAGA' ? styles.desfazer : ''}`}
-                            aria-label={
-                              d.situacao === 'PAGA'
-                                ? `Desfazer o pagamento de ${d.descricao}`
-                                : `Marcar ${d.descricao} como paga`
-                            }
-                            disabled={atualizandoId !== null}
-                            onClick={() => handleAlternarSituacao(d)}
-                          >
-                            {d.situacao === 'PAGA' ? null : <Icon name="check" size={14} strokeWidth={2.6} />}
-                            {atualizandoId === d.id
-                              ? 'Salvando…'
-                              : d.situacao === 'PAGA'
-                                ? 'Desfazer'
-                                : 'Marcar como paga'}
-                          </button>
-                        </div>
-                      </td>
-                      <td data-rotulo="Categoria" className={styles.secundario}>
-                        {d.categoriaNome}
-                      </td>
-                      <td data-rotulo="Responsável" className={styles.secundario}>
-                        {/* Despesa antiga, lançada antes de o campo existir. */}
-                        {d.responsavel ?? '—'}
-                      </td>
-                      <td data-rotulo="Data" className={styles.data}>
-                        {formatarData(d.dataVencimento)}
-                      </td>
-                      <td data-rotulo="Valor" className={styles.numero}>
-                        {formatarMoeda(d.valor)}
-                      </td>
-                      <td className={styles.acao}>
+        <Moldura ref={topo} aria-busy={atualizando}>
+          {carregando ? (
+            <Estado tipo="carregando">Carregando despesas…</Estado>
+          ) : erroLista || !paginacao ? (
+            <Estado tipo="erro" onTentarDeNovo={recarregar}>
+              {erroLista}
+            </Estado>
+          ) : paginacao.total === 0 ? (
+            <Estado tipo="vazio">{mensagemVazia}</Estado>
+          ) : (
+            <Tabela larguraMinima={860}>
+              <thead>
+                <tr>
+                  <th scope="col">Descrição</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col">Categoria</th>
+                  <th scope="col">Responsável</th>
+                  <th scope="col">Data</th>
+                  <th scope="col" className={t.numero}>
+                    Valor
+                  </th>
+                  <th scope="col" className={t.acoes}>
+                    <span className={t.somenteLeitor}>Ação</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginacao.itensDaPagina.map((d) => (
+                  <tr key={d.id}>
+                    <td className={`${t.principal} ${styles.colDescricao}`}>{d.descricao}</td>
+                    {/* Pagar (ou desfazer) fica onde a situação aparece. */}
+                    <td data-rotulo="Situação" className={styles.colSituacao}>
+                      <div className={styles.situacao}>
+                        <Badge tone={d.situacao === 'PAGA' ? 'success' : 'warning'}>
+                          {d.situacao === 'PAGA' ? 'Paga' : 'A pagar'}
+                        </Badge>
                         <Button
                           size="sm"
-                          variant="outline"
-                          icon="edit"
-                          aria-label={`Editar ${d.descricao}`}
+                          icon={d.situacao === 'PAGA' ? undefined : 'check'}
+                          aria-label={
+                            d.situacao === 'PAGA'
+                              ? `Desfazer o pagamento de ${d.descricao}`
+                              : `Marcar ${d.descricao} como paga`
+                          }
                           disabled={atualizandoId !== null}
-                          onClick={() => abrirModal({ tipo: 'editar', despesa: d })}
+                          onClick={() => handleAlternarSituacao(d)}
                         >
-                          Editar
+                          {atualizandoId === d.id
+                            ? 'Salvando…'
+                            : d.situacao === 'PAGA'
+                              ? 'Desfazer'
+                              : 'Marcar como paga'}
                         </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-          {paginacao && !erroLista && (
-            <Paginacao paginacao={paginacao} rotulo="Páginas das despesas" carregando={atualizando} />
+                      </div>
+                    </td>
+                    <td data-rotulo="Categoria" className={t.secundario}>
+                      {d.categoriaNome}
+                    </td>
+                    <td data-rotulo="Responsável" className={t.secundario}>
+                      {/* Despesa antiga, lançada antes de o campo existir. */}
+                      {d.responsavel ?? '—'}
+                    </td>
+                    <td data-rotulo="Data" className={t.semQuebra}>
+                      {formatarData(d.dataVencimento)}
+                    </td>
+                    <td data-rotulo="Valor" className={t.numero}>
+                      {formatarMoeda(d.valor)}
+                    </td>
+                    <td className={t.acoes}>
+                      <Button
+                        size="sm"
+                        icon="edit"
+                        aria-label={`Editar ${d.descricao}`}
+                        disabled={atualizandoId !== null}
+                        onClick={() => abrirModal({ tipo: 'editar', despesa: d })}
+                      >
+                        Editar
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Tabela>
           )}
-        </section>
-      </div>
+        </Moldura>
+        {paginacao && !erroLista && (
+          <Paginacao paginacao={paginacao} rotulo="Páginas das despesas" carregando={atualizando} />
+        )}
+      </section>
 
       {modal && (
         <ModalDespesa

@@ -1,5 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router'
+import { Abas } from '../../../../../components/ui/Abas/Abas'
 import { Button } from '../../../../../components/ui/Button/Button'
+import { Estado } from '../../../../../components/ui/Estado/Estado'
 import { useRotasAcademicas } from '../../../../../routes/areas'
 import { useEstruturaAcademica } from '../../../hooks/useEstruturaAcademica'
 import { SecretariaLayout } from '../../../layouts/SecretariaLayout'
@@ -45,38 +47,26 @@ export function SecretariaDashboard() {
       titulo="Acadêmico"
       subtitulo="Monte a estrutura da escola: períodos, cursos, disciplinas e turmas."
     >
-      <div className={styles.topo}>
-        <div className={styles.abas} role="tablist" aria-label="Estrutura acadêmica">
-          {ABAS.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              role="tab"
-              id={`aba-${a.id}`}
-              aria-selected={aba === a.id}
-              aria-controls="painel-academico"
-              className={`${styles.aba} ${aba === a.id ? styles.abaAtiva : ''}`}
-              onClick={() => trocarAba(a.id)}
-            >
-              {a.rotulo}
-            </button>
-          ))}
-        </div>
-        <Button icon="graduationCap" onClick={() => navigate(rotas.alocacoes)}>
-          Alocação de professores
-        </Button>
-      </div>
+      <Abas<Aba>
+        rotulo="Estrutura acadêmica"
+        itens={ABAS}
+        ativa={aba}
+        onTrocar={trocarAba}
+        painelId="painel-academico"
+        acao={
+          <Button icon="graduationCap" onClick={() => navigate(rotas.alocacoes)}>
+            Alocação de professores
+          </Button>
+        }
+      />
 
       <section id="painel-academico" role="tabpanel" aria-labelledby={`aba-${aba}`} className={styles.painel}>
-        {estrutura.carregando && <p className={styles.estado} role="status">Carregando a estrutura acadêmica…</p>}
+        {estrutura.carregando && <Estado tipo="carregando">Carregando a estrutura acadêmica…</Estado>}
 
         {!estrutura.carregando && estrutura.erro && (
-          <div className={styles.estado}>
-            <span>{estrutura.erro}</span>
-            <Button size="sm" onClick={estrutura.recarregar}>
-              Tentar novamente
-            </Button>
-          </div>
+          <Estado tipo="erro" onTentarDeNovo={estrutura.recarregar}>
+            {estrutura.erro}
+          </Estado>
         )}
 
         {!estrutura.carregando && !estrutura.erro && (

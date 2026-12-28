@@ -1,13 +1,13 @@
 import { useCallback } from 'react'
 import { Badge } from '../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../components/ui/Button/Button'
-import { EstadoDashboard } from '../../../../components/layout/Dashboard/Dashboard'
+import { ItemLista, Lista } from '../../../../components/ui/Lista/Lista'
+import { EstadoDashboard, PainelVazio } from '../../../../components/layout/Dashboard/Dashboard'
 import { Modal } from '../../../../components/modal/Modal/Modal'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
 import { listarAlunosDaTurma } from '../../../../services/portal/portalProfessorService'
 import { ROTULOS_STATUS_MATRICULA } from '../../../../types/academico/matricula'
 import type { AlunoDaTurma, TurmaDoProfessor } from '../../../../types/academico/turmaProfessor'
-import styles from './ModalAlunosDaTurma.module.css'
 
 const SEM_ALUNOS: AlunoDaTurma[] = []
 
@@ -35,22 +35,23 @@ export function ModalAlunosDaTurma({ turma, onFechar }: { turma: TurmaDoProfesso
     >
       <EstadoDashboard carregando={carregando} erro={erro} onTentarDeNovo={recarregar} />
       {!carregando && !erro && alunos.length === 0 && (
-        <p className={styles.vazio}>Nenhum aluno matriculado nesta turma.</p>
+        <PainelVazio>Nenhum aluno matriculado nesta turma.</PainelVazio>
       )}
       {alunos.length > 0 && (
-        <ul className={styles.lista} aria-label={`Alunos da turma ${turma.nome}`}>
+        <Lista rotulo={`Alunos da turma ${turma.nome}`}>
           {alunos.map((aluno) => (
-            <li key={aluno.alunoId} className={styles.aluno}>
-              <span className={styles.nome}>
-                <strong>{aluno.nome ?? 'Aluno'}</strong>
-                <small>Matrícula {aluno.numeroMatricula}</small>
-              </span>
-              <Badge tone={aluno.situacao === 'ATIVA' ? 'success' : 'neutral'}>
-                {ROTULOS_STATUS_MATRICULA[aluno.situacao]}
-              </Badge>
-            </li>
+            <ItemLista
+              key={aluno.alunoId}
+              titulo={aluno.nome ?? 'Aluno'}
+              detalhe={`Matrícula ${aluno.numeroMatricula}`}
+              fim={
+                <Badge tone={aluno.situacao === 'ATIVA' ? 'success' : 'neutral'}>
+                  {ROTULOS_STATUS_MATRICULA[aluno.situacao]}
+                </Badge>
+              }
+            />
           ))}
-        </ul>
+        </Lista>
       )}
     </Modal>
   )

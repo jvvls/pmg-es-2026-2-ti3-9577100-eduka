@@ -11,6 +11,7 @@ import { mensagemErroAcademico } from './erros'
 import { opcional } from '../../../../../utils/formatacao'
 import { ModalCadastro } from '../../../../../components/modal/ModalCadastro/ModalCadastro'
 import styles from './PainelSecretaria.module.css'
+import t from '../../../../../components/ui/Tabela/Tabela.module.css'
 
 // Limites das colunas de DISCIPLINA (V14).
 const MAX_NOME = 150
@@ -51,11 +52,11 @@ export function Disciplinas({ disciplinas, cursos, onCadastrar, onAtualizar, onE
         rotuloPaginacao="Páginas das disciplinas"
         linhas={disciplinas.map((d) => (
           <tr key={d.id}>
-            <td className={styles.secundario}>{d.codigo ?? '—'}</td>
-            <td className={styles.destaque}>{d.nome}</td>
+            <td className={t.secundario}>{d.codigo ?? '—'}</td>
+            <td className={`${t.principal} ${styles.nomeDaLinha}`}>{d.nome}</td>
             <td>{d.cargaHoraria} h</td>
-            <td className={d.cursoNome ? undefined : styles.secundario}>{d.cursoNome ?? 'Todos os cursos'}</td>
-            <td className={styles.acoes}>
+            <td className={d.cursoNome ? undefined : t.secundario}>{d.cursoNome ?? 'Todos os cursos'}</td>
+            <td className={t.acoes}>
               <AcoesLinha
                 nome={d.nome}
                 onVer={() => setVendo(d)}

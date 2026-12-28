@@ -1,5 +1,9 @@
 import { Children, cloneElement, isValidElement, type ReactNode, type Ref } from 'react'
+import { Aviso } from '../../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../../components/ui/Button/Button'
+import { Estado } from '../../../../../components/ui/Estado/Estado'
+import { Moldura, Tabela as TabelaPadrao } from '../../../../../components/ui/Tabela/Tabela'
+import t from '../../../../../components/ui/Tabela/Tabela.module.css'
 import { Paginacao } from '../../../../../components/ui/Paginacao/Paginacao'
 import { usePaginacao, type PaginaDoBackend, type useListaPaginada } from '../../../../../hooks/usePaginacao'
 import { MenuBotao, type ItemMenu } from '../../../../../components/ui/MenuBotao/MenuBotao'
@@ -22,11 +26,7 @@ export function CabecalhoAba({ titulo, rotuloNovo, onNovo, sucesso }: CabecalhoA
           {rotuloNovo}
         </Button>
       </div>
-      {sucesso && (
-        <p className={styles.sucesso} role="status">
-          {sucesso}
-        </p>
-      )}
+      {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
     </>
   )
 }
@@ -42,6 +42,8 @@ type TabelaProps = {
   reiniciarCom?: string | number
   /** Classe extra do card, para quem precisa ajustar a tabela (ex.: sem largura mínima). */
   className?: string
+  /** Largura (px) abaixo da qual a tabela rola; aumente quando há muitas colunas. */
+  larguraMinima?: number
 }
 
 /** Dá a cada célula o nome da coluna (data-rotulo), que no celular aparece em cima do dado. */
@@ -51,7 +53,10 @@ function comRotulos(linha: ReactNode, colunas: string[]): ReactNode {
     linha,
     undefined,
     Children.toArray(linha.props.children).map((celula, indice) =>
-      isValidElement<{ 'data-rotulo'?: string }>(celula) && colunas[indice]
+      // O nome do registro abre o bloco no celular e dispensa o rótulo.
+      isValidElement<{ 'data-rotulo'?: string; className?: string }>(celula) &&
+      colunas[indice] &&
+      !celula.props.className?.split(' ').includes(t.principal)
         ? cloneElement(celula, { 'data-rotulo': colunas[indice] })
         : celula,
     ),
@@ -62,38 +67,46 @@ type CartaoTabelaProps = {
   colunas: string[]
   /** As linhas da página atual. */
   linhas: ReactNode[]
-  topo: Ref<HTMLDivElement>
+  topo: Ref<HTMLElement>
   className?: string
+  larguraMinima?: number
   /** Outra página a caminho do backend: a atual fica, marcada como ocupada. */
   atualizando?: boolean
   /** O que aparece embaixo do cabeçalho no lugar das linhas (vazio, carregando, erro). */
   aviso?: ReactNode
 }
 
-/** O card de vidro com a tabela; quem pagina (no front ou no backend) passa só a página atual. */
-function CartaoTabela({ colunas, linhas, topo, className, atualizando = false, aviso }: CartaoTabelaProps) {
+/** A tabela na moldura; quem pagina (no front ou no backend) passa só a página atual. */
+function CartaoTabela({
+  colunas,
+  linhas,
+  topo,
+  className,
+  larguraMinima = 640,
+  atualizando = false,
+  aviso,
+}: CartaoTabelaProps) {
   return (
-    <div ref={topo} className={[styles.card, className].filter(Boolean).join(' ')} aria-busy={atualizando}>
-      <div className={styles.rolagem}>
-        <table className={styles.tabela}>
-          <thead>
-            <tr>
-              {colunas.map((coluna) => (
-                <th key={coluna} scope="col">
-                  {coluna}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>{linhas.map((linha) => comRotulos(linha, colunas))}</tbody>
-        </table>
-      </div>
+    <Moldura ref={topo} className={className} aria-busy={atualizando}>
+      <TabelaPadrao larguraMinima={larguraMinima}>
+        <thead>
+          <tr>
+            {colunas.map((coluna) => (
+              // A coluna sem título é a das ações: o cabeçalho fica parado junto com ela.
+              <th key={coluna} scope="col" className={coluna === '' ? t.acoes : undefined}>
+                {coluna}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>{linhas.map((linha) => comRotulos(linha, colunas))}</tbody>
+      </TabelaPadrao>
       {aviso}
-    </div>
+    </Moldura>
   )
 }
 
-/** Tabela em card de vidro, no mesmo visual da lista de professores, com 10 linhas por página. */
+/** Tabela paginada no front, com 10 linhas por página. */
 export function Tabela({
   colunas,
   vazio,
@@ -101,8 +114,9 @@ export function Tabela({
   rotuloPaginacao = 'Páginas da tabela',
   reiniciarCom,
   className,
+  larguraMinima,
 }: TabelaProps) {
-  const { paginacao, topo } = usePaginacao(linhas, { reiniciarCom })
+  const { paginacao, topo } = usePaginacao<ReactNode, HTMLElement>(linhas, { reiniciarCom })
   return (
     <>
       <CartaoTabela
@@ -110,7 +124,8 @@ export function Tabela({
         linhas={paginacao.itensDaPagina}
         topo={topo}
         className={className}
-        aviso={linhas.length === 0 && <p className={styles.mensagem}>{vazio}</p>}
+        larguraMinima={larguraMinima}
+        aviso={linhas.length === 0 && <Estado tipo="vazio">{vazio}</Estado>}
       />
       <Paginacao paginacao={paginacao} rotulo={rotuloPaginacao} />
     </>
@@ -133,6 +148,8 @@ type TabelaDoBackendProps<T> = {
   /** Texto enquanto a primeira página não chega. */
   carregandoTexto: string
   className?: string
+  /** Largura (px) abaixo da qual a tabela rola; aumente quando há muitas colunas. */
+  larguraMinima?: number
 }
 
 /**
@@ -148,28 +165,22 @@ export function TabelaDoBackend<T>({
   rotuloPaginacao,
   carregandoTexto,
   className,
+  larguraMinima,
 }: TabelaDoBackendProps<T>) {
   const { paginacao, topo, carregando, atualizando, erro, recarregar } = lista
   const itens = !erro && paginacao ? paginacao.itensDaPagina : []
 
   let aviso: ReactNode = null
   if (carregando) {
-    aviso = (
-      <p className={styles.mensagem} role="status">
-        {carregandoTexto}
-      </p>
-    )
+    aviso = <Estado tipo="carregando">{carregandoTexto}</Estado>
   } else if (erro) {
     aviso = (
-      <div className={styles.mensagem}>
-        <p role="alert">{erro}</p>
-        <Button size="sm" onClick={recarregar}>
-          Tentar novamente
-        </Button>
-      </div>
+      <Estado tipo="erro" onTentarDeNovo={recarregar}>
+        {erro}
+      </Estado>
     )
   } else if (itens.length === 0) {
-    aviso = <p className={styles.mensagem}>{vazio}</p>
+    aviso = <Estado tipo="vazio">{vazio}</Estado>
   }
 
   return (
@@ -179,6 +190,7 @@ export function TabelaDoBackend<T>({
         linhas={itens.map(linha)}
         topo={topo}
         className={className}
+        larguraMinima={larguraMinima}
         atualizando={atualizando}
         aviso={aviso}
       />

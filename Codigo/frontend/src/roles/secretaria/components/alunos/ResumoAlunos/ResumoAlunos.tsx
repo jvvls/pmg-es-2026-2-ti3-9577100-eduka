@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Opcoes } from '../../../../../components/ui/Filtros/Filtros'
 import { StatCard, StatCards } from '../../../../../components/ui/StatCard/StatCard'
 import type { ResumoAlunos as Resumo, ResumoFinanceiroAlunos } from '../../../../../types/pessoas/aluno'
 import { formatarMoeda, plural } from '../../../../../utils/formatters'
@@ -63,21 +64,19 @@ export function ResumoAlunos({ resumo, visoes, podeMatricular, atalhos }: Resumo
   return (
     <div className={styles.resumo}>
       {comSeletor && (
-        <div className={styles.seletor} role="group" aria-label="Resumo">
+        <div className={styles.seletor}>
           <span className={styles.seletorRotulo} aria-hidden="true">
             Resumo
           </span>
-          {(['ESCOLA', 'FINANCEIRO'] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={visao === v}
-              className={`${styles.opcao} ${visao === v ? styles.opcaoAtiva : ''}`}
-              onClick={() => escolher(v)}
-            >
-              {v === 'ESCOLA' ? 'Escola' : 'Financeiro'}
-            </button>
-          ))}
+          <Opcoes
+            rotulo="Resumo"
+            opcoes={[
+              { valor: 'ESCOLA', rotulo: 'Escola' },
+              { valor: 'FINANCEIRO', rotulo: 'Financeiro' },
+            ]}
+            valor={visao}
+            onChange={escolher}
+          />
         </div>
       )}
       {visao === 'FINANCEIRO' && financeiro ? (
@@ -102,7 +101,6 @@ function CardAlunosCadastrados({ resumo }: { resumo: Resumo }) {
       label="Alunos cadastrados"
       value={naEscola}
       descricao={inativos ? `Na escola · ${inativos} ${plural(inativos, 'inativo', 'inativos')}` : 'Na escola'}
-      destaque
     />
   )
 }

@@ -12,9 +12,9 @@ const MENU: ItemMenu[] = [
 type SuperAdminLayoutProps = {
   titulo: string
   subtitulo?: ReactNode
-  /** Botão principal da tela, ao lado de "Ajuda" e "Sair". */
+  /** Botões da tela, à direita do título. */
   acao?: ReactNode
-  /** Link de volta, exibido no lugar da linha da marca. */
+  /** Link de volta, acima do título. */
   voltar?: ReactNode
   children: ReactNode
 }

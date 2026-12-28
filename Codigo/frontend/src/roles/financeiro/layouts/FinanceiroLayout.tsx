@@ -15,16 +15,19 @@ const MENU: ItemMenu[] = [
 type FinanceiroLayoutProps = {
   titulo: string
   subtitulo?: ReactNode
+  /** Botões da tela, à direita do título. */
   acao?: ReactNode
+  /** Link de volta, acima do título. */
+  voltar?: ReactNode
   children: ReactNode
 }
 
 /** Na área do MASTER (/master/cobrancas, ...), a mesma tela vem com o menu da gestão. */
-export function FinanceiroLayout({ titulo, subtitulo, acao, children }: FinanceiroLayoutProps) {
+export function FinanceiroLayout({ titulo, subtitulo, acao, voltar, children }: FinanceiroLayoutProps) {
   const areaMaster = useAreaMaster()
   if (areaMaster) {
     return (
-      <MasterLayout titulo={titulo} subtitulo={subtitulo} acao={acao}>
+      <MasterLayout titulo={titulo} subtitulo={subtitulo} acao={acao} voltar={voltar}>
         {children}
       </MasterLayout>
     )
@@ -35,6 +38,7 @@ export function FinanceiroLayout({ titulo, subtitulo, acao, children }: Financei
       titulo={titulo}
       subtitulo={subtitulo}
       acao={acao}
+      voltar={voltar}
       menu={MENU}
       menuRotulo="Navegação do financeiro"
       ajuda={

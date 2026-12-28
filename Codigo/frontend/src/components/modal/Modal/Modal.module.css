@@ -3,11 +3,11 @@
   padding: 0;
   /* Quem rola é só o corpo; o diálogo em si nunca. */
   overflow: hidden;
-  border: var(--glass-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  background: var(--glass-bg-opaque);
+  background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: var(--glass-shadow-opaque);
+  box-shadow: var(--shadow-lg);
 }
 
 .pequeno {
@@ -23,20 +23,11 @@
 }
 
 .dialog[open] {
-  animation: var(--animacao-surgir);
+  animation: var(--animacao-aparecer);
 }
 
 .dialog::backdrop {
-  background: rgba(34, 26, 51, 0.28);
-  backdrop-filter: blur(6px);
-  /* Keyframes locais: o ::backdrop não herda as variáveis do :root em todos os navegadores. */
-  animation: escurecer 0.2s ease backwards;
-}
-
-@keyframes escurecer {
-  from {
-    opacity: 0;
-  }
+  background: rgba(31, 27, 45, 0.4);
 }
 
 /* 2px a menos que o diálogo: sobra a borda de 1px em cima e embaixo. */
@@ -48,24 +39,25 @@
 
 .header {
   display: flex;
+  flex-shrink: 0;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 26px 28px 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .cabecalho {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
 }
 
 .titulo {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 900;
-  letter-spacing: -0.5px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
@@ -75,7 +67,7 @@
   align-items: center;
   gap: 8px;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--texto-sm);
 }
 
 .fechar {
@@ -83,18 +75,18 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: var(--glass-border);
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow-sm);
-  color: var(--color-text);
+  width: 32px;
+  height: 32px;
+  margin: -3px -6px 0 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
 }
 
 .fechar:hover:not(:disabled) {
-  border-color: var(--color-mauve);
-  color: var(--color-primary-text);
+  background: var(--color-neutral-bg);
+  color: var(--color-text);
 }
 
 .fechar:disabled {
@@ -105,41 +97,44 @@
 .corpo {
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 4px 28px 22px;
+  gap: 20px;
+  padding: 20px;
+  /* Relative: o que é absoluto aqui dentro rola com o corpo, e não com o diálogo. */
+  position: relative;
   overflow-y: auto;
 }
 
 .aviso {
   color: var(--color-text-muted);
-  font-size: 14px;
 }
 
 .alerta {
-  padding: 14px 20px;
-  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: var(--radius-md);
   background: var(--color-danger-bg);
   color: var(--color-danger);
-  font-size: 14px;
-  animation: var(--animacao-surgir);
 }
 
 .rodape {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 12px;
-  padding: 18px 28px 24px;
-  border-top: 1px solid rgba(212, 187, 252, 0.45);
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-border);
 }
 
-@media (max-width: 520px) {
-  /* Nome longo (de aluno, de escola) no título não toma o modal inteiro. */
-  .titulo {
-    font-size: 21px;
-    letter-spacing: -0.3px;
+@media (pointer: coarse) {
+  .fechar {
+    width: 44px;
+    height: 44px;
+    margin: -8px -10px 0 0;
   }
+}
 
+@media (max-width: 640px) {
   .rodape {
     flex-direction: column-reverse;
   }

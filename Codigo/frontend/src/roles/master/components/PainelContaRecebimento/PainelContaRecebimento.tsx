@@ -1,3 +1,4 @@
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Badge } from '../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../components/ui/Button/Button'
 import { Linhas, Painel } from '../../../../components/layout/Dashboard/Dashboard'
@@ -92,17 +93,17 @@ export function PainelContaRecebimento({
   const acao = (
     <div className={styles.acoes}>
       {onAprovarNoSandbox && conta.status === 'AGUARDANDO_APROVACAO' && (
-        <Button size="sm" variant="accent" icon="check" onClick={onAprovarNoSandbox} disabled={sincronizando}>
+        <Button icon="check" onClick={onAprovarNoSandbox} disabled={sincronizando}>
           Aprovar no Sandbox
         </Button>
       )}
       {conta.podeSincronizar && (
-        <Button size="sm" variant="outline" icon="clock" onClick={onSincronizar} disabled={sincronizando}>
+        <Button icon="clock" onClick={onSincronizar} disabled={sincronizando}>
           {sincronizando ? 'Sincronizando…' : 'Sincronizar agora'}
         </Button>
       )}
       {conta.podeAtivar && (
-        <Button size="sm" variant="primary" icon="card" onClick={onAtivar}>
+        <Button variant="primary" icon="card" onClick={onAtivar}>
           {rotuloEnvio(conta.status)}
         </Button>
       )}
@@ -113,63 +114,56 @@ export function PainelContaRecebimento({
 
   return (
     <Painel titulo="Recebimentos online" descricao={EXPLICACAO[conta.status]} acao={acao}>
-      <p>
-        <Badge tone={TOM_STATUS[conta.status]}>{ROTULOS_STATUS_CONTA[conta.status]}</Badge>
-      </p>
-      {conta.ultimoErro && conta.status === 'ERRO_CRIACAO' ? (
-        <div className={styles.recusa} role="alert">
-          <strong>O Asaas recusou o cadastro</strong>
-          <span>{conta.ultimoErro}</span>
-          <span>Use Corrigir e reenviar para ajustar os dados e enviar de novo.</span>
-        </div>
-      ) : (
-        conta.ultimoErro &&
-        conta.status !== 'APROVADA' && (
-          <p className={styles.alerta} role="alert">
-            {conta.ultimoErro}
-          </p>
-        )
-      )}
-      {erroSincronizar && (
-        <p className={styles.alerta} role="alert">
-          {erroSincronizar}
+      <div className={styles.conteudo}>
+        <p>
+          <Badge tone={TOM_STATUS[conta.status]}>{ROTULOS_STATUS_CONTA[conta.status]}</Badge>
         </p>
-      )}
-      {criada && (
-        <ol className={styles.etapas} aria-label="Etapas da ativação">
-          {etapasDaAtivacao(conta).map((etapa, indice) => (
-            <li key={etapa.titulo} className={etapa.feita ? styles.feita : undefined}>
-              <span className={styles.marcador} aria-hidden="true">
-                {etapa.feita ? '✓' : indice + 1}
-              </span>
-              {etapa.titulo}
-            </li>
-          ))}
-        </ol>
-      )}
-      {criada && (
-        <Linhas
-          itens={[
-            { rotulo: 'Razão social', valor: conta.razaoSocial ?? '—' },
-            { rotulo: 'CNPJ', valor: conta.cnpj ? formatarCnpjCpf(conta.cnpj) : '—' },
-            { rotulo: 'Tipo de empresa', valor: conta.tipoEmpresa ? ROTULOS_TIPO_EMPRESA[conta.tipoEmpresa] : '—' },
-            {
-              rotulo: 'Conta bancária',
-              valor: conta.bancoCodigo ? `Banco ${conta.bancoCodigo} · final ${conta.contaFinal}` : '—',
-            },
-            ...(conta.situacao
-              ? [
-                  { rotulo: 'Documentação', valor: situacao(conta.situacao.documentacao) },
-                  { rotulo: 'Dados comerciais', valor: situacao(conta.situacao.dadosComerciais) },
-                  { rotulo: 'Conta bancária (análise)', valor: situacao(conta.situacao.contaBancaria) },
-                ]
-              : []),
-            { rotulo: 'Solicitada em', valor: dataHora(conta.solicitadaEm) },
-            { rotulo: 'Aprovada em', valor: dataHora(conta.aprovadaEm) },
-            { rotulo: 'Última sincronização', valor: dataHora(conta.sincronizadaEm) },
-          ]}
-        />
-      )}
+        {conta.ultimoErro && conta.status === 'ERRO_CRIACAO' ? (
+          <Aviso tom="erro">
+            <strong className={styles.recusa}>O Asaas recusou o cadastro</strong>
+            <span className={styles.recusa}>{conta.ultimoErro}</span>
+            <span className={styles.recusa}>Use Corrigir e reenviar para ajustar os dados e enviar de novo.</span>
+          </Aviso>
+        ) : (
+          conta.ultimoErro && conta.status !== 'APROVADA' && <Aviso tom="erro">{conta.ultimoErro}</Aviso>
+        )}
+        {erroSincronizar && <Aviso tom="erro">{erroSincronizar}</Aviso>}
+        {criada && (
+          <ol className={styles.etapas} aria-label="Etapas da ativação">
+            {etapasDaAtivacao(conta).map((etapa, indice) => (
+              <li key={etapa.titulo} className={etapa.feita ? styles.feita : undefined}>
+                <span className={styles.marcador} aria-hidden="true">
+                  {etapa.feita ? '✓' : indice + 1}
+                </span>
+                {etapa.titulo}
+              </li>
+            ))}
+          </ol>
+        )}
+        {criada && (
+          <Linhas
+            itens={[
+              { rotulo: 'Razão social', valor: conta.razaoSocial ?? '—' },
+              { rotulo: 'CNPJ', valor: conta.cnpj ? formatarCnpjCpf(conta.cnpj) : '—' },
+              { rotulo: 'Tipo de empresa', valor: conta.tipoEmpresa ? ROTULOS_TIPO_EMPRESA[conta.tipoEmpresa] : '—' },
+              {
+                rotulo: 'Conta bancária',
+                valor: conta.bancoCodigo ? `Banco ${conta.bancoCodigo} · final ${conta.contaFinal}` : '—',
+              },
+              ...(conta.situacao
+                ? [
+                    { rotulo: 'Documentação', valor: situacao(conta.situacao.documentacao) },
+                    { rotulo: 'Dados comerciais', valor: situacao(conta.situacao.dadosComerciais) },
+                    { rotulo: 'Conta bancária (análise)', valor: situacao(conta.situacao.contaBancaria) },
+                  ]
+                : []),
+              { rotulo: 'Solicitada em', valor: dataHora(conta.solicitadaEm) },
+              { rotulo: 'Aprovada em', valor: dataHora(conta.aprovadaEm) },
+              { rotulo: 'Última sincronização', valor: dataHora(conta.sincronizadaEm) },
+            ]}
+          />
+        )}
+      </div>
     </Painel>
   )
 }

@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Icon } from '../../../../../components/ui/Icon/Icon'
 import { POPOVER, usePopoverFlutuante } from '../../../../../hooks/usePopoverFlutuante'
-import { iniciais } from '../../../../../utils/formatters'
 import styles from './SeletorProfessor.module.css'
 
 export type OpcaoProfessor = {
@@ -129,21 +128,7 @@ export function SeletorProfessor({
           }
         }}
       >
-        {atual ? (
-          <>
-            <span className={styles.avatar} aria-hidden="true">
-              {iniciais(atual.nome)}
-            </span>
-            <span className={styles.nome}>{atual.nome}</span>
-          </>
-        ) : (
-          <>
-            <span className={`${styles.avatar} ${styles.avatarVago}`} aria-hidden="true">
-              <Icon name="plus" size={15} />
-            </span>
-            <span className={styles.nome}>Atribuir professor</span>
-          </>
-        )}
+        <span className={styles.nome}>{atual ? atual.nome : 'Atribuir professor'}</span>
         <Icon name="chevronDown" size={16} className={`${styles.seta} ${aberto ? styles.setaAberta : ''}`} />
       </button>
 
@@ -181,9 +166,6 @@ export function SeletorProfessor({
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => escolher(indice)}
                 >
-                  <span className={styles.avatar} aria-hidden="true">
-                    {iniciais(professor.nome)}
-                  </span>
                   <span className={styles.texto}>
                     <strong className={styles.nome}>{professor.nome}</strong>
                     <span className={styles.descricao}>{professor.descricao}</span>

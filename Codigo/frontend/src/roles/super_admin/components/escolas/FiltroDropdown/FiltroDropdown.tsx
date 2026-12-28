@@ -1,5 +1,5 @@
 import { Select, type OpcaoSelect } from '../../../../../components/formulario/Select/Select'
-import styles from './FiltroDropdown.module.css'
+import f from '../../../../../components/ui/Filtros/Filtros.module.css'
 
 type FiltroDropdownProps<T extends string> = {
   opcoes: OpcaoSelect<T>[]
@@ -24,7 +24,7 @@ export function FiltroDropdown<T extends string>({
       valor={valor}
       onChange={onChange}
       aria-label={ariaLabel}
-      className={`${styles.gatilho} ${valor !== valorPadrao ? styles.filtrando : ''}`}
+      className={`${f.controle} ${valor !== valorPadrao ? f.controleAtivo : ''}`}
     />
   )
 }

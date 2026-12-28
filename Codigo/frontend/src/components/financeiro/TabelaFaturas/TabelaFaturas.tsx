@@ -5,8 +5,10 @@ import { ROTULOS_STATUS_FATURA, type FaturaPlataforma, type StatusFatura } from 
 import { ROTULOS_FORMA_PAGAMENTO } from '../../../types/financeiro/pagamentoAluno'
 import { formatarMoeda } from '../../../utils/formatters'
 import { Badge } from '../../ui/Badge/Badge'
+import { Estado } from '../../ui/Estado/Estado'
 import { Paginacao } from '../../ui/Paginacao/Paginacao'
-import styles from './TabelaFaturas.module.css'
+import { Moldura, Tabela } from '../../ui/Tabela/Tabela'
+import t from '../../ui/Tabela/Tabela.module.css'
 
 const TOM_STATUS: Record<StatusFatura, 'success' | 'danger' | 'neutral' | 'warning'> = {
   PENDENTE: 'warning',
@@ -57,64 +59,53 @@ export function TabelaFaturas({
 }: TabelaFaturasProps) {
   return (
     <>
-      <section ref={topo} className={styles.cartao} aria-label="Faturas da plataforma" aria-busy={atualizando}>
+      <Moldura ref={topo} aria-label="Faturas da plataforma" aria-busy={atualizando}>
         {paginacao.total === 0 ? (
-          <p className={styles.vazio}>{vazio}</p>
+          <Estado tipo="vazio">{vazio}</Estado>
         ) : (
-          <div className={styles.rolagem}>
-            <table className={styles.tabela}>
-              <thead>
-                <tr>
-                  {mostrarEscola && <th scope="col">Escola</th>}
-                  <th scope="col">Competência</th>
-                  <th scope="col">Vencimento</th>
-                  <th scope="col" className={styles.numero}>
-                    Valor
-                  </th>
-                  <th scope="col">Situação</th>
-                  <th scope="col" className={styles.acao}>
-                    <span className={styles.somenteLeitor}>Ações</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {paginacao.itensDaPagina.map((f) => {
-                  const situacao = descreverSituacao(f)
-                  return (
-                    <tr key={f.id}>
-                      {mostrarEscola && (
-                        <td className={styles.colPrincipal}>
-                          <span className={styles.descricao}>{f.escolaNome}</span>
-                        </td>
-                      )}
-                      <td
-                        className={mostrarEscola ? undefined : styles.colPrincipal}
-                        data-rotulo={mostrarEscola ? 'Competência' : undefined}
-                      >
-                        <span className={styles.descricao}>{formatarCompetencia(f.competencia)}</span>
-                        <span className={styles.secundario}>{f.descricao}</span>
-                      </td>
-                      <td className={styles.nowrap} data-rotulo="Vencimento">
-                        {formatarData(f.dataVencimento)}
-                      </td>
-                      <td className={styles.numero} data-rotulo="Valor">
-                        {formatarMoeda(f.pagamento?.valorPago ?? f.valor)}
-                      </td>
-                      <td data-rotulo="Situação">
-                        <Badge tone={TOM_STATUS[f.status]}>{ROTULOS_STATUS_FATURA[f.status]}</Badge>
-                        {situacao && <span className={styles.secundario}>{situacao}</span>}
-                      </td>
-                      <td className={styles.acao}>
-                        <div className={styles.botoes}>{acoes(f)}</div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+          <Tabela>
+            <thead>
+              <tr>
+                {mostrarEscola && <th scope="col">Escola</th>}
+                <th scope="col">Competência</th>
+                <th scope="col">Vencimento</th>
+                <th scope="col" className={t.numero}>
+                  Valor
+                </th>
+                <th scope="col">Situação</th>
+                <th scope="col" className={t.acoes}>
+                  <span className={t.somenteLeitor}>Ações</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {paginacao.itensDaPagina.map((f) => {
+                const situacao = descreverSituacao(f)
+                return (
+                  <tr key={f.id}>
+                    {mostrarEscola && <td className={t.principal}>{f.escolaNome}</td>}
+                    <td className={t.principal} data-rotulo={mostrarEscola ? 'Competência' : undefined}>
+                      {formatarCompetencia(f.competencia)}
+                      <span className={t.subtexto}>{f.descricao}</span>
+                    </td>
+                    <td className={t.semQuebra} data-rotulo="Vencimento">
+                      {formatarData(f.dataVencimento)}
+                    </td>
+                    <td className={t.numero} data-rotulo="Valor">
+                      {formatarMoeda(f.pagamento?.valorPago ?? f.valor)}
+                    </td>
+                    <td data-rotulo="Situação">
+                      <Badge tone={TOM_STATUS[f.status]}>{ROTULOS_STATUS_FATURA[f.status]}</Badge>
+                      {situacao && <span className={t.subtexto}>{situacao}</span>}
+                    </td>
+                    <td className={t.acoes}>{acoes(f)}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </Tabela>
         )}
-      </section>
+      </Moldura>
       <Paginacao paginacao={paginacao} rotulo="Páginas das faturas" carregando={atualizando} />
     </>
   )

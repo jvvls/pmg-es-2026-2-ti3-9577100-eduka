@@ -1,42 +1,45 @@
-.card {
-  /* Container: o valor encolhe pela largura do card (cqi), não pela da tela. */
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 24px 26px;
-  border: var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
+/* As divisórias são o fundo da faixa aparecendo no intervalo de 1px: valem
+   para qualquer quebra de colunas, sem regra por posição. */
+.faixa {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-border);
 }
 
-.destaque {
-  background: var(--glass-bg-tint);
+.duas {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tres {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.quatro {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 16px;
+  background: var(--color-surface);
 }
 
 .label {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.destaque .label {
-  color: var(--color-primary-text);
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
 }
 
 .value {
-  --tamanho-maximo: 40px;
-  font-family: var(--font-display);
-  /* Valor longo (ex.: R$ 123.456,78) encolhe até caber na linha; curto fica no tamanho máximo.
-     0.62em é a largura média de um caractere da fonte em peso 900. */
-  font-size: min(var(--tamanho-maximo), calc(100cqi / (var(--caracteres, 1) * 0.62)));
-  white-space: nowrap;
-  font-weight: 900;
-  line-height: 1.15;
-  letter-spacing: -0.8px;
+  font-size: var(--texto-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .alerta {
@@ -53,53 +56,36 @@
 
 .descricao {
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--texto-sm);
 }
 
-.faixa {
-  display: grid;
-  gap: 18px;
-}
-
-.duas {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.tres {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.quatro {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-@media (max-width: 960px) {
+@media (max-width: 1180px) {
   .quatro {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 720px) {
-  .faixa {
-    gap: 12px;
-  }
-
+/* Celular: uma linha por número, com o rótulo à esquerda e o valor à direita. */
+@media (max-width: 640px) {
   .duas,
-  .tres {
+  .tres,
+  .quatro {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .card {
-    padding: 20px 22px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0 12px;
+    padding: 10px 14px;
   }
 
   .value {
-    --tamanho-maximo: 34px;
+    text-align: right;
   }
-}
 
-@media (max-width: 520px) {
-  .quatro {
-    grid-template-columns: minmax(0, 1fr);
+  .descricao {
+    grid-column: 1 / -1;
   }
 }

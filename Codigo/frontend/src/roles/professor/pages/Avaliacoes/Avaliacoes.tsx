@@ -24,7 +24,10 @@ import { SeletorTurmaDisciplina } from '../../components/SeletorTurmaDisciplina/
 import { useTurmaDisciplina } from '../../hooks/useTurmaDisciplina'
 import { ProfessorLayout } from '../../layouts/ProfessorLayout'
 import { mensagemErroAvaliacao } from '../../notas'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Dica } from '../../../../components/ui/Dica/Dica'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { BarraFiltros } from '../../../../components/ui/Filtros/Filtros'
 import styles from './Avaliacoes.module.css'
 
 const NENHUMA_AVALIACAO: AvaliacaoDoProfessor[] = []
@@ -165,7 +168,14 @@ export function Avaliacoes() {
 
   return (
     <ProfessorLayout titulo={TITULO} subtitulo={SUBTITULO}>
-      <div className={styles.toolbar}>
+      <BarraFiltros
+        acao={
+          // Com o diário aberto, o botão principal da tela é "Lançar notas".
+          <Button variant={avaliacao ? 'outline' : 'primary'} icon="plus" onClick={abrirCadastro}>
+            Nova avaliação
+          </Button>
+        }
+      >
         <SeletorTurmaDisciplina
           opcoes={opcoes}
           selecionada={selecionada}
@@ -176,36 +186,35 @@ export function Avaliacoes() {
             })
           }
         />
-        <Button variant="accent" icon="plus" className={styles.nova} onClick={abrirCadastro}>
-          Nova avaliação
-        </Button>
-      </div>
+      </BarraFiltros>
 
-      {sucesso && (
-        <p className={styles.sucesso} role="status">
-          {sucesso}
-        </p>
+      {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
+
+      {avaliacoes.carregando && (
+        <Estado tipo="carregando" className={styles.estado}>
+          Carregando as avaliações…
+        </Estado>
       )}
 
-      {avaliacoes.carregando && <div className={styles.mensagem} role="status">Carregando as avaliações…</div>}
-
       {!avaliacoes.carregando && avaliacoes.erro && (
-        <div className={styles.mensagem} role="alert">
-          <span>{avaliacoes.erro}</span>
-          <Button size="sm" onClick={avaliacoes.recarregar}>
-            Tentar novamente
-          </Button>
-        </div>
+        <Estado tipo="erro" className={styles.estado} onTentarDeNovo={avaliacoes.recarregar}>
+          {avaliacoes.erro}
+        </Estado>
       )}
 
       {!avaliacoes.carregando && !avaliacoes.erro && !avaliacao && (
-        <div className={styles.mensagem}>
-          <strong>Nenhuma avaliação em {contexto}.</strong>
-          <span>Cadastre a primeira prova, trabalho ou tarefa para lançar as notas da turma.</span>
-          <Button size="sm" icon="plus" onClick={abrirCadastro}>
-            Nova avaliação
-          </Button>
-        </div>
+        <Estado
+          tipo="vazio"
+          className={styles.estado}
+          titulo={`Nenhuma avaliação em ${contexto}.`}
+          acao={
+            <Button size="sm" icon="plus" onClick={abrirCadastro}>
+              Nova avaliação
+            </Button>
+          }
+        >
+          Cadastre a primeira prova, trabalho ou tarefa para lançar as notas da turma.
+        </Estado>
       )}
 
       {!avaliacoes.carregando && !avaliacoes.erro && avaliacao && (
@@ -231,15 +240,16 @@ export function Avaliacoes() {
           </section>
 
           <div className={styles.diario}>
-            {notas.carregando && <div className={styles.mensagem} role="status">Carregando os alunos…</div>}
+            {notas.carregando && (
+              <Estado tipo="carregando" className={styles.estado}>
+                Carregando os alunos…
+              </Estado>
+            )}
 
             {!notas.carregando && notas.erro && (
-              <div className={styles.mensagem} role="alert">
-                <span>{notas.erro}</span>
-                <Button size="sm" onClick={notas.recarregar}>
-                  Tentar novamente
-                </Button>
-              </div>
+              <Estado tipo="erro" className={styles.estado} onTentarDeNovo={notas.recarregar}>
+                {notas.erro}
+              </Estado>
             )}
 
             {!notas.carregando && !notas.erro && (
@@ -322,7 +332,7 @@ export function Avaliacoes() {
             </>
           }
         >
-          <p className={styles.avisoSaida}>Há notas alteradas que ainda não foram salvas e elas serão perdidas.</p>
+          <p>Há notas alteradas que ainda não foram salvas e elas serão perdidas.</p>
         </Modal>
       )}
     </ProfessorLayout>
@@ -337,7 +347,7 @@ type ItemAvaliacaoProps = {
   onExcluir: () => void
 }
 
-/** Card de uma avaliação na lista: escolhe o diário; editar e excluir ao lado. */
+/** Linha de uma avaliação na lista: escolhe o diário; editar e excluir ao lado. */
 function ItemAvaliacao({ avaliacao, selecionada, onEscolher, onEditar, onExcluir }: ItemAvaliacaoProps) {
   const temNotas = avaliacao.notasLancadas > 0
 

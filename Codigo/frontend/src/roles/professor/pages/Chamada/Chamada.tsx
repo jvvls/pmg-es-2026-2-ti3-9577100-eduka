@@ -1,6 +1,10 @@
 import { useCallback, useId, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Button } from '../../../../components/ui/Button/Button'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { BarraFiltros } from '../../../../components/ui/Filtros/Filtros'
+import f from '../../../../components/ui/Filtros/Filtros.module.css'
 import { CampoData } from '../../../../components/formulario/CampoData/CampoData'
 import { paraData, paraIso } from '../../../../components/formulario/CampoData/datas'
 import { ConfirmarExclusao } from '../../../../components/modal/ConfirmarExclusao/ConfirmarExclusao'
@@ -152,7 +156,7 @@ export function Chamada() {
 
   return (
     <ProfessorLayout titulo={TITULO} subtitulo={SUBTITULO}>
-      <div className={styles.toolbar}>
+      <BarraFiltros>
         <SeletorTurmaDisciplina
           opcoes={opcoes}
           selecionada={selecionada}
@@ -170,7 +174,7 @@ export function Chamada() {
           </label>
           <CampoData
             id={campoDataId}
-            className={styles.campoData}
+            className={`${f.controle} ${styles.campoData}`}
             valor={data}
             max={hoje}
             destaque={destaqueDoCalendario}
@@ -182,79 +186,74 @@ export function Chamada() {
             }
           />
         </div>
-      </div>
+      </BarraFiltros>
 
-      {sucesso && (
-        <p className={styles.sucesso} role="status">
-          {sucesso}
-        </p>
-      )}
+      {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
 
       {carregandoAula && (
-        <div className={styles.mensagem} role="status">
+        <Estado tipo="carregando" className={styles.estado}>
           Carregando a chamada…
-        </div>
+        </Estado>
       )}
 
       {!carregandoAula && erroAula && (
-        <div className={styles.mensagem} role="alert">
-          <span>{erroAula}</span>
-          <Button
-            size="sm"
-            onClick={() => {
-              dia.recarregar()
-              detalhe.recarregar()
-            }}
-          >
-            Tentar novamente
-          </Button>
-        </div>
+        <Estado
+          tipo="erro"
+          className={styles.estado}
+          onTentarDeNovo={() => {
+            dia.recarregar()
+            detalhe.recarregar()
+          }}
+        >
+          {erroAula}
+        </Estado>
       )}
 
       {!carregandoAula && !erroAula && semAulaNoDia && (
-        <div className={styles.mensagem}>
-          {diasDeAula.length > 0 ? (
-            <>
-              <strong>
-                Não há aula de {selecionada.disciplina.nome} no {selecionada.turma.nome} em {formatarData(data)}.
-              </strong>
-              <span>
-                A chamada é feita nos dias de aula da grade: {nomesDosDias}.
-              </span>
-            </>
-          ) : (
-            <>
-              <strong>
-                A grade do {selecionada.turma.nome} ainda não tem horário de {selecionada.disciplina.nome}.
-              </strong>
-              <span>A chamada fica disponível nos dias de aula, depois que a secretaria montar o horário.</span>
-            </>
-          )}
-          {dia.dados.aulas.length > 0 ? (
-            <Button size="sm" onClick={() => abrir(data)}>
-              Voltar para a aula registrada
-            </Button>
-          ) : (
-            ultimaAula &&
-            ultimaAula !== data && (
-              <Button size="sm" onClick={() => abrir(ultimaAula)}>
-                Ir para a última aula ({formatarData(ultimaAula)})
+        <Estado
+          tipo="vazio"
+          className={styles.estado}
+          titulo={
+            diasDeAula.length > 0
+              ? `Não há aula de ${selecionada.disciplina.nome} no ${selecionada.turma.nome} em ${formatarData(data)}.`
+              : `A grade do ${selecionada.turma.nome} ainda não tem horário de ${selecionada.disciplina.nome}.`
+          }
+          acao={
+            dia.dados.aulas.length > 0 ? (
+              <Button size="sm" onClick={() => abrir(data)}>
+                Voltar para a aula registrada
               </Button>
+            ) : (
+              ultimaAula &&
+              ultimaAula !== data && (
+                <Button size="sm" onClick={() => abrir(ultimaAula)}>
+                  Ir para a última aula ({formatarData(ultimaAula)})
+                </Button>
+              )
             )
-          )}
-        </div>
+          }
+        >
+          {diasDeAula.length > 0
+            ? `A chamada é feita nos dias de aula da grade: ${nomesDosDias}.`
+            : 'A chamada fica disponível nos dias de aula, depois que a secretaria montar o horário.'}
+        </Estado>
       )}
 
       {!carregandoAula && !erroAula && semAlunos && (
-        <div className={styles.mensagem}>
-          <strong>Nenhum aluno para a chamada de {formatarData(data)}.</strong>
-          <span>Entram na chamada os alunos com matrícula ativa na turma, feita até o dia da aula.</span>
-          {dia.dados.aulas.length > 0 && (
-            <Button size="sm" onClick={() => abrir(data)}>
-              Voltar para a aula registrada
-            </Button>
-          )}
-        </div>
+        <Estado
+          tipo="vazio"
+          className={styles.estado}
+          titulo={`Nenhum aluno para a chamada de ${formatarData(data)}.`}
+          acao={
+            dia.dados.aulas.length > 0 && (
+              <Button size="sm" onClick={() => abrir(data)}>
+                Voltar para a aula registrada
+              </Button>
+            )
+          }
+        >
+          Entram na chamada os alunos com matrícula ativa na turma, feita até o dia da aula.
+        </Estado>
       )}
 
       {!carregandoAula && !erroAula && !semAulaNoDia && !semAlunos && (
@@ -335,7 +334,7 @@ export function Chamada() {
             </>
           }
         >
-          <p className={styles.avisoSaida}>A chamada tem alterações que ainda não foram salvas e elas serão perdidas.</p>
+          <p>A chamada tem alterações que ainda não foram salvas e elas serão perdidas.</p>
         </Modal>
       )}
     </ProfessorLayout>

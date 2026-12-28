@@ -13,6 +13,10 @@ const MENU: ItemMenu[] = [
 type ProfessorLayoutProps = {
   titulo: string
   subtitulo?: ReactNode
+  /** Botões da tela, à direita do título. */
+  acao?: ReactNode
+  /** Link de volta, acima do título. */
+  voltar?: ReactNode
   children: ReactNode
 }
 

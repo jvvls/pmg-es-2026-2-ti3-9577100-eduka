@@ -3,6 +3,7 @@ import { Campo } from '../../../../components/formulario/Campo/Campo'
 import { CampoData } from '../../../../components/formulario/CampoData/CampoData'
 import { Select } from '../../../../components/formulario/Select/Select'
 import { ModalCadastro } from '../../../../components/modal/ModalCadastro/ModalCadastro'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { ApiError } from '../../../../services/api'
 import { registrarPagamentoManual } from '../../../../services/financeiro/cobrancaService'
 import type { Cobranca } from '../../../../types/financeiro/cobranca'
@@ -121,9 +122,9 @@ export function ModalRegistrarPagamento({
         recebe o aviso por e-mail.
       </p>
       {cobranca.pagamentoIniciadoEm && (
-        <p className={styles.aviso} role="note">
+        <Aviso tom="atencao" className={styles.aviso} role="note">
           O aluno já gerou o PIX ou o boleto. Ao registrar, a cobrança sai do Asaas para não ser paga duas vezes.
-        </p>
+        </Aviso>
       )}
       <Campo
         label="Valor recebido (R$)"

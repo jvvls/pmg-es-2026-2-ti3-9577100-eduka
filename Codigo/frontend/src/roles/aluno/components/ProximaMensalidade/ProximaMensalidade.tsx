@@ -13,7 +13,7 @@ type ProximaMensalidadeProps = {
   rotuloBotao?: string
 }
 
-/** Cartão de destaque da cobrança em aberto que vence primeiro (Início e Pagamentos). */
+/** Destaque da cobrança em aberto que vence primeiro (Início e Pagamentos). */
 export function ProximaMensalidade({ cobranca, onPagar, rotuloBotao = 'Pagar' }: ProximaMensalidadeProps) {
   const atrasada = cobranca.status === 'EM_ATRASO'
   return (
@@ -22,23 +22,20 @@ export function ProximaMensalidade({ cobranca, onPagar, rotuloBotao = 'Pagar' }:
         <span id="titulo-proxima" className={styles.rotulo}>
           {atrasada ? 'Cobrança em atraso' : 'Próxima mensalidade'}
         </span>
-        <strong className={styles.valor}>{formatarMoeda(cobranca.valor)}</strong>
         <span className={styles.descricao}>{cobranca.descricao}</span>
         <span className={styles.prazo}>
+          <strong className={styles.valor}>{formatarMoeda(cobranca.valor)}</strong>
           <Badge tone={TOM_STATUS_COBRANCA[cobranca.status]}>{prazoDoVencimento(cobranca.dataVencimento)}</Badge>
           <span className={styles.secundario}>Vencimento {formatarData(cobranca.dataVencimento)}</span>
         </span>
       </div>
-      <div className={styles.acoes}>
-        <Button
-          variant="primary"
-          icon="card"
-          onClick={() => onPagar(cobranca)}
-          aria-label={`Pagar ${cobranca.descricao} com PIX ou boleto`}
-        >
-          {rotuloBotao}
-        </Button>
-      </div>
+      <Button
+        variant="primary"
+        onClick={() => onPagar(cobranca)}
+        aria-label={`Pagar ${cobranca.descricao} com PIX ou boleto`}
+      >
+        {rotuloBotao}
+      </Button>
     </section>
   )
 }

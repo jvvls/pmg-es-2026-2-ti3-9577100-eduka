@@ -1,162 +1,143 @@
-/* Card de vidro de uma turma, no mesmo estilo dos cards da Secretaria. */
-.card {
+/* Uma turma em Minhas turmas: linha de título, dados e disciplinas. */
+.turma {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 8px;
   min-width: 0;
-  padding: 22px 24px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
-}
-
-/* Turma encerrada fica apagada, como o professor inativo na Secretaria. */
-.inativa .titulo,
-.inativa .detalhes,
-.inativa .disciplinas {
-  opacity: 0.6;
+  padding: 20px 0;
+  border-top: 1px solid var(--color-border-strong);
 }
 
 .topo {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 16px;
 }
 
 .titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
   min-width: 0;
 }
 
 .nome {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 900;
-  line-height: 1.2;
-  letter-spacing: -0.4px;
+  font-size: var(--texto-lg);
+  font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+/* Turma encerrada: apagada pela cor, sem perder contraste. */
+.inativa .nome,
+.inativa .disciplinaNome {
+  color: var(--color-text-muted);
 }
 
 .codigo {
   color: var(--color-text-muted);
-  font-size: 13px;
-}
-
-.detalhes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-}
-
-.detalhes dt {
-  color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-}
-
-.detalhes dd {
-  margin: 2px 0 0;
-  font-size: 14.5px;
-  overflow-wrap: anywhere;
-}
-
-.disciplinas {
-  padding-top: 14px;
-  border-top: 1px solid var(--color-border);
-}
-
-.disciplinas ul {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rotulo {
-  color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-}
-
-.disciplina {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.icone {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: var(--radius-sm);
-  background: var(--glass-bg-tint);
-  color: var(--color-primary-text);
-}
-
-.disciplinaNome {
-  flex: 1;
-  min-width: 0;
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-
-.disciplinaNome small {
-  color: var(--color-text-muted);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.carga {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
-  font-size: 13.5px;
-}
-
-@media (max-width: 480px) {
-  .card {
-    padding: 18px;
-  }
-
-  .detalhes {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.horario {
-  display: block;
-  margin-top: 2px;
-  color: var(--color-text-subtle);
-  font-size: 12.5px;
 }
 
 .acoes {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+  gap: 6px;
 }
 
-.disciplinaNome small.pendente {
-  display: block;
-  margin-top: 2px;
+.detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
+  margin: 0;
+  font-size: var(--texto-sm);
+}
+
+.detalhes > div {
+  display: flex;
+  gap: 6px;
+}
+
+.detalhes dt {
+  color: var(--color-text-muted);
+}
+
+.detalhes dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.rotulo {
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.disciplinas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.disciplina {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 2px 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.disciplina:last-child {
+  padding-bottom: 0;
+}
+
+.disciplinaNome {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.disciplinaNome small {
+  color: var(--color-text-muted);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.horario {
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
+}
+
+.pendente {
   color: var(--color-danger);
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: var(--texto-sm);
+}
+
+.carga {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .disciplina {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .carga {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .horario,
+  .pendente {
+    grid-column: 1 / -1;
+  }
+
+  .pendente:empty {
+    display: none;
+  }
 }

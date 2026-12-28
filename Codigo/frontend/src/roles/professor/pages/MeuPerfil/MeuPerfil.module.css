@@ -1,307 +1,70 @@
-/* Mesmo desenho do "Meus dados" do aluno: resumo no topo, dados lado a lado e o carrossel de turmas. */
-.pagina {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.estado {
+  padding: 8px 0;
 }
 
-/* ---- Resumo: nome e atalho na primeira linha, os números embaixo ---- */
-
 .perfil {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px 24px;
-  padding: 22px 24px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(90% 140% at 0% 0%, var(--color-primary-soft) 0%, transparent 55%),
-    var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .identidade {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  min-width: 0;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
 }
 
-.avatar {
+.nomeLinha {
   display: flex;
-  flex-shrink: 0;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  width: 68px;
-  height: 68px;
-  border-radius: 20px;
-  background: var(--color-veil);
-  color: var(--color-primary-text);
-  font-family: var(--font-display);
-  font-size: 25px;
-  font-weight: 900;
-  box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.8),
-    0 4px 12px rgba(150, 103, 224, 0.15);
-}
-
-.identidadeTexto {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
+  gap: 4px 10px;
 }
 
 .nome {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 900;
-  letter-spacing: -0.3px;
-  color: var(--color-text);
-  word-break: break-word;
-}
-
-.identidadeLinha {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-}
-
-.papel {
-  font-size: 13.5px;
-  color: var(--color-text-subtle);
-}
-
-.login {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  font-size: 13px;
-  color: var(--color-text-muted);
+  font-size: var(--texto-lg);
+  font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.papel,
+.login {
+  color: var(--color-text-muted);
 }
 
 .login strong {
-  font-weight: 700;
   color: var(--color-text);
-}
-
-.login svg {
-  flex-shrink: 0;
-  color: var(--color-primary-text);
-}
-
-.acao {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.numeros {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px 18px;
-  margin: 0;
-  padding-top: 18px;
-  border-top: 1px solid var(--color-border);
-}
-
-.numero {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.numeroIcone {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: var(--color-mist);
-  color: var(--color-primary-text);
-}
-
-.numeroValor {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 900;
-  color: var(--color-text);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---- Dados pessoais e profissionais lado a lado ---- */
-
-.grade {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 20px;
-}
-
-.cartao {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-  padding: 22px 24px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
-}
-
-.tituloCartao {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 900;
-  color: var(--color-text);
-}
-
-.tituloIcone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  background: var(--color-veil);
-  color: var(--color-primary-text);
-}
-
-.campos {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-}
-
-.campo {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  background: rgba(247, 244, 253, 0.75);
-  border: 1px solid rgba(235, 217, 252, 0.85);
-  transition:
-    border-color 0.15s,
-    background-color 0.15s;
-}
-
-.campo:hover {
-  background: rgba(242, 235, 251, 0.95);
-  border-color: var(--color-mauve);
-}
-
-.campoLargo {
-  grid-column: 1 / -1;
-}
-
-.campoRotulo {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  color: var(--color-text-subtle);
-}
-
-.campoValor {
-  margin: 0;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--color-text);
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
-/* ---- Carrossel de turmas ---- */
+/* O divisor separa o cabeçalho da seção dos dados. */
+.dados,
+.identidade + dl {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
 
 .semQuebra {
   white-space: nowrap;
 }
 
 .atalho {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border: 1px solid var(--color-mauve);
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.85);
+  padding: 2px 6px;
   color: var(--color-primary-text);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--texto-sm);
+  font-weight: 600;
   text-decoration: none;
-  transition:
-    background-color 0.15s,
-    border-color 0.15s;
 }
 
 .atalho:hover {
-  border-color: var(--color-primary);
-  background: var(--color-mist);
+  text-decoration: underline;
 }
 
-.atalho:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-/* Carregando ou erro, no mesmo card de vidro das outras telas do professor. */
-.mensagem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 36px 20px;
-  border: var(--glass-border);
-  border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow-sm);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-@media (max-width: 900px) {
-  .grade {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .perfil {
-    grid-template-columns: 1fr;
-    padding: 18px 16px;
-  }
-
-  .numeros {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .acao {
-    justify-content: stretch;
-  }
-
-  .acao > button {
-    width: 100%;
-  }
-
-  .cartao {
-    padding: 18px 16px;
-  }
-
-  .campos {
-    grid-template-columns: 1fr;
+@media (pointer: coarse) {
+  .atalho {
+    padding-block: 12px;
   }
 }

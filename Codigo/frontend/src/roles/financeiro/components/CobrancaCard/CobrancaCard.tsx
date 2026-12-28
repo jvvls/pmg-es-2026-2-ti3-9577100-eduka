@@ -13,14 +13,14 @@ type CobrancaCardProps = {
   onAlternar: () => void
   /** Risco de atraso do aluno, mostrado com o motivo abaixo da descrição. */
   risco?: RiscoAtraso
-  /** Detalhes mostrados abaixo do cabeçalho enquanto o card está aberto. */
+  /** Detalhes mostrados abaixo da linha enquanto ela está aberta. */
   children?: ReactNode
 }
 
-function obterTomBadge(status: StatusCobranca): 'primary' | 'danger' | 'success' | 'neutral' {
+function obterTomBadge(status: StatusCobranca): 'warning' | 'danger' | 'success' | 'neutral' {
   switch (status) {
     case 'PENDENTE':
-      return 'primary'
+      return 'warning'
     case 'EM_ATRASO':
       return 'danger'
     case 'PAGA':
@@ -35,7 +35,7 @@ export function CobrancaCard({ cobranca, aberta, onAlternar, risco, children }: 
   const idDetalhes = `cobranca-detalhes-${cobranca.id}`
 
   return (
-    <article className={`${styles.card} ${aberta ? styles.aberta : ''}`}>
+    <article className={styles.item}>
       <button
         type="button"
         className={styles.cabecalho}
@@ -43,13 +43,9 @@ export function CobrancaCard({ cobranca, aberta, onAlternar, risco, children }: 
         aria-expanded={aberta}
         aria-controls={idDetalhes}
       >
-        <div className={styles.infoEsquerda}>
-          <span className={styles.nomeAluno}>{cobranca.alunoNome ?? 'Aluno sem nome'}</span>
-          {/* Descrição longa encolhe com reticências; o vencimento fica sempre à vista. */}
-          <span className={styles.descricao}>
-            <span className={styles.descricaoTexto}>{cobranca.descricao}</span>
-            <span className={styles.vencimento}>{' · vence '}{formatarDiaMes(cobranca.dataVencimento)}</span>
-          </span>
+        <span className={styles.aluno}>
+          <span className={styles.nomeAluno}>{cobranca.alunoNome ?? 'Aluno sem nome'}</span>{' '}
+          <span className={styles.descricao}>{cobranca.descricao}</span>
           {risco && (
             <span className={styles.risco}>
               <NivelRisco nivel={risco.nivel} />
@@ -59,10 +55,11 @@ export function CobrancaCard({ cobranca, aberta, onAlternar, risco, children }: 
               </span>
             </span>
           )}
-        </div>
+        </span>
 
-        <div className={styles.infoDireita}>
-          <span className={styles.valor}>{formatarMoeda(cobranca.valor)}</span>
+        <span className={styles.vencimento}>vence {formatarDiaMes(cobranca.dataVencimento)}</span>
+        <span className={styles.valor}>{formatarMoeda(cobranca.valor)}</span>
+        <span>
           {cobranca.pagaAposCancelamento ? (
             <Badge tone="warning" icon="alert">
               Paga após cancelar
@@ -72,10 +69,8 @@ export function CobrancaCard({ cobranca, aberta, onAlternar, risco, children }: 
               {ROTULOS_STATUS_COBRANCA[cobranca.status]}
             </Badge>
           )}
-          <span className={styles.seta} aria-hidden="true">
-            <Icon name="chevronDown" size={18} className={aberta ? styles.setaAberta : undefined} />
-          </span>
-        </div>
+        </span>
+        <Icon name="chevronDown" size={18} className={`${styles.seta} ${aberta ? styles.setaAberta : ''}`} />
       </button>
 
       {aberta && (

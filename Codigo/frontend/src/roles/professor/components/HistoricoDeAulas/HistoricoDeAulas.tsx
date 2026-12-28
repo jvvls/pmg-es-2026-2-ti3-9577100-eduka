@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { paraData, rotuloDoPeriodo } from '../../../../components/formulario/CampoData/datas'
 import { CampoPeriodo, type Periodo } from '../../../../components/formulario/CampoPeriodo/CampoPeriodo'
 import { Button } from '../../../../components/ui/Button/Button'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { BarraFiltros, CampoBusca, Opcoes, type Opcao } from '../../../../components/ui/Filtros/Filtros'
 import { Icon } from '../../../../components/ui/Icon/Icon'
 import type { AulaResumo, FiltroDeAulas } from '../../../../types/academico/aula'
 import { hojeIso, plural } from '../../../../utils/formatters'
@@ -12,7 +14,12 @@ import styles from './HistoricoDeAulas.module.css'
 /** Filtro de datas: todas (padrão), o mês atual ou um intervalo do calendário. */
 type PeriodoDoHistorico = { tipo: 'TODAS' } | { tipo: 'MES' } | { tipo: 'INTERVALO'; periodo: Periodo }
 
-const DIAS_CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+const OPCOES_DE_DATA: Opcao<'TODAS' | 'MES'>[] = [
+  { valor: 'TODAS', rotulo: 'Todas' },
+  { valor: 'MES', rotulo: 'Este mês' },
+]
+
+const DIAS_CURTOS= ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const NOME_DO_MES = new Intl.DateTimeFormat('pt-BR', { month: 'long' })
 /** Espera da digitação antes de buscar. */
 const ESPERA_BUSCA_MS = 300
@@ -97,11 +104,6 @@ export function HistoricoDeAulas({ turmaId, disciplinaId, aulaAbertaId, versao, 
     setBusca('')
   }
 
-  const segmentos: { tipo: 'TODAS' | 'MES'; rotulo: string }[] = [
-    { tipo: 'TODAS', rotulo: 'Todas' },
-    { tipo: 'MES', rotulo: 'Este mês' },
-  ]
-
   // O mês do botão "Carregar": com o ano só quando muda de ano em relação ao último aberto.
   const ultimoAberto = meses[historico.carregados - 1]?.mes
   const proximo = historico.proximoMes?.mes
@@ -116,7 +118,7 @@ export function HistoricoDeAulas({ turmaId, disciplinaId, aulaAbertaId, versao, 
       aria-busy={historico.carregando || historico.atualizando}
     >
       <header className={styles.cabecalho}>
-        <div className={styles.titulos}>
+        <div>
           <h2 id={tituloId} className={styles.titulo}>
             Histórico de aulas
           </h2>
@@ -128,19 +130,33 @@ export function HistoricoDeAulas({ turmaId, disciplinaId, aulaAbertaId, versao, 
           )}
         </div>
 
-        <div className={styles.filtros}>
-          <div className={styles.segmentos} role="group" aria-label="Filtrar aulas por data">
-            {segmentos.map((s) => (
-              <button
-                key={s.tipo}
-                type="button"
-                aria-pressed={periodo.tipo === s.tipo}
-                className={`${styles.segmento} ${periodo.tipo === s.tipo ? styles.segmentoAtivo : ''}`}
-                onClick={() => setPeriodo({ tipo: s.tipo })}
-              >
-                {s.rotulo}
-              </button>
-            ))}
+        <BarraFiltros>
+          {buscaAberta ? (
+            <>
+              <CampoBusca
+                inputRef={campoBusca}
+                rotulo="Buscar no conteúdo das aulas"
+                placeholder="Buscar no conteúdo"
+                maxLength={100}
+                valor={textoBusca}
+                onChange={setTextoBusca}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') fecharBusca()
+                }}
+              />
+              <Button icon="close" aria-label="Fechar busca" onClick={fecharBusca} />
+            </>
+          ) : (
+            <Button icon="search" onClick={() => setBuscaAberta(true)}>
+              Buscar
+            </Button>
+          )}
+          <Opcoes
+            rotulo="Filtrar aulas por data"
+            opcoes={OPCOES_DE_DATA}
+            valor={periodo.tipo === 'INTERVALO' ? null : periodo.tipo}
+            onChange={(tipo) => setPeriodo({ tipo })}
+          >
             <CampoPeriodo
               valor={intervalo}
               onChange={(escolhido) => setPeriodo({ tipo: 'INTERVALO', periodo: escolhido })}
@@ -148,55 +164,27 @@ export function HistoricoDeAulas({ turmaId, disciplinaId, aulaAbertaId, versao, 
               max={hoje}
               mesInicial={hoje}
               aria-pressed={intervalo !== null}
-              className={`${styles.segmento} ${intervalo ? styles.segmentoAtivo : ''}`}
             />
-          </div>
-
-          {buscaAberta ? (
-            <label className={styles.busca}>
-              <Icon name="search" size={15} />
-              <input
-                ref={campoBusca}
-                type="search"
-                placeholder="Buscar no conteúdo"
-                aria-label="Buscar no conteúdo das aulas"
-                maxLength={100}
-                value={textoBusca}
-                onChange={(e) => setTextoBusca(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') fecharBusca()
-                }}
-              />
-              <button type="button" className={styles.fecharBusca} aria-label="Fechar busca" onClick={fecharBusca}>
-                <Icon name="close" size={14} />
-              </button>
-            </label>
-          ) : (
-            <button type="button" className={styles.botaoBuscar} onClick={() => setBuscaAberta(true)}>
-              <Icon name="search" size={15} />
-              Buscar
-            </button>
-          )}
-        </div>
+          </Opcoes>
+        </BarraFiltros>
       </header>
 
       {historico.carregando && (
-        <p className={styles.aviso} role="status">
+        <Estado tipo="carregando" className={styles.estado}>
           Carregando o histórico…
-        </p>
+        </Estado>
       )}
 
       {!historico.carregando && historico.erro && (
-        <div className={styles.erro} role="alert">
-          <span>{historico.erro}</span>
-          <Button size="sm" onClick={recarregar}>
-            Tentar novamente
-          </Button>
-        </div>
+        <Estado tipo="erro" className={styles.estado} onTentarDeNovo={recarregar}>
+          {historico.erro}
+        </Estado>
       )}
 
       {!historico.carregando && !historico.erro && historico.meses && meses.length === 0 && (
-        <p className={styles.aviso}>{vazio}</p>
+        <Estado tipo="vazio" className={styles.estado}>
+          {vazio}
+        </Estado>
       )}
 
       {!historico.carregando &&
@@ -222,7 +210,7 @@ export function HistoricoDeAulas({ turmaId, disciplinaId, aulaAbertaId, versao, 
                       onClick={() => onAbrir(aula)}
                     >
                       <span className={styles.dia} aria-hidden="true">
-                        <strong>{dia.getDate()}</strong>
+                        <strong>{formatarData(aula.data).slice(0, 5)}</strong>
                         <span>{DIAS_CURTOS[dia.getDay()]}</span>
                       </span>
                       <span id={detalheId} className={styles.detalhe}>
@@ -245,15 +233,14 @@ export function HistoricoDeAulas({ turmaId, disciplinaId, aulaAbertaId, versao, 
         ))}
 
       {!historico.carregando && !historico.erro && rotuloProximo && (
-        <button
-          type="button"
+        <Button
+          size="sm"
           className={styles.carregarMais}
           disabled={historico.carregandoMais}
           onClick={() => void historico.carregarMais()}
         >
           {historico.carregandoMais ? 'Carregando…' : `Carregar ${rotuloProximo}`}
-          <Icon name="chevronDown" size={16} />
-        </button>
+        </Button>
       )}
     </section>
   )

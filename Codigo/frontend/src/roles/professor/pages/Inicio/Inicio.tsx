@@ -13,9 +13,8 @@ import { formatarPontos, hojeIso, plural } from '../../../../utils/formatters'
 import { AulasDaSemana, chamadaPendente } from '../../components/AulasDaSemana/AulasDaSemana'
 import { ProfessorLayout } from '../../layouts/ProfessorLayout'
 import { Dica } from '../../../../components/ui/Dica/Dica'
+import { ItemLista, Lista } from '../../../../components/ui/Lista/Lista'
 import styles from './Inicio.module.css'
-
-const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
 /** Início do PROFESSOR: turmas, alunos, próximas avaliações e notas a lançar. */
 export function Inicio() {
@@ -76,7 +75,6 @@ function Resumo({ dados }: { dados: DashboardProfessor }) {
           label="Turmas"
           value={dados.turmas}
           descricao={`${dados.disciplinas} ${plural(dados.disciplinas, 'disciplina', 'disciplinas')}`}
-          destaque
         />
         <StatCard label="Alunos" value={dados.alunos} descricao="Com matrícula ativa" />
         <StatCard label="Avaliações" value={dados.avaliacoes} descricao="Cadastradas nas suas turmas" />
@@ -103,7 +101,6 @@ function Resumo({ dados }: { dados: DashboardProfessor }) {
       {dados.turmas > 0 && (
         <Atalhos
           titulo="Atalhos do dia"
-          horizontal
           itens={[
             ...(comChamada
               ? [{ rotulo: 'Fazer chamada', icon: 'calendar' as const, onClick: () => navigate(paths.professor.chamada) }]
@@ -164,7 +161,7 @@ function Resumo({ dados }: { dados: DashboardProfessor }) {
             {proximasAvaliacoes.length === 0 ? (
               <PainelVazio>Nenhuma avaliação marcada para os próximos 30 dias.</PainelVazio>
             ) : (
-              <ul className={styles.lista}>
+              <Lista>
                 {proximasAvaliacoes.map((avaliacao) => (
                   <ItemAvaliacao
                     key={avaliacao.id}
@@ -184,7 +181,7 @@ function Resumo({ dados }: { dados: DashboardProfessor }) {
                     }
                   />
                 ))}
-              </ul>
+              </Lista>
             )}
           </Painel>
 
@@ -192,7 +189,7 @@ function Resumo({ dados }: { dados: DashboardProfessor }) {
             {avaliacoesPendentes.length === 0 ? (
               <PainelVazio>Nenhuma nota pendente. Tudo em dia!</PainelVazio>
             ) : (
-              <ul className={styles.lista}>
+              <Lista>
                 {avaliacoesPendentes.map((avaliacao) => (
                   <ItemAvaliacao
                     key={avaliacao.id}
@@ -200,13 +197,13 @@ function Resumo({ dados }: { dados: DashboardProfessor }) {
                     detalhe={`${avaliacao.notasFaltando} ${plural(avaliacao.notasFaltando, 'aluno sem nota', 'alunos sem nota')}`}
                     alerta
                     acao={
-                      <Button size="sm" variant="primary" icon="check" className={styles.acaoLarga} onClick={() => lancarNotas(avaliacao)}>
+                      <Button size="sm" onClick={() => lancarNotas(avaliacao)}>
                         Lançar
                       </Button>
                     }
                   />
                 ))}
-              </ul>
+              </Lista>
             )}
           </Painel>
         </Colunas>
@@ -217,7 +214,7 @@ function Resumo({ dados }: { dados: DashboardProfessor }) {
 
 type ItemAvaliacaoProps = {
   avaliacao: AvaliacaoResumo
-  /** Linha curta à direita do tipo: pontos, "Hoje" ou quantas notas faltam. */
+  /** Texto curto depois do tipo:pontos, "Hoje" ou quantas notas faltam. */
   detalhe: string
   /** Detalhe em vermelho, para nota pendente. */
   alerta?: boolean
@@ -229,23 +226,21 @@ function ItemAvaliacao({ avaliacao, detalhe, alerta = false, acao }: ItemAvaliac
   const [, mes, dia] = avaliacao.data.split('-')
 
   return (
-    <li className={styles.item}>
-      {/* role="img" para o leitor de tela ler "Dia dd/mm" no lugar de "07 out". */}
-      <div className={styles.data} role="img" aria-label={`Dia ${dia}/${mes}`}>
-        <strong>{dia}</strong>
-        <span>{MESES[Number(mes) - 1]}</span>
-      </div>
-      <div className={styles.corpo}>
-        <span className={styles.tipo}>
-          {ROTULOS_TIPO_AVALIACAO[avaliacao.tipo]} ·{' '}
-          <span className={alerta ? styles.alerta : styles.detalhe}>{detalhe}</span>
+    <ItemLista
+      inicio={
+        // role="img" para o leitor de tela ler "Dia dd/mm".
+        <span role="img" aria-label={`Dia ${dia}/${mes}`}>
+          {dia}/{mes}
         </span>
-        <strong className={styles.titulo}>{avaliacao.titulo}</strong>
-        <span className={styles.contexto}>
-          {avaliacao.turmaNome} · {avaliacao.disciplinaNome}
+      }
+      titulo={avaliacao.titulo}
+      detalhe={`${avaliacao.turmaNome} · ${avaliacao.disciplinaNome}`}
+      fim={
+        <span>
+          {ROTULOS_TIPO_AVALIACAO[avaliacao.tipo]} · <span className={alerta ? styles.alerta : undefined}>{detalhe}</span>
         </span>
-      </div>
-      {acao}
-    </li>
+      }
+      acao={acao}
+    />
   )
 }

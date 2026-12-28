@@ -1,0 +1,245 @@
+/* :where() deixa as regras gerais com o peso de uma classe só: as classes de
+   célula daqui (e as da tela) ganham delas sem truque de especificidade. */
+
+.moldura {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* Com a coluna de ações parada, a sombra da direita sai da borda dela (abaixo). */
+.caixa:has(.acoes) {
+  --sinal-direita: 0;
+}
+
+.tabela {
+  width: 100%;
+  min-width: var(--largura-minima, 640px);
+  border-collapse: collapse;
+  font-size: var(--texto-md);
+  text-align: left;
+}
+
+.tabela :where(th, td) {
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabela :where(thead th) {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-mist);
+  color: var(--color-text-muted);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabela :where(tbody td, tbody th) {
+  border-top: 1px solid var(--color-border);
+}
+
+.tabela :where(tbody:first-of-type > tr:first-child > *) {
+  border-top: 0;
+}
+
+.tabela :where(tbody th) {
+  font-weight: 600;
+}
+
+.tabela :where(tbody tr:hover) {
+  background: var(--color-mist);
+}
+
+.tabela :where(tfoot th, tfoot td) {
+  border-top: 1px solid var(--color-border-strong);
+  font-weight: 600;
+}
+
+/* ---------- Classes das células ---------- */
+
+/* Primeira coluna: o nome do que está na linha. */
+.principal {
+  min-width: 200px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Coluna de texto corrido (ex.: as disciplinas da turma): larga o bastante para não virar uma tira. */
+.textoLongo {
+  min-width: 240px;
+}
+
+/* Segunda linha dentro da célula (ex.: o e-mail embaixo do nome). */
+.subtexto {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--texto-sm);
+  font-weight: 400;
+}
+
+.secundario {
+  color: var(--color-text-muted);
+}
+
+.tabela .numero {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.semQuebra {
+  white-space: nowrap;
+}
+
+.tabela .acoes {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.acoes > * + * {
+  margin-left: 6px;
+}
+
+/* Linha de um cadastro inativo: apagada pela cor, sem perder contraste. */
+.tabela .inativa > * {
+  color: var(--color-text-muted);
+}
+
+.tabela .selecionada,
+.tabela .selecionada:hover {
+  background: var(--color-primary-soft);
+}
+
+.somenteLeitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A tabela rola dentro da moldura, e as ações ficam sempre à vista. */
+@media (min-width: 641px) {
+  .tabela .acoes {
+    position: sticky;
+    right: 0;
+    background: var(--color-surface);
+  }
+
+  /* Há colunas escondidas atrás das ações: linha e sombra na borda delas. */
+  .caixa[data-mais~='direita'] .acoes {
+    box-shadow: inset 1px 0 0 var(--color-border-strong);
+  }
+
+  .caixa[data-mais~='direita'] .acoes::before {
+    content: '';
+    position: absolute;
+    inset: 0 100% 0 auto;
+    width: 12px;
+    background: linear-gradient(to left, var(--color-sombra-rolagem), transparent);
+    pointer-events: none;
+  }
+
+  .tabela thead .acoes,
+  .tabela tbody tr:hover > .acoes {
+    background: var(--color-mist);
+  }
+
+  .tabela .selecionada > .acoes,
+  .tabela .selecionada:hover > .acoes {
+    background: var(--color-primary-soft);
+  }
+
+  /* O menu "..." aberto passa por cima das ações das linhas de baixo. */
+  .tabela .acoes:has([aria-expanded='true']) {
+    z-index: 1;
+  }
+}
+
+/* Celular: cada linha vira um bloco, com o rótulo em cima de cada dado. */
+@media (max-width: 640px) {
+  .caixa .rolagem {
+    overflow: visible;
+  }
+
+  .tabela {
+    min-width: 0;
+  }
+
+  .tabela,
+  .tabela :where(tbody, tfoot) {
+    display: block;
+  }
+
+  .tabela thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tabela :where(tbody, tfoot) > tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 12px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .tabela > tbody:first-of-type > tr:first-child {
+    border-top: 0;
+  }
+
+  .tabela tfoot > tr {
+    border-top-color: var(--color-border-strong);
+  }
+
+  .tabela :where(tbody, tfoot) > tr > * {
+    display: block;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .tabela .numero {
+    text-align: left;
+    white-space: normal;
+  }
+
+  .tabela tr > [data-rotulo]::before {
+    content: attr(data-rotulo);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--color-text-subtle);
+    font-size: var(--texto-xs);
+    font-weight: 400;
+  }
+
+  .tabela tr > th[scope='row'],
+  .tabela tr > td[colspan],
+  .tabela tr > .principal,
+  .tabela tr > .acoes {
+    grid-column: 1 / -1;
+  }
+
+  .tabela tr > .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .acoes > * + * {
+    margin-left: 0;
+  }
+}

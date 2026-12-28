@@ -1,21 +1,23 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
 import { Badge } from '../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../components/ui/Button/Button'
 import { Dica } from '../../../../components/ui/Dica/Dica'
-import { Icon } from '../../../../components/ui/Icon/Icon'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { BarraFiltros, CampoBusca, Opcoes } from '../../../../components/ui/Filtros/Filtros'
 import { MenuBotao, type ItemMenu } from '../../../../components/ui/MenuBotao/MenuBotao'
 import { Paginacao } from '../../../../components/ui/Paginacao/Paginacao'
-import { Pilulas } from '../../../../components/financeiro/PainelFinanceiro/PainelFinanceiro'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
+import { Moldura, Tabela } from '../../../../components/ui/Tabela/Tabela'
+import t from '../../../../components/ui/Tabela/Tabela.module.css'
 import { usePaginacao } from '../../../../hooks/usePaginacao'
 import { ApiError } from '../../../../services/api'
 import { reenviarAcessoEquipe } from '../../../../services/escola/equipeService'
 import { ROTULOS_PERFIL_EQUIPE, type MembroEquipe, type MembroEquipeRequest, type PerfilEquipe } from '../../../../types/escola/equipe'
-import { iniciais, plural } from '../../../../utils/formatters'
+import { plural } from '../../../../utils/formatters'
 import { CadastroEquipeModal } from '../../components/CadastroEquipeModal/CadastroEquipeModal'
 import { useEquipe } from '../../hooks/useEquipe'
 import { MasterLayout } from '../../layouts/MasterLayout'
-import styles from './Equipe.module.css'
 
 type Filtro = 'TODOS' | PerfilEquipe
 
@@ -140,7 +142,6 @@ export function Equipe() {
             label="Secretaria"
             value={ativos('SECRETARIA')}
             descricao={plural(ativos('SECRETARIA'), 'Pessoa ativa', 'Pessoas ativas')}
-            destaque
           />
           <StatCard
             label="Financeiro"
@@ -156,137 +157,108 @@ export function Equipe() {
         </StatCards>
       )}
 
-      <div className={styles.toolbar}>
-        <div className={styles.filtros}>
-          <label className={styles.busca}>
-            <Icon name="search" size={17} />
-            <input
-              type="search"
-              placeholder="Procurar pelo nome ou e-mail"
-              aria-label="Buscar na equipe pelo nome ou e-mail"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-            />
-          </label>
-          <Pilulas<Filtro> rotulo="Filtrar por função" opcoes={FILTROS} valor={filtro} onChange={setFiltro} />
-        </div>
-        <Button
-          variant="primary"
-          icon="plus"
-          onClick={() => {
-            limparAvisos()
-            setCadastroAberto(true)
-          }}
-        >
-          Adicionar à equipe
-        </Button>
-      </div>
+      <BarraFiltros
+        acao={
+          <Button
+            variant="primary"
+            icon="plus"
+            onClick={() => {
+              limparAvisos()
+              setCadastroAberto(true)
+            }}
+          >
+            Adicionar à equipe
+          </Button>
+        }
+      >
+        <CampoBusca
+          rotulo="Buscar na equipe pelo nome ou e-mail"
+          placeholder="Procurar pelo nome ou e-mail"
+          valor={busca}
+          onChange={setBusca}
+        />
+        <Opcoes<Filtro> rotulo="Filtrar por função" opcoes={FILTROS} valor={filtro} onChange={setFiltro} />
+      </BarraFiltros>
 
-      {sucesso && (
-        <p className={styles.sucesso} role="status">
-          {sucesso}
-        </p>
-      )}
-      {erroAcao && (
-        <p className={styles.alerta} role="alert">
-          {erroAcao}
-        </p>
-      )}
+      {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
+      {erroAcao && <Aviso tom="erro">{erroAcao}</Aviso>}
 
-      <section ref={topo} className={styles.card} aria-label="Pessoas da equipe">
-        <div className={styles.rolagem}>
-          <table className={styles.tabela}>
-            <thead>
-              <tr>
-                <th scope="col">Pessoa</th>
-                <th scope="col">Função</th>
-                <th scope="col">Acesso</th>
-                <th scope="col">Situação</th>
-                <th scope="col" className={styles.colAcoes}>
-                  Ações
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {!carregando &&
-                !erro &&
-                paginacao.itensDaPagina.map((membro) => (
-                  <tr key={membro.id} className={membro.ativo ? '' : styles.inativo}>
-                    <td className={styles.colPrincipal}>
-                      <div className={styles.pessoa}>
-                        <span className={styles.avatar} aria-hidden="true">
-                          {iniciais(membro.nome)}
-                        </span>
-                        <div className={styles.info}>
-                          <strong className={styles.nome}>{membro.nome}</strong>
-                          <span className={styles.email}>{membro.email ?? membro.login}</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td data-rotulo="Função">
-                      <Badge tone={membro.perfil === 'FINANCEIRO' ? 'neutral' : 'primary'}>
-                        {ROTULOS_PERFIL_EQUIPE[membro.perfil]}
-                      </Badge>
-                    </td>
-                    <td data-rotulo="Acesso">
-                      {membro.aguardandoPrimeiroAcesso ? (
-                        <Dica texto="Ainda não definiu a senha. O acesso vale por alguns dias; depois, reenvie pelo menu ⋯ da linha.">
-                          <Badge tone="warning">Aguardando acesso</Badge>
-                        </Dica>
-                      ) : (
-                        <span className={styles.secundario}>Senha definida</span>
-                      )}
-                    </td>
-                    <td data-rotulo="Situação">
-                      {membro.ativo ? <Badge tone="success">Ativo</Badge> : <Badge tone="neutral">Inativo</Badge>}
-                    </td>
-                    <td className={styles.colAcoes}>
-                      <div className={styles.acoes}>
-                        <Button
-                          size="sm"
-                          icon="edit"
-                          onClick={() => {
-                            limparAvisos()
-                            setEditando(membro)
-                          }}
-                        >
-                          Editar
-                        </Button>
-                        <MenuBotao
-                          somenteIcone
-                          icon="more"
-                          size="sm"
-                          itens={maisAcoesDoMembro(membro, reenviar, alternar)}
-                          // Enquanto reenvia, inativa ou reativa este membro, o menu dele espera.
-                          disabled={ocupadoId === membro.id}
-                        >
-                          {`Mais ações para ${membro.nome}`}
-                        </MenuBotao>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
+      <Moldura ref={topo} aria-label="Pessoas da equipe">
+        <Tabela larguraMinima={820}>
+          <thead>
+            <tr>
+              <th scope="col">Pessoa</th>
+              <th scope="col">Função</th>
+              <th scope="col">Acesso</th>
+              <th scope="col">Situação</th>
+              <th scope="col" className={t.acoes}>
+                Ações
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {!carregando &&
+              !erro &&
+              paginacao.itensDaPagina.map((membro) => (
+                <tr key={membro.id} className={membro.ativo ? undefined : t.inativa}>
+                  <td className={t.principal}>
+                    <span>{membro.nome}</span>
+                    <span className={t.subtexto}>{membro.email ?? membro.login}</span>
+                  </td>
+                  <td data-rotulo="Função">{ROTULOS_PERFIL_EQUIPE[membro.perfil]}</td>
+                  <td data-rotulo="Acesso">
+                    {membro.aguardandoPrimeiroAcesso ? (
+                      <Dica texto="Ainda não definiu a senha. O acesso vale por alguns dias; depois, reenvie pelo menu ⋯ da linha.">
+                        <Badge tone="warning">Aguardando acesso</Badge>
+                      </Dica>
+                    ) : (
+                      <span className={t.secundario}>Senha definida</span>
+                    )}
+                  </td>
+                  <td data-rotulo="Situação">
+                    {membro.ativo ? <Badge tone="success">Ativo</Badge> : <Badge tone="neutral">Inativo</Badge>}
+                  </td>
+                  <td className={t.acoes}>
+                    <Button
+                      size="sm"
+                      icon="edit"
+                      onClick={() => {
+                        limparAvisos()
+                        setEditando(membro)
+                      }}
+                    >
+                      Editar
+                    </Button>
+                    <MenuBotao
+                      somenteIcone
+                      icon="more"
+                      size="sm"
+                      itens={maisAcoesDoMembro(membro, reenviar, alternar)}
+                      // Enquanto reenvia, inativa ou reativa este membro, o menu dele espera.
+                      disabled={ocupadoId === membro.id}
+                    >
+                      {`Mais ações para ${membro.nome}`}
+                    </MenuBotao>
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </Tabela>
 
-        {carregando && <Mensagem>Carregando a equipe…</Mensagem>}
+        {carregando && <Estado tipo="carregando">Carregando a equipe…</Estado>}
         {!carregando && erro && (
-          <Mensagem>
-            <span>{erro}</span>
-            <Button size="sm" onClick={recarregar}>
-              Tentar novamente
-            </Button>
-          </Mensagem>
+          <Estado tipo="erro" onTentarDeNovo={recarregar}>
+            {erro}
+          </Estado>
         )}
         {!carregando && !erro && visiveis.length === 0 && (
-          <Mensagem>
+          <Estado tipo="vazio">
             {equipe.length === 0
               ? 'Ninguém na equipe ainda. Cadastre a secretaria e o financeiro para dividir o trabalho da escola.'
               : 'Ninguém encontrado para a busca.'}
-          </Mensagem>
+          </Estado>
         )}
-      </section>
+      </Moldura>
       {!carregando && !erro && <Paginacao paginacao={paginacao} rotulo="Páginas da equipe" />}
 
       {cadastroAberto && (
@@ -309,8 +281,4 @@ export function Equipe() {
       )}
     </MasterLayout>
   )
-}
-
-function Mensagem({ children }: { children: ReactNode }) {
-  return <div className={styles.mensagem}>{children}</div>
 }

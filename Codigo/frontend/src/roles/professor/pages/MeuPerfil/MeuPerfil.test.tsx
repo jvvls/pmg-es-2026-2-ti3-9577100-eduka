@@ -109,7 +109,7 @@ describe('MeuPerfil', () => {
     expect(within(resumo).getByText('Aulas por semana').nextElementSibling).toHaveTextContent('2')
   })
 
-  it('mostra as turmas no carrossel com o horário de cada disciplina e os atalhos', async () => {
+  it('mostra todas as turmas com o horário de cada disciplina e os atalhos', async () => {
     abrir()
 
     const carrossel = await screen.findByRole('region', { name: 'Minhas turmas' })
@@ -127,10 +127,12 @@ describe('MeuPerfil', () => {
 
     const segunda = within(carrossel).getByRole('article', { name: 'Turma Turma 2' })
     expect(within(segunda).getAllByText(/horário a definir/i)).toHaveLength(2)
-    expect(within(carrossel).getByRole('button', { name: 'Próxima turma' })).toBeEnabled()
+    // Todas de uma vez, sem setas.
+    expect(within(carrossel).getAllByRole('article')).toHaveLength(2)
+    expect(within(carrossel).queryByRole('button')).not.toBeInTheDocument()
   })
 
-  it('turma encerrada vai para o fim do carrossel e não entra no resumo', async () => {
+  it('turma encerrada vai para o fim da lista e não entra no resumo', async () => {
     const encerrada = { ...turma(9, [7], 3), nome: 'Turma antiga', ativa: false }
     abrir({ corpo: PROFESSORA }, [encerrada, ...TURMAS])
 

@@ -1,15 +1,13 @@
-/* Etiquetas de situação do protótipo: pílula larga, texto centralizado. */
+/* Etiqueta de situação. */
 .badge {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 4px;
-  min-width: 96px;
-  padding: 5px 14px;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-display);
-  font-size: 12.5px;
-  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  line-height: 1.5;
   white-space: nowrap;
 }
 
@@ -29,11 +27,11 @@
 }
 
 .primary {
-  background: var(--color-veil);
+  background: var(--color-primary-soft);
   color: var(--color-primary-text);
 }
 
 .warning {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
 }

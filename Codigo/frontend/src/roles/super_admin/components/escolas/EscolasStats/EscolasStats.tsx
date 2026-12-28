@@ -12,7 +12,7 @@ export function EscolasStats({ escolas }: EscolasStatsProps) {
 
   return (
     <StatCards rotulo="Resumo das escolas">
-      <StatCard label="Total de escolas" value={total} descricao="Cadastradas na plataforma" destaque />
+      <StatCard label="Total de escolas" value={total} descricao="Cadastradas na plataforma" />
       <StatCard label="Escolas ativas" value={ativas} descricao="Funcionando normalmente" />
       <StatCard
         label="Assinaturas suspensas"
