@@ -1,4 +1,6 @@
 .switch {
+  /* Relative: segura o input invisível. Sem isso, o foco nele rola o diálogo inteiro. */
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;

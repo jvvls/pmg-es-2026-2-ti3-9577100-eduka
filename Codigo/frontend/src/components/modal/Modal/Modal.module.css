@@ -99,6 +99,8 @@
   flex-direction: column;
   gap: 20px;
   padding: 20px;
+  /* Relative: o que é absoluto aqui dentro rola com o corpo, e não com o diálogo. */
+  position: relative;
   overflow-y: auto;
 }
 

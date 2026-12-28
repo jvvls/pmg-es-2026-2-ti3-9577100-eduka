@@ -1,5 +1,7 @@
 /* Invólucro do elemento com dica: não muda o layout de quem está dentro. */
 .alvo {
+  /* Relative: segura o texto só para leitor de tela (.oculta) junto do elemento. */
+  position: relative;
   display: inline-flex;
   max-width: 100%;
   min-width: 0;
