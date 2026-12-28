@@ -48,11 +48,19 @@ public interface EscolaRepository extends JpaRepository<Escola, UUID> {
      * transacao: dois cadastros ao mesmo tempo nao passam juntos do limite
      * (ver {@code LimiteUsuariosService}). Vazio sem limite ou sem escola.
      * Exige a transacao de quem chama: sozinho, o repositorio abriria uma
-     * so de leitura, onde o Postgres recusa o {@code FOR UPDATE}, e a trava
-     * acabaria junto com ela.
+     * so de leitura, onde o Postgres recusa a trava, e ela acabaria junto com
+     * a transacao.
+     *
+     * <p>
+     * {@code FOR NO KEY UPDATE}, nao {@code FOR UPDATE}: quem chama ja
+     * inseriu a pessoa, e a FK dela segura a linha da escola com {@code FOR
+     * KEY SHARE}. O {@code FOR UPDATE} conflita com essa trava, entao dois
+     * cadastros juntos esperariam um pelo outro (deadlock 40P01). Esta so
+     * conflita com outra igual: os cadastros passam pela contagem um por vez.
+     * </p>
      */
     @Transactional(propagation = Propagation.MANDATORY)
-    @Query(value = "SELECT LIMITE_USUARIOS FROM ESCOLA WHERE ID_ESCOLA = :id FOR UPDATE", nativeQuery = true)
+    @Query(value = "SELECT LIMITE_USUARIOS FROM ESCOLA WHERE ID_ESCOLA = :id FOR NO KEY UPDATE", nativeQuery = true)
     Optional<Integer> travarLimiteUsuarios(@Param("id") UUID id);
 
     interface Situacao {
