@@ -1,16 +1,18 @@
-/* Linha de números do uso, abaixo do nome da escola. */
+/* Os quatro números do uso, em 2x2 dentro da célula. */
 .uso {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin: 6px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 2px 16px;
+  margin: 0;
+  font-size: var(--texto-sm);
 }
 
 .item {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 5px;
-  font-size: 13px;
+  gap: 0 4px;
+  white-space: nowrap;
 }
 
 .item dt {
@@ -19,11 +21,27 @@
 
 .item dd {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .parada {
   color: var(--color-danger);
+}
+
+/* Coluna estreita: um número por linha; no celular a célula ocupa a linha toda. */
+@media (max-width: 1180px) {
+  .uso {
+    grid-template-columns: max-content;
+  }
+}
+
+@media (max-width: 640px) {
+  .uso {
+    grid-template-columns: repeat(2, minmax(0, max-content));
+  }
+
+  .item {
+    white-space: normal;
+  }
 }

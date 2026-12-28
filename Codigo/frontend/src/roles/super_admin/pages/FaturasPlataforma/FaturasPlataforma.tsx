@@ -2,6 +2,9 @@ import { useCallback, useMemo, useState } from 'react'
 import { ModalComprovante } from '../../../../components/financeiro/Comprovante/ModalComprovante'
 import { ConfirmarExclusao } from '../../../../components/modal/ConfirmarExclusao/ConfirmarExclusao'
 import { EstadoDashboard } from '../../../../components/layout/Dashboard/Dashboard'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
+import { Button } from '../../../../components/ui/Button/Button'
+import { Opcoes } from '../../../../components/ui/Filtros/Filtros'
 import { StatCard, StatCards } from '../../../../components/ui/StatCard/StatCard'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
 import { ApiError } from '../../../../services/api'
@@ -19,7 +22,6 @@ import { FormLancarFatura } from '../../components/faturas/FormLancarFatura/Form
 import { nomeDoMes } from '../../components/faturas/FormLancarFatura/regrasFatura'
 import { TabelaFaturasPlataforma } from '../../components/faturas/TabelaFaturasPlataforma/TabelaFaturasPlataforma'
 import { SuperAdminLayout } from '../../layouts/SuperAdminLayout'
-import estilosPainel from '../PainelEscolas/PainelEscolas.module.css'
 import styles from './FaturasPlataforma.module.css'
 
 const SEM_FATURAS: FaturaPlataforma[] = []
@@ -97,42 +99,32 @@ export function FaturasPlataforma() {
       titulo="Faturas da plataforma"
       subtitulo="O que cada escola paga ao Eduka. A escola paga pelo próprio painel, por PIX ou boleto."
     >
-      {sucesso && (
-        <p role="status" className={estilosPainel.sucesso}>
-          {sucesso}
-        </p>
-      )}
+      {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
       <EstadoDashboard carregando={carregando} erro={erro} onTentarDeNovo={recarregar} />
       {!carregando && !erro && (
+        <>
+          <StatCards rotulo="Resumo das faturas">
+            <StatCard
+              label={`Recebido em ${nomeDoMes(hojeIso())}`}
+              value={formatarMoeda(resumo.recebido)}
+              descricao={`${resumo.pagas} ${plural(resumo.pagas, 'fatura paga', 'faturas pagas')}`}
+            />
+            <StatCard
+              label="Em atraso"
+              value={formatarMoeda(resumo.emAtraso)}
+              descricao={`${resumo.escolasEmAtraso} ${plural(resumo.escolasEmAtraso, 'escola', 'escolas')}`}
+              alerta={resumo.emAtraso > 0}
+            />
+          </StatCards>
+
         <div className={styles.grade}>
           <div className={styles.principal}>
-            <div className={styles.filtros} role="group" aria-label="Filtrar por situação">
-              {FILTROS.map(({ filtro: f, rotulo }) => (
-                <button
-                  key={f}
-                  type="button"
-                  aria-pressed={filtro === f}
-                  className={`${styles.pilula} ${filtro === f ? styles.pilulaAtiva : ''}`}
-                  onClick={() => setFiltro(f)}
-                >
-                  {rotulo} ({contagem(f)})
-                </button>
-              ))}
-            </div>
-
-            <StatCards rotulo="Resumo das faturas">
-              <StatCard
-                label={`Recebido em ${nomeDoMes(hojeIso())}`}
-                value={formatarMoeda(resumo.recebido)}
-                descricao={`${resumo.pagas} ${plural(resumo.pagas, 'fatura paga', 'faturas pagas')}`}
-              />
-              <StatCard
-                label="Em atraso"
-                value={formatarMoeda(resumo.emAtraso)}
-                descricao={`${resumo.escolasEmAtraso} ${plural(resumo.escolasEmAtraso, 'escola', 'escolas')}`}
-                alerta={resumo.emAtraso > 0}
-              />
-            </StatCards>
+            <Opcoes
+              rotulo="Filtrar por situação"
+              opcoes={FILTROS.map(({ filtro: f, rotulo }) => ({ valor: f, rotulo: `${rotulo} (${contagem(f)})` }))}
+              valor={filtro}
+              onChange={setFiltro}
+            />
 
             <TabelaFaturasPlataforma
               faturas={visiveis}
@@ -153,9 +145,8 @@ export function FaturasPlataforma() {
               recarregar()
             }}
           >
-            <button
-              type="button"
-              className={styles.cancelar}
+            <Button
+              variant="dangerOutline"
               disabled={!selecionada}
               onClick={() => {
                 setSucesso(null)
@@ -163,9 +154,10 @@ export function FaturasPlataforma() {
               }}
             >
               Cancelar fatura selecionada
-            </button>
+            </Button>
           </FormLancarFatura>
         </div>
+        </>
       )}
 
       {cancelando && (

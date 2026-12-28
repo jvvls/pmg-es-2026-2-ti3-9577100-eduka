@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -220,7 +220,7 @@ describe('EditarEscola', () => {
 
     const alerta = await screen.findByRole('alert')
     expect(alerta).toHaveTextContent('Escola não encontrada.')
-    await userEvent.click(within(alerta).getByRole('button', { name: 'Tentar novamente' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
 
     expect(await screen.findByDisplayValue('Colégio Ipê Amarelo')).toBeInTheDocument()
   })

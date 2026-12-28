@@ -1,9 +1,16 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useNavigate, useParams } from 'react-router'
 import { Button } from '../../../../components/ui/Button/Button'
 import { Campo } from '../../../../components/formulario/Campo/Campo'
 import { CampoData } from '../../../../components/formulario/CampoData/CampoData'
-import { Icon } from '../../../../components/ui/Icon/Icon'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { LinkVoltar } from '../../../../components/ui/LinkVoltar/LinkVoltar'
+import {
+  AcoesFormulario,
+  SecaoFormulario,
+} from '../../../../components/formulario/Formulario/Formulario'
+import estilosFormulario from '../../../../components/formulario/Formulario/Formulario.module.css'
 import { Select } from '../../../../components/formulario/Select/Select'
 import { Switch } from '../../../../components/ui/Switch/Switch'
 import { paths } from '../../../../routes/paths'
@@ -81,23 +88,16 @@ export function EditarEscola() {
       titulo="Editar escola"
       subtitulo={escola?.nome}
       voltar={
-        <Link to={paths.superAdmin.escolas} className={styles.voltar}>
-          <Icon name="arrowLeft" size={16} />
-          Voltar para o painel de escolas
-        </Link>
+        <LinkVoltar to={paths.superAdmin.escolas}>Voltar para o painel de escolas</LinkVoltar>
       }
     >
-
       {erro && (
-        <div className={styles.alerta} role="alert">
-          <span>{erro}</span>
-          <Button size="sm" onClick={tentarNovamente}>
-            Tentar novamente
-          </Button>
-        </div>
+        <Estado tipo="erro" onTentarDeNovo={tentarNovamente}>
+          {erro}
+        </Estado>
       )}
 
-      {!erro && !escola && <p className={styles.carregando} role="status">Carregando escola…</p>}
+      {!erro && !escola && <Estado tipo="carregando">Carregando escola…</Estado>}
 
       {escola && (
         <FormularioEdicao
@@ -263,9 +263,8 @@ function FormularioEdicao({ escola, onCancelar, onSalva }: FormularioEdicaoProps
   }
 
   return (
-    <form ref={formRef} className={styles.form} noValidate onSubmit={handleSubmit}>
-      <Cartao titulo="Dados básicos" className={styles.dados}>
-        <div className={styles.grid}>
+    <form ref={formRef} className={estilosFormulario.formulario} noValidate onSubmit={handleSubmit}>
+      <SecaoFormulario titulo="Dados básicos">
           <Campo label="Razão social" erro={erros.nome} obrigatorio>
             {(props) => (
               <input
@@ -317,12 +316,9 @@ function FormularioEdicao({ escola, onCancelar, onSalva }: FormularioEdicaoProps
             )}
           </Campo>
           <CamposEndereco valores={campos} erros={erros} onAlterar={alterar} />
-        </div>
-      </Cartao>
+      </SecaoFormulario>
 
-      <div className={styles.lateral}>
-        <Cartao titulo="Assinatura">
-          <div className={styles.grid}>
+        <SecaoFormulario titulo="Assinatura">
             <Campo label="Plano contratado" erro={erros.plano} obrigatorio>
               {(props) => (
                 <Select<PlanoEscola | ''>
@@ -363,11 +359,9 @@ function FormularioEdicao({ escola, onCancelar, onSalva }: FormularioEdicaoProps
                 />
               )}
             </Campo>
-          </div>
-        </Cartao>
+        </SecaoFormulario>
 
-        <Cartao titulo="Configurações de acesso">
-          <div className={styles.acesso}>
+        <SecaoFormulario titulo="Configurações de acesso">
             <Campo label="Limite de usuários" erro={erros.limiteUsuarios}>
               {(props) => (
                 <input
@@ -384,7 +378,7 @@ function FormularioEdicao({ escola, onCancelar, onSalva }: FormularioEdicaoProps
             </Campo>
             <fieldset className={styles.modulos}>
               <legend className={styles.label}>Módulos habilitados</legend>
-              <div className={styles.modulosGrid}>
+              <div className={styles.modulosLista}>
                 {MODULOS_ESCOLA.map((modulo) => {
                   // Sem funcionalidade ainda: não se marca nem aparece marcado.
                   const emBreve = MODULOS_EM_BREVE.includes(modulo)
@@ -398,9 +392,6 @@ function FormularioEdicao({ escola, onCancelar, onSalva }: FormularioEdicaoProps
                         disabled={emBreve}
                         onChange={(e) => alternarModulo(modulo, e.target.checked)}
                       />
-                      <span className={styles.caixa} aria-hidden="true">
-                        <Icon name="check" size={12} strokeWidth={3} />
-                      </span>
                       {ROTULOS_MODULO[modulo]}
                       {emBreve && <span className={styles.emBreve}>Em breve</span>}
                     </label>
@@ -408,37 +399,21 @@ function FormularioEdicao({ escola, onCancelar, onSalva }: FormularioEdicaoProps
                 })}
               </div>
             </fieldset>
-          </div>
-        </Cartao>
-      </div>
+        </SecaoFormulario>
 
-      <div className={styles.acoes}>
-        {erroEnvio && (
-          <p className={styles.alertaEnvio} role="alert">
-            {erroEnvio}
-          </p>
-        )}
-        <div className={styles.botoes}>
-          <Button disabled={salvando} onClick={onCancelar}>
-            Cancelar
-          </Button>
-          <Button type="submit" variant="accent" disabled={salvando}>
-            {salvando ? 'Salvando…' : 'Salvar alterações'}
-          </Button>
-        </div>
-      </div>
+      {erroEnvio && (
+        <Aviso tom="erro" className={styles.erroEnvio}>
+          {erroEnvio}
+        </Aviso>
+      )}
+      <AcoesFormulario>
+        <Button disabled={salvando} onClick={onCancelar}>
+          Cancelar
+        </Button>
+        <Button type="submit" variant="accent" disabled={salvando}>
+          {salvando ? 'Salvando…' : 'Salvar alterações'}
+        </Button>
+      </AcoesFormulario>
     </form>
-  )
-}
-
-function Cartao({ titulo, className, children }: { titulo: string; className?: string; children: ReactNode }) {
-  const tituloId = useId()
-  return (
-    <section className={[styles.card, className].filter(Boolean).join(' ')} aria-labelledby={tituloId}>
-      <h2 id={tituloId} className={styles.cardTitle}>
-        {titulo}
-      </h2>
-      {children}
-    </section>
   )
 }

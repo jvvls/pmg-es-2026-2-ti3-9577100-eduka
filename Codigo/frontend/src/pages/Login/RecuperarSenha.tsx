@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Icon } from '../../components/ui/Icon/Icon'
+import campo from '../../components/formulario/Campo/Campo.module.css'
+import { Aviso } from '../../components/ui/Aviso/Aviso'
+import { Button } from '../../components/ui/Button/Button'
 import { ApiError } from '../../services/api'
 import { redefinirSenha, solicitarRecuperacaoSenha } from '../../services/acesso/authService'
 import styles from './Login.module.css'
@@ -136,16 +138,11 @@ export function RecuperarSenha({ loginInicial, onConcluido, onVoltar }: Recupera
 
   const mensagens = (
     <>
-      {erro && (
-        <div className={styles.erro} role="alert">
-          <Icon name="alert" size={18} />
-          <span>{erro}</span>
-        </div>
-      )}
+      {erro && <Aviso tom="erro">{erro}</Aviso>}
       {aviso && (
-        <div className={styles.aviso} role="status">
+        <Aviso tom="info" role="status">
           {aviso}
-        </div>
+        </Aviso>
       )}
     </>
   )
@@ -158,34 +155,31 @@ export function RecuperarSenha({ loginInicial, onConcluido, onVoltar }: Recupera
           Informe seu login. Enviaremos um código para o e-mail do seu cadastro.
         </p>
 
-        <div className={styles.campo}>
-          <label htmlFor="recuperar-login" className={styles.label}>
+        <div className={campo.field}>
+          <label htmlFor="recuperar-login" className={campo.label}>
             E-mail ou matrícula
           </label>
-          <div className={styles.inputComIcone}>
-            <Icon name="mail" size={18} className={styles.iconeCampo} />
-            <input
-              id="recuperar-login"
-              type="text"
-              inputMode="email"
-              className={styles.input}
-              placeholder="usuario@escola.com.br ou matrícula"
-              value={login}
-              onChange={(e) => setLogin(e.target.value)}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              disabled={carregando}
-              autoFocus
-            />
-          </div>
+          <input
+            id="recuperar-login"
+            type="text"
+            inputMode="email"
+            className={campo.control}
+            placeholder="usuario@escola.com.br ou matrícula"
+            value={login}
+            onChange={(e) => setLogin(e.target.value)}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            disabled={carregando}
+            autoFocus
+          />
         </div>
 
-        <button type="submit" className={styles.botaoEntrar} disabled={carregando}>
+        <Button type="submit" variant="primary" className={styles.enviar} disabled={carregando}>
           {carregando ? 'Enviando…' : 'Enviar código'}
-        </button>
+        </Button>
 
-        <button type="button" className={styles.linkSenha} onClick={onVoltar} disabled={carregando}>
+        <button type="button" className={styles.link} onClick={onVoltar} disabled={carregando}>
           Voltar para o login
         </button>
 
@@ -206,84 +200,74 @@ export function RecuperarSenha({ loginInicial, onConcluido, onVoltar }: Recupera
           : 'O código expirou: peça um novo.'}
       </p>
 
-      <div className={styles.campo}>
-        <label htmlFor="recuperar-codigo" className={styles.label}>
+      <div className={campo.field}>
+        <label htmlFor="recuperar-codigo" className={campo.label}>
           Código de verificação
         </label>
-        <div className={styles.inputComIcone}>
-          <Icon name="shield" size={18} className={styles.iconeCampo} />
-          <input
-            id="recuperar-codigo"
-            type="text"
-            inputMode="numeric"
-            className={styles.input}
-            placeholder="000000"
-            value={codigo}
-            onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, TAMANHO_CODIGO))}
-            autoComplete="one-time-code"
-            maxLength={TAMANHO_CODIGO}
-            disabled={carregando}
-            autoFocus
-          />
-        </div>
+        <input
+          id="recuperar-codigo"
+          type="text"
+          inputMode="numeric"
+          className={campo.control}
+          placeholder="000000"
+          value={codigo}
+          onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, TAMANHO_CODIGO))}
+          autoComplete="one-time-code"
+          maxLength={TAMANHO_CODIGO}
+          disabled={carregando}
+          autoFocus
+        />
       </div>
 
-      <div className={styles.campo}>
-        <label htmlFor="recuperar-nova-senha" className={styles.label}>
+      <div className={campo.field}>
+        <label htmlFor="recuperar-nova-senha" className={campo.label}>
           Nova senha
         </label>
         <div className={styles.linhaSenha}>
-          <div className={styles.inputComIcone}>
-            <Icon name="lock" size={18} className={styles.iconeCampo} />
-            <input
-              id="recuperar-nova-senha"
-              type={tipoSenha}
-              className={styles.input}
-              placeholder={`Ao menos ${SENHA_TAMANHO_MINIMO} caracteres`}
-              value={novaSenha}
-              onChange={(e) => setNovaSenha(e.target.value)}
-              autoComplete="new-password"
-              disabled={carregando}
-            />
-          </div>
-          <button
-            type="button"
-            className={styles.botaoMostrar}
-            onClick={() => setMostrarSenha((atual) => !atual)}
-            aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
-          >
-            <Icon name={mostrarSenha ? 'eyeOff' : 'eye'} size={18} />
-            {mostrarSenha ? 'Ocultar' : 'Mostrar'}
-          </button>
-        </div>
-      </div>
-
-      <div className={styles.campo}>
-        <label htmlFor="recuperar-confirmacao" className={styles.label}>
-          Confirme a nova senha
-        </label>
-        <div className={styles.inputComIcone}>
-          <Icon name="lock" size={18} className={styles.iconeCampo} />
           <input
-            id="recuperar-confirmacao"
+            id="recuperar-nova-senha"
             type={tipoSenha}
-            className={styles.input}
-            placeholder="Repita a nova senha"
-            value={confirmacao}
-            onChange={(e) => setConfirmacao(e.target.value)}
+            className={campo.control}
+            placeholder={`Ao menos ${SENHA_TAMANHO_MINIMO} caracteres`}
+            value={novaSenha}
+            onChange={(e) => setNovaSenha(e.target.value)}
             autoComplete="new-password"
             disabled={carregando}
           />
+          <Button
+            className={styles.mostrar}
+            icon={mostrarSenha ? 'eyeOff' : 'eye'}
+            onClick={() => setMostrarSenha((atual) => !atual)}
+            aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+          >
+            {mostrarSenha ? 'Ocultar' : 'Mostrar'}
+          </Button>
         </div>
       </div>
 
-      <button type="submit" className={styles.botaoEntrar} disabled={carregando}>
+      <div className={campo.field}>
+        <label htmlFor="recuperar-confirmacao" className={campo.label}>
+          Confirme a nova senha
+        </label>
+        <input
+          id="recuperar-confirmacao"
+          type={tipoSenha}
+          className={campo.control}
+          placeholder="Repita a nova senha"
+          value={confirmacao}
+          onChange={(e) => setConfirmacao(e.target.value)}
+          autoComplete="new-password"
+          disabled={carregando}
+        />
+      </div>
+
+      <Button type="submit" variant="primary" className={styles.enviar} disabled={carregando}>
         {carregando ? 'Salvando…' : 'Salvar nova senha'}
-      </button>
+      </Button>
 
       <button
         type="button"
-        className={styles.linkSenha}
+        className={styles.link}
         onClick={reenviar}
         disabled={carregando || segundosParaReenvio > 0}
       >
@@ -292,7 +276,7 @@ export function RecuperarSenha({ loginInicial, onConcluido, onVoltar }: Recupera
           : 'Reenviar código'}
       </button>
 
-      <button type="button" className={styles.linkSenha} onClick={onVoltar} disabled={carregando}>
+      <button type="button" className={styles.link} onClick={onVoltar} disabled={carregando}>
         Voltar para o login
       </button>
 

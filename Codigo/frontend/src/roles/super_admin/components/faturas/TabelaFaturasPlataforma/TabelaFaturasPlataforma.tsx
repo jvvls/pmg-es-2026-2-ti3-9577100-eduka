@@ -1,11 +1,14 @@
 import { Badge } from '../../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../../components/ui/Button/Button'
+import { Estado } from '../../../../../components/ui/Estado/Estado'
 import { Paginacao } from '../../../../../components/ui/Paginacao/Paginacao'
-import estilos from '../../../../../components/financeiro/TabelaFaturas/TabelaFaturas.module.css'
+import { Moldura, Tabela } from '../../../../../components/ui/Tabela/Tabela'
+import t from '../../../../../components/ui/Tabela/Tabela.module.css'
 import { usePaginacao } from '../../../../../hooks/usePaginacao'
 import type { FaturaPlataforma, StatusFatura } from '../../../../../types/escola/faturaPlataforma'
 import { formatarMoeda } from '../../../../../utils/formatters'
 import { formatarData } from '../../../../../utils/formatacao'
+import styles from './TabelaFaturasPlataforma.module.css'
 
 const SITUACAO: Record<StatusFatura, { rotulo: string; tom: 'success' | 'danger' | 'neutral' | 'warning' }> = {
   PENDENTE: { rotulo: 'A pagar', tom: 'warning' },
@@ -40,30 +43,29 @@ export function TabelaFaturasPlataforma({
   const { paginacao, topo } = usePaginacao<FaturaPlataforma, HTMLElement>(faturas, { reiniciarCom })
   return (
     <>
-      <section ref={topo} className={estilos.cartao} aria-label="Faturas da plataforma">
+      <Moldura ref={topo} aria-label="Faturas da plataforma">
         {faturas.length === 0 ? (
-          <p className={estilos.vazio}>Nenhuma fatura nesta situação.</p>
+          <Estado tipo="vazio">Nenhuma fatura nesta situação.</Estado>
         ) : (
-          <div className={estilos.rolagem}>
-            <table className={estilos.tabela}>
-              <thead>
-                <tr>
-                  <th scope="col">
-                    <span className={estilos.somenteLeitor}>Selecionar</span>
-                  </th>
-                  <th scope="col">Escola</th>
-                  <th scope="col">Vence</th>
-                  <th scope="col">Valor</th>
-                  <th scope="col">Situação</th>
-                  <th scope="col">
-                    <span className={estilos.somenteLeitor}>Ações</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {paginacao.itensDaPagina.map((f) => (
-                  <tr key={f.id} className={estilos.comSelecao}>
-                    <td className={estilos.colSelecao}>
+          <Tabela larguraMinima={600}>
+            <thead>
+              <tr>
+                <th scope="col">Escola</th>
+                <th scope="col">Vence</th>
+                <th scope="col" className={t.numero}>
+                  Valor
+                </th>
+                <th scope="col">Situação</th>
+                <th scope="col" className={t.acoes}>
+                  <span className={t.somenteLeitor}>Ações</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {paginacao.itensDaPagina.map((f) => (
+                <tr key={f.id}>
+                  <td className={t.principal}>
+                    <div className={styles.selecao}>
                       <input
                         type="radio"
                         name="fatura-selecionada"
@@ -72,34 +74,34 @@ export function TabelaFaturasPlataforma({
                         checked={selecionadaId === f.id}
                         onChange={() => onSelecionar(f.id)}
                       />
-                    </td>
-                    <td className={estilos.colPrincipal}>
-                      <span className={estilos.descricao}>{f.escolaNome}</span>
-                      <span className={estilos.secundario}>{referencia(f)}</span>
-                    </td>
-                    <td className={estilos.nowrap} data-rotulo="Vence">
-                      {formatarData(f.dataVencimento)}
-                    </td>
-                    <td className={estilos.nowrap} data-rotulo="Valor">
-                      <strong>{formatarMoeda(f.pagamento?.valorPago ?? f.valor)}</strong>
-                    </td>
-                    <td data-rotulo="Situação">
-                      <Badge tone={SITUACAO[f.status].tom}>{SITUACAO[f.status].rotulo}</Badge>
-                    </td>
-                    <td className={estilos.acao}>
-                      {f.acoes.includes('VER_COMPROVANTE') && (
-                        <Button size="sm" variant="outline" icon="eye" onClick={() => onVerComprovante(f)}>
-                          Comprovante
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      <div>
+                        {f.escolaNome}
+                        <span className={t.subtexto}>{referencia(f)}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td className={t.semQuebra} data-rotulo="Vence">
+                    {formatarData(f.dataVencimento)}
+                  </td>
+                  <td className={t.numero} data-rotulo="Valor">
+                    {formatarMoeda(f.pagamento?.valorPago ?? f.valor)}
+                  </td>
+                  <td data-rotulo="Situação">
+                    <Badge tone={SITUACAO[f.status].tom}>{SITUACAO[f.status].rotulo}</Badge>
+                  </td>
+                  <td className={t.acoes}>
+                    {f.acoes.includes('VER_COMPROVANTE') && (
+                      <Button size="sm" variant="outline" icon="eye" onClick={() => onVerComprovante(f)}>
+                        Comprovante
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Tabela>
         )}
-      </section>
+      </Moldura>
       <Paginacao paginacao={paginacao} rotulo="Páginas das faturas" />
     </>
   )

@@ -1,8 +1,13 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Badge } from '../../../../components/ui/Badge/Badge'
 import { Button } from '../../../../components/ui/Button/Button'
 import { Dica } from '../../../../components/ui/Dica/Dica'
-import { Icon } from '../../../../components/ui/Icon/Icon'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
+import { Estado } from '../../../../components/ui/Estado/Estado'
+import { BarraFiltros, CampoBusca } from '../../../../components/ui/Filtros/Filtros'
+import f from '../../../../components/ui/Filtros/Filtros.module.css'
+import { Moldura, Tabela } from '../../../../components/ui/Tabela/Tabela'
+import t from '../../../../components/ui/Tabela/Tabela.module.css'
 import { Paginacao } from '../../../../components/ui/Paginacao/Paginacao'
 import { Select, type OpcaoSelect } from '../../../../components/formulario/Select/Select'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
@@ -25,7 +30,6 @@ import {
 import type { Escola } from '../../../../types/escola/escola'
 import { plural } from '../../../../utils/formatters'
 import { SuperAdminLayout } from '../../layouts/SuperAdminLayout'
-import styles from './Usuarios.module.css'
 
 const SEM_ESCOLAS: Escola[] = []
 
@@ -164,48 +168,36 @@ export function Usuarios() {
           : 'Os logins de todas as escolas. Você gere o acesso do gestor de cada escola; os demais são geridos pela escola.'
       }
     >
-      {sucesso && (
-        <p role="status" className={styles.sucesso}>
-          {sucesso}
-        </p>
-      )}
-      {erroAcao && (
-        <p role="alert" className={styles.alerta}>
-          {erroAcao}
-        </p>
-      )}
+      {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
+      {erroAcao && <Aviso tom="erro">{erroAcao}</Aviso>}
 
-      <section className={styles.filtros} aria-label="Filtros dos usuários">
-        <label className={styles.busca}>
-          <Icon name="search" size={17} />
-          <input
-            type="search"
-            placeholder="Buscar pelo login (e-mail)"
-            aria-label="Buscar pelo login (e-mail)"
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-          />
-        </label>
+      <BarraFiltros aria-label="Filtros dos usuários">
+        <CampoBusca
+          rotulo="Buscar pelo login (e-mail)"
+          placeholder="Buscar pelo login (e-mail)"
+          valor={texto}
+          onChange={setTexto}
+        />
         <Select<string>
           aria-label="Filtrar por escola"
           opcoes={opcoesEscola}
           valor={filtros.escolaId}
           onChange={(escolaId) => filtrar({ escolaId })}
-          className={`${styles.filtro} ${filtros.escolaId ? styles.filtroAtivo : ''}`}
+          className={`${f.controle} ${filtros.escolaId ? f.controleAtivo : ''}`}
         />
         <Select<PerfilUsuario | ''>
           aria-label="Filtrar por perfil"
           opcoes={OPCOES_PERFIL}
           valor={filtros.perfil}
           onChange={(perfil) => filtrar({ perfil })}
-          className={`${styles.filtro} ${filtros.perfil ? styles.filtroAtivo : ''}`}
+          className={`${f.controle} ${filtros.perfil ? f.controleAtivo : ''}`}
         />
         <Select<FiltrosUsuariosPlataforma['ativo']>
           aria-label="Filtrar por situação"
           opcoes={OPCOES_SITUACAO}
           valor={filtros.ativo}
           onChange={(ativo) => filtrar({ ativo })}
-          className={`${styles.filtro} ${filtros.ativo ? styles.filtroAtivo : ''}`}
+          className={`${f.controle} ${filtros.ativo ? f.controleAtivo : ''}`}
         />
         {filtrando && (
           <Button
@@ -218,91 +210,84 @@ export function Usuarios() {
             Limpar filtros
           </Button>
         )}
-      </section>
+      </BarraFiltros>
 
-      <section ref={topo} className={styles.card} aria-label="Usuários" aria-busy={carregando || atualizando}>
+      <Moldura ref={topo} aria-label="Usuários" aria-busy={carregando || atualizando}>
         {dados && dados.conteudo.length > 0 && (
-          <div className={styles.rolagem}>
-            <table className={styles.tabela}>
-              <caption className={styles.somenteLeitor}>Logins da plataforma, em ordem de login</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Login</th>
-                  <th scope="col">Escola</th>
-                  <th scope="col">Último acesso</th>
-                  <th scope="col">Situação</th>
-                  <th scope="col" className={styles.colAcoes}>
-                    Ações
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {dados.conteudo.map((usuario) => (
-                  <tr key={usuario.id}>
-                    <td data-rotulo="Login" className={styles.colPrincipal}>
-                      <span className={styles.quem}>
-                        <strong>{usuario.login}</strong>
-                        <span className={styles.secundario}>{ROTULOS_PERFIL_PLATAFORMA[usuario.perfil]}</span>
+          <Tabela legenda="Logins da plataforma, em ordem de login" larguraMinima={780}>
+            <thead>
+              <tr>
+                <th scope="col">Login</th>
+                <th scope="col">Escola</th>
+                <th scope="col">Último acesso</th>
+                <th scope="col">Situação</th>
+                <th scope="col" className={t.acoes}>
+                  Ações
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {dados.conteudo.map((usuario) => (
+                <tr key={usuario.id} className={usuario.ativo ? undefined : t.inativa}>
+                  <td className={t.principal}>
+                    <span>{usuario.login}</span>
+                    <span className={t.subtexto}>{ROTULOS_PERFIL_PLATAFORMA[usuario.perfil]}</span>
+                  </td>
+                  <td data-rotulo="Escola">{usuario.escolaNome ?? 'Plataforma'}</td>
+                  <td data-rotulo="Último acesso" className={t.semQuebra}>
+                    {usuario.ultimoAcessoEm ? dataEHora(usuario.ultimoAcessoEm) : 'Nunca entrou'}
+                  </td>
+                  <td data-rotulo="Situação">
+                    <Situacao usuario={usuario} />
+                  </td>
+                  <td className={t.acoes}>
+                    {usuario.gerenciavel ? (
+                      <>
+                        {usuario.ativo && usuario.aguardandoPrimeiroAcesso && (
+                          <Button
+                            size="sm"
+                            icon="mail"
+                            disabled={ocupadoId === usuario.id}
+                            onClick={() => reenviar(usuario)}
+                          >
+                            Reenviar acesso
+                          </Button>
+                        )}
+                        <Dica texto={usuario.ativo ? 'O login para de funcionar; o cadastro continua' : null}>
+                          <Button
+                            size="sm"
+                            icon={usuario.ativo ? 'pause' : 'check'}
+                            disabled={ocupadoId === usuario.id}
+                            onClick={() => alternar(usuario)}
+                          >
+                            {usuario.ativo ? 'Inativar' : 'Reativar'}
+                          </Button>
+                        </Dica>
+                      </>
+                    ) : (
+                      <span className={t.secundario}>
+                        {usuario.perfil === 'SUPER_ADMIN' ? '—' : 'Gerido pela escola'}
                       </span>
-                    </td>
-                    <td data-rotulo="Escola">{usuario.escolaNome ?? 'Plataforma'}</td>
-                    <td data-rotulo="Último acesso" className={styles.quando}>
-                      {usuario.ultimoAcessoEm ? dataEHora(usuario.ultimoAcessoEm) : 'Nunca entrou'}
-                    </td>
-                    <td data-rotulo="Situação">
-                      <Situacao usuario={usuario} />
-                    </td>
-                    <td className={styles.colAcoes}>
-                      {usuario.gerenciavel ? (
-                        <div className={styles.acoes}>
-                          {usuario.ativo && usuario.aguardandoPrimeiroAcesso && (
-                            <Button
-                              size="sm"
-                              icon="mail"
-                              disabled={ocupadoId === usuario.id}
-                              onClick={() => reenviar(usuario)}
-                            >
-                              Reenviar acesso
-                            </Button>
-                          )}
-                          <Dica texto={usuario.ativo ? 'O login para de funcionar; o cadastro continua' : null}>
-                            <Button
-                              size="sm"
-                              className={styles.alternar}
-                              icon={usuario.ativo ? 'pause' : 'check'}
-                              disabled={ocupadoId === usuario.id}
-                              onClick={() => alternar(usuario)}
-                            >
-                              {usuario.ativo ? 'Inativar' : 'Reativar'}
-                            </Button>
-                          </Dica>
-                        </div>
-                      ) : (
-                        <span className={styles.secundario}>
-                          {usuario.perfil === 'SUPER_ADMIN' ? '—' : 'Gerido pela escola'}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Tabela>
         )}
 
-        {carregando && <Mensagem papel="status">Carregando os usuários…</Mensagem>}
+        {carregando && <Estado tipo="carregando">Carregando os usuários…</Estado>}
         {erro && (
-          <Mensagem papel="alert">
-            <span>{erro}</span>
-            <Button size="sm" onClick={recarregar}>
-              Tentar novamente
-            </Button>
-          </Mensagem>
+          <Estado tipo="erro" onTentarDeNovo={recarregar}>
+            {erro}
+          </Estado>
         )}
         {!erro && dados && dados.conteudo.length === 0 && (
-          <Mensagem>{filtrando ? 'Nenhum login encontrado para os filtros.' : 'Nenhum login cadastrado ainda.'}</Mensagem>
+          <Estado tipo="vazio">
+            {filtrando ? 'Nenhum login encontrado para os filtros.' : 'Nenhum login cadastrado ainda.'}
+          </Estado>
         )}
-      </section>
+      </Moldura>
 
       {paginacao && !erro && <Paginacao paginacao={paginacao} rotulo="Páginas dos usuários" carregando={atualizando} />}
     </SuperAdminLayout>
@@ -316,13 +301,5 @@ function Situacao({ usuario }: { usuario: UsuarioPlataforma }) {
     <Badge tone="success" icon="check">
       Ativo
     </Badge>
-  )
-}
-
-function Mensagem({ children, papel }: { children: ReactNode; papel?: 'status' | 'alert' }) {
-  return (
-    <div className={styles.mensagem} role={papel}>
-      {children}
-    </div>
   )
 }

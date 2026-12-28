@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import logoEduka from '../../assets/eduka-logo.svg'
+import { TelaAcesso } from '../../components/acesso/TelaAcesso/TelaAcesso'
 import { Button } from '../../components/ui/Button/Button'
-import { Icon, type IconName } from '../../components/ui/Icon/Icon'
+import { Icon } from '../../components/ui/Icon/Icon'
 import { Modal, ModalAlerta } from '../../components/modal/Modal/Modal'
 import { formatarData } from '../../utils/formatacao'
 import { registrarAceitePrivacidade, type EstadoAvisoPrivacidade } from '../../routes/aceitePrivacidade'
@@ -12,13 +12,6 @@ import { limparSessao, obterToken, obterUsuarioLogado } from '../../services/ace
 import { aceitarAvisoPrivacidade, buscarAvisoPrivacidade } from '../../services/privacidade/privacidadeService'
 import type { AvisoPrivacidade as Aviso } from '../../types/privacidade/privacidade'
 import styles from './AvisoPrivacidade.module.css'
-import { BotaoAjudaFlutuante } from '../../components/ajuda/BotaoAjudaFlutuante/BotaoAjudaFlutuante'
-
-const ICONES: readonly string[] = ['user', 'users', 'lock', 'shield', 'info', 'mail', 'eye', 'card']
-
-function icone(nome: string): IconName {
-  return (ICONES.includes(nome) ? nome : 'info') as IconName
-}
 
 /**
  * Aviso de privacidade (IU29): aparece depois do login, antes do painel, no
@@ -92,19 +85,12 @@ export function AvisoPrivacidade() {
   }
 
   return (
-    <main className={styles.page}>
-      <img src={logoEduka} alt="Eduka" className={styles.logo} />
-      <section className={styles.card} aria-labelledby="titulo-aviso">
-        <span className={styles.icone} aria-hidden="true">
-          <Icon name="shield" size={28} />
-        </span>
-        <h1 id="titulo-aviso" className={styles.titulo}>
-          Aviso de privacidade
-        </h1>
-        <p className={styles.texto}>
-          Antes de continuar, veja como o Eduka e a sua escola cuidam dos seus dados pessoais.
-        </p>
-
+    <TelaAcesso
+      titulo="Aviso de privacidade"
+      texto="Antes de continuar, veja como o Eduka e a sua escola cuidam dos seus dados pessoais."
+      larga
+    >
+      <div className={styles.corpo}>
         {!aviso && !erro && <p role="status">Carregando o aviso…</p>}
         {erro && <ModalAlerta>{erro}</ModalAlerta>}
 
@@ -113,9 +99,6 @@ export function AvisoPrivacidade() {
             <ul className={styles.resumo}>
               {aviso.resumo.map((item) => (
                 <li key={item.titulo} className={styles.item}>
-                  <span className={styles.itemIcone} aria-hidden="true">
-                    <Icon name={icone(item.icone)} size={18} />
-                  </span>
                   <span>
                     <strong>{item.titulo}</strong>
                     <span className={styles.itemTexto}>{item.texto}</span>
@@ -153,7 +136,7 @@ export function AvisoPrivacidade() {
             Sair
           </Button>
         )}
-      </section>
+      </div>
 
       {lendo && aviso && (
         <Modal
@@ -179,7 +162,6 @@ export function AvisoPrivacidade() {
           </div>
         </Modal>
       )}
-      <BotaoAjudaFlutuante tela="Aviso de privacidade" />
-    </main>
+    </TelaAcesso>
   )
 }

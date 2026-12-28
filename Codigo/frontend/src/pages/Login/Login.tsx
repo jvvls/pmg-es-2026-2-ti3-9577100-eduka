@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import logoEduka from '../../assets/eduka-logo-branca.svg'
-import { Icon } from '../../components/ui/Icon/Icon'
+import { TelaAcesso } from '../../components/acesso/TelaAcesso/TelaAcesso'
+import campo from '../../components/formulario/Campo/Campo.module.css'
+import { Aviso } from '../../components/ui/Aviso/Aviso'
+import { Button } from '../../components/ui/Button/Button'
 import { VerificacaoCodigo } from '../../components/acesso/VerificacaoCodigo/VerificacaoCodigo'
 import { rotaInicialPorPerfil } from '../../routes/paths'
 import {
@@ -22,7 +24,6 @@ import {
 import { MODULOS_ESCOLA, ROTULOS_MODULO, type ModuloEscola } from '../../types/escola/escola'
 import styles from './Login.module.css'
 import { RecuperarSenha } from './RecuperarSenha'
-import { BotaoAjudaFlutuante } from '../../components/ajuda/BotaoAjudaFlutuante/BotaoAjudaFlutuante'
 
 // Mesmo mínimo do backend (UsuarioService.validarSenha).
 const SENHA_TAMANHO_MINIMO = 8
@@ -187,198 +188,151 @@ export function Login() {
 
   const tipoSenha = mostrarSenha ? 'text' : 'password'
   const botaoMostrar = (
-    <button
-      type="button"
-      className={styles.botaoMostrar}
+    <Button
+      className={styles.mostrar}
+      icon={mostrarSenha ? 'eyeOff' : 'eye'}
       onClick={() => setMostrarSenha((atual) => !atual)}
       aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
     >
-      <Icon name={mostrarSenha ? 'eyeOff' : 'eye'} size={18} />
       {mostrarSenha ? 'Ocultar' : 'Mostrar'}
-    </button>
+    </Button>
   )
 
   return (
-    <div className={styles.viewport}>
-      <div className={styles.container}>
-        <section className={styles.heroCard}>
-          <img src={logoEduka} alt="eduka" className={styles.logo} width={175} height={46} />
+    <TelaAcesso
+      titulo="Portal de Acesso Acadêmico"
+      texto="Matrículas, aulas e pagamentos da sua escola, de um jeito simples."
+      rodape="EDUKA Platform · Acesso seguro"
+      tela="Login"
+    >
+      {etapa === 'codigo' && verificacao ? (
+        <VerificacaoCodigo
+          verificacao={verificacao}
+          login={login}
+          onAutenticado={concluir}
+          onVoltar={voltarParaEntrar}
+        />
+      ) : etapa === 'recuperar' ? (
+        <RecuperarSenha
+          loginInicial={login}
+          onConcluido={senhaRedefinida}
+          onVoltar={voltarParaEntrar}
+        />
+      ) : etapa === 'entrar' ? (
+        <form className={styles.form} onSubmit={entrar} noValidate>
+          <h2 className={styles.formTitle}>Entrar</h2>
 
-          <div className={styles.heroContent}>
-            <h1 className={styles.heroTitle}>
-              Portal de Acesso
-              <br />
-              Acadêmico
-            </h1>
-            <p className={styles.heroText}>
-              Matrículas, aulas e pagamentos da sua escola, de um jeito simples.
-            </p>
+          <div className={campo.field}>
+            <label htmlFor="login-usuario" className={campo.label}>
+              E-mail ou matrícula
+            </label>
+            <input
+              id="login-usuario"
+              type="text"
+              inputMode="email"
+              className={campo.control}
+              placeholder="usuario@escola.com.br ou matrícula"
+              value={login}
+              onChange={(e) => setLogin(e.target.value)}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              disabled={carregando}
+              autoFocus
+            />
           </div>
 
-          <footer className={styles.heroSecurity}>
-            <Icon name="shield" size={18} />
-            <span>EDUKA Platform · Acesso seguro</span>
-          </footer>
-        </section>
-
-        <main className={styles.formCard}>
-          {etapa === 'codigo' && verificacao ? (
-            <VerificacaoCodigo
-              verificacao={verificacao}
-              login={login}
-              onAutenticado={concluir}
-              onVoltar={voltarParaEntrar}
-            />
-          ) : etapa === 'recuperar' ? (
-            <RecuperarSenha
-              loginInicial={login}
-              onConcluido={senhaRedefinida}
-              onVoltar={voltarParaEntrar}
-            />
-          ) : etapa === 'entrar' ? (
-            <form className={styles.form} onSubmit={entrar} noValidate>
-              <h2 className={styles.formTitle}>Entrar</h2>
-
-              <div className={styles.campo}>
-                <label htmlFor="login-usuario" className={styles.label}>
-                  E-mail ou matrícula
-                </label>
-                <div className={styles.inputComIcone}>
-                  <Icon name="mail" size={18} className={styles.iconeCampo} />
-                  <input
-                    id="login-usuario"
-                    type="text"
-                    inputMode="email"
-                    className={styles.input}
-                    placeholder="usuario@escola.com.br ou matrícula"
-                    value={login}
-                    onChange={(e) => setLogin(e.target.value)}
-                    autoComplete="username"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    disabled={carregando}
-                    autoFocus
-                  />
-                </div>
-              </div>
-
-              <div className={styles.campo}>
-                <label htmlFor="login-senha" className={styles.label}>
-                  Senha de acesso
-                </label>
-                <div className={styles.linhaSenha}>
-                  <div className={styles.inputComIcone}>
-                    <Icon name="lock" size={18} className={styles.iconeCampo} />
-                    <input
-                      id="login-senha"
-                      type={tipoSenha}
-                      className={styles.input}
-                      placeholder="Digite sua senha"
-                      value={senha}
-                      onChange={(e) => setSenha(e.target.value)}
-                      autoComplete="current-password"
-                      disabled={carregando}
-                    />
-                  </div>
-                  {botaoMostrar}
-                </div>
-              </div>
-
-              <button type="submit" className={styles.botaoEntrar} disabled={carregando}>
-                {carregando ? 'Entrando…' : 'Acessar instituição'}
-              </button>
-
-              <button type="button" className={styles.linkSenha} onClick={handleEsqueciSenha}>
-                Esqueceu sua senha?
-              </button>
-
-              {erro && (
-                <div className={styles.erro} role="alert">
-                  <Icon name="alert" size={18} />
-                  <span>{erro}</span>
-                </div>
-              )}
-
-              {aviso && (
-                <div className={styles.aviso} role="status">
-                  {aviso}
-                </div>
-              )}
-            </form>
-          ) : (
-            <form className={styles.form} onSubmit={salvarNovaSenha} noValidate>
-              <h2 className={styles.formTitle}>Crie sua senha</h2>
-              <p className={styles.formSubtitle}>
-                Este é o seu primeiro acesso. Troque a senha provisória por uma só sua para
-                continuar.
-              </p>
-
-              <div className={styles.campo}>
-                <label htmlFor="login-nova-senha" className={styles.label}>
-                  Nova senha
-                </label>
-                <div className={styles.linhaSenha}>
-                  <div className={styles.inputComIcone}>
-                    <Icon name="lock" size={18} className={styles.iconeCampo} />
-                    <input
-                      id="login-nova-senha"
-                      type={tipoSenha}
-                      className={styles.input}
-                      placeholder={`Ao menos ${SENHA_TAMANHO_MINIMO} caracteres`}
-                      value={novaSenha}
-                      onChange={(e) => setNovaSenha(e.target.value)}
-                      autoComplete="new-password"
-                      disabled={carregando}
-                      autoFocus
-                    />
-                  </div>
-                  {botaoMostrar}
-                </div>
-              </div>
-
-              <div className={styles.campo}>
-                <label htmlFor="login-confirmacao" className={styles.label}>
-                  Confirme a nova senha
-                </label>
-                <div className={styles.inputComIcone}>
-                  <Icon name="lock" size={18} className={styles.iconeCampo} />
-                  <input
-                    id="login-confirmacao"
-                    type={tipoSenha}
-                    className={styles.input}
-                    placeholder="Repita a nova senha"
-                    value={confirmacao}
-                    onChange={(e) => setConfirmacao(e.target.value)}
-                    autoComplete="new-password"
-                    disabled={carregando}
-                  />
-                </div>
-              </div>
-
-              <button type="submit" className={styles.botaoEntrar} disabled={carregando}>
-                {carregando ? 'Salvando…' : 'Salvar e entrar'}
-              </button>
-
-              <button
-                type="button"
-                className={styles.linkSenha}
-                onClick={voltarParaEntrar}
+          <div className={campo.field}>
+            <label htmlFor="login-senha" className={campo.label}>
+              Senha de acesso
+            </label>
+            <div className={styles.linhaSenha}>
+              <input
+                id="login-senha"
+                type={tipoSenha}
+                className={campo.control}
+                placeholder="Digite sua senha"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                autoComplete="current-password"
                 disabled={carregando}
-              >
-                Voltar para o login
-              </button>
+              />
+              {botaoMostrar}
+            </div>
+          </div>
 
-              {erro && (
-                <div className={styles.erro} role="alert">
-                  <Icon name="alert" size={18} />
-                  <span>{erro}</span>
-                </div>
-              )}
-            </form>
-          )}
-        </main>
-      </div>
-      <BotaoAjudaFlutuante tela="Login" />
-    </div>
+          <Button type="submit" variant="primary" className={styles.enviar} disabled={carregando}>
+            {carregando ? 'Entrando…' : 'Acessar instituição'}
+          </Button>
+
+          <button type="button" className={styles.link} onClick={handleEsqueciSenha}>
+            Esqueceu sua senha?
+          </button>
+
+          {erro && <Aviso tom="erro">{erro}</Aviso>}
+
+          {aviso && <Aviso tom="sucesso">{aviso}</Aviso>}
+        </form>
+      ) : (
+        <form className={styles.form} onSubmit={salvarNovaSenha} noValidate>
+          <h2 className={styles.formTitle}>Crie sua senha</h2>
+          <p className={styles.formSubtitle}>
+            Este é o seu primeiro acesso. Troque a senha provisória por uma só sua para
+            continuar.
+          </p>
+
+          <div className={campo.field}>
+            <label htmlFor="login-nova-senha" className={campo.label}>
+              Nova senha
+            </label>
+            <div className={styles.linhaSenha}>
+              <input
+                id="login-nova-senha"
+                type={tipoSenha}
+                className={campo.control}
+                placeholder={`Ao menos ${SENHA_TAMANHO_MINIMO} caracteres`}
+                value={novaSenha}
+                onChange={(e) => setNovaSenha(e.target.value)}
+                autoComplete="new-password"
+                disabled={carregando}
+                autoFocus
+              />
+              {botaoMostrar}
+            </div>
+          </div>
+
+          <div className={campo.field}>
+            <label htmlFor="login-confirmacao" className={campo.label}>
+              Confirme a nova senha
+            </label>
+            <input
+              id="login-confirmacao"
+              type={tipoSenha}
+              className={campo.control}
+              placeholder="Repita a nova senha"
+              value={confirmacao}
+              onChange={(e) => setConfirmacao(e.target.value)}
+              autoComplete="new-password"
+              disabled={carregando}
+            />
+          </div>
+
+          <Button type="submit" variant="primary" className={styles.enviar} disabled={carregando}>
+            {carregando ? 'Salvando…' : 'Salvar e entrar'}
+          </Button>
+
+          <button
+            type="button"
+            className={styles.link}
+            onClick={voltarParaEntrar}
+            disabled={carregando}
+          >
+            Voltar para o login
+          </button>
+
+          {erro && <Aviso tom="erro">{erro}</Aviso>}
+        </form>
+      )}
+    </TelaAcesso>
   )
 }

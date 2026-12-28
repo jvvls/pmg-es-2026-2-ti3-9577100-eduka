@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { Button } from '../../../../components/ui/Button/Button'
 import { ModalComprovante } from '../../../../components/financeiro/Comprovante/ModalComprovante'
 import { ConfirmarExclusao } from '../../../../components/modal/ConfirmarExclusao/ConfirmarExclusao'
 import { EstadoDashboard } from '../../../../components/layout/Dashboard/Dashboard'
-import { Icon } from '../../../../components/ui/Icon/Icon'
+import { Aviso } from '../../../../components/ui/Aviso/Aviso'
+import { LinkVoltar } from '../../../../components/ui/LinkVoltar/LinkVoltar'
 import { TabelaFaturas } from '../../../../components/financeiro/TabelaFaturas/TabelaFaturas'
 import { useCarregamento } from '../../../../hooks/useCarregamento'
 import { useListaPaginada, type PaginaDoBackend } from '../../../../hooks/usePaginacao'
@@ -21,8 +22,6 @@ import type { Escola } from '../../../../types/escola/escola'
 import type { FaturaPlataforma } from '../../../../types/escola/faturaPlataforma'
 import { ModalLancarFatura } from '../../components/faturas/ModalLancarFatura/ModalLancarFatura'
 import { SuperAdminLayout } from '../../layouts/SuperAdminLayout'
-import estilosEdicao from '../EditarEscola/EditarEscola.module.css'
-import estilosPainel from '../PainelEscolas/PainelEscolas.module.css'
 import { Dica } from '../../../../components/ui/Dica/Dica'
 
 function traduzirErroCancelar(erro: unknown): string {
@@ -73,10 +72,7 @@ export function Faturas() {
       titulo="Faturas da escola"
       subtitulo={nomeEscola || undefined}
       voltar={
-        <Link to={paths.superAdmin.escolas} className={estilosEdicao.voltar}>
-          <Icon name="arrowLeft" size={16} />
-          Voltar para o painel de escolas
-        </Link>
+        <LinkVoltar to={paths.superAdmin.escolas}>Voltar para o painel de escolas</LinkVoltar>
       }
       acao={
         <Dica texto={escola && !escola.ativo ? 'Escola suspensa não recebe fatura' : null}>
@@ -94,11 +90,7 @@ export function Faturas() {
         </Dica>
       }
     >
-      {sucesso && (
-        <p role="status" className={estilosPainel.sucesso}>
-          {sucesso}
-        </p>
-      )}
+      {sucesso && <Aviso tom="sucesso">{sucesso}</Aviso>}
       <EstadoDashboard carregando={carregando} erro={erro} onTentarDeNovo={recarregar} />
       {paginacao && !erro && (
         <TabelaFaturas
