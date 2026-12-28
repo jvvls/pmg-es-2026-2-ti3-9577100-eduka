@@ -12,8 +12,9 @@ public record DashboardEscolaResponse(
 
     /**
      * @param alunosAtivos   alunos com pelo menos uma matricula ATIVA
-     * @param alunosSemTurma alunos sem nenhuma matricula ATIVA (mesma conta
-     *                       do dashboard da secretaria)
+     * @param alunosSemTurma alunos ativos sem matricula ATIVA nem TRANCADA
+     *                       (mesma conta do dashboard da secretaria e da
+     *                       listagem de alunos)
      */
     public record Pessoas(
             long alunos,

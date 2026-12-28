@@ -15,7 +15,9 @@ import br.pucminas.eduka.backend.domain.academico.StatusMatricula;
 import br.pucminas.eduka.backend.dto.dashboard.DashboardEscolaResponse;
 import br.pucminas.eduka.backend.dto.dashboard.DashboardSecretariaResponse.OcupacaoTurma;
 import br.pucminas.eduka.backend.dto.dashboard.DashboardSecretariaResponse;
+import br.pucminas.eduka.backend.dto.pessoas.AlunoResponse;
 import br.pucminas.eduka.backend.service.dashboard.DashboardService;
+import br.pucminas.eduka.backend.service.pessoas.AlunoService;
 
 /**
  * As contagens dos dashboards da escola e da secretaria, feitas no Postgres:
@@ -27,7 +29,31 @@ class DashboardBancoRealTest extends BancoRealTest {
     @Autowired
     private DashboardService dashboardService;
 
+    @Autowired
+    private AlunoService alunoService;
+
     private final LocalDate hoje = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
+
+    /** Trancado tem turma e inativo saiu da escola: "sem turma" e a mesma conta da listagem de alunos. */
+    @Test
+    void alunosSemTurmaBatemComAListagemDeAlunos() {
+        UUID escola = dados.escola();
+        long turma = dados.turma(escola, "1A", 10);
+        dados.matricula(escola, dados.aluno(escola), turma, StatusMatricula.TRANCADA, hoje);
+        dados.matricula(escola, dados.aluno(escola), turma, StatusMatricula.ATIVA, hoje);
+        dados.matricula(escola, dados.aluno(escola), turma, StatusMatricula.CANCELADA, hoje);
+        dados.aluno(escola);
+        jdbc.update("UPDATE alunos SET ativo = FALSE, inativado_em = CURRENT_TIMESTAMP WHERE id_aluno = ?",
+                dados.aluno(escola));
+
+        autenticarComo("MASTER", escola);
+        long naListagem = alunoService.listar(null).stream()
+                .filter(aluno -> aluno.situacao() == AlunoResponse.Situacao.SEM_TURMA).count();
+
+        assertThat(naListagem).isEqualTo(2);
+        assertThat(dashboardService.secretaria().alunosSemTurma()).isEqualTo(naListagem);
+        assertThat(dashboardService.escola().pessoas().alunosSemTurma()).isEqualTo(naListagem);
+    }
 
     @Test
     void matriculasSaoContadasNoBancoSoDaEscola() {

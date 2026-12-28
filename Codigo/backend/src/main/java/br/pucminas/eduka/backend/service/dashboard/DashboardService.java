@@ -133,7 +133,7 @@ public class DashboardService {
         var pessoas = new DashboardEscolaResponse.Pessoas(
                 alunos,
                 alunosAtivos,
-                alunosSemTurma(alunos, alunosAtivos),
+                alunoRepository.contarSemTurma(escolaId),
                 professoresAtivos,
                 professores - professoresAtivos,
                 usuariosAtivos(escolaId, PerfilUsuario.SECRETARIA),
@@ -175,8 +175,7 @@ public class DashboardService {
         matriculaRepository.contarPorSituacao(escolaId)
                 .forEach(s -> porSituacao.put(s.getStatus(), s.getQuantidade()));
         long recentes = matriculaRepository.countByEscolaIdAndDataMatriculaGreaterThanEqual(escolaId, desde);
-        long alunosSemTurma = alunosSemTurma(alunoRepository.countByEscolaIdAndAnonimizadoEmIsNull(escolaId),
-                matriculaRepository.contarAlunosComMatriculaAtiva(escolaId));
+        long alunosSemTurma = alunoRepository.contarSemTurma(escolaId);
 
         Map<Long, Long> ativasPorTurma = ativasPorTurma(escolaId);
         List<OcupacaoTurma> turmas = turmasAtivas(turmaRepository.findAllByEscolaId(escolaId)).stream()
@@ -325,11 +324,6 @@ public class DashboardService {
 
     private long usuariosAtivos(UUID escolaId, PerfilUsuario perfil) {
         return usuarioRepository.findAllByEscolaIdAndPerfil(escolaId, perfil).stream().filter(Usuario::isAtivo).count();
-    }
-
-    /** Alunos cadastrados sem nenhuma matricula ATIVA; a mesma conta no MASTER e na SECRETARIA. */
-    private static long alunosSemTurma(long alunos, long comMatriculaAtiva) {
-        return alunos - comMatriculaAtiva;
     }
 
     private Map<Long, Long> ativasPorTurma(UUID escolaId) {
