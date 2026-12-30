@@ -1,6 +1,11 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router'
 import iconeEduka from '../../assets/eduka-icone.svg'
+import telaAluno from '../../assets/homepage/tela-aluno.webp'
+import telaDirecao from '../../assets/homepage/tela-direcao.webp'
+import telaFinanceiro from '../../assets/homepage/tela-financeiro.webp'
+import telaProfessor from '../../assets/homepage/tela-professor.webp'
+import telaSecretaria from '../../assets/homepage/tela-secretaria.webp'
 import { BotaoAjudaFlutuante } from '../../components/ajuda/BotaoAjudaFlutuante/BotaoAjudaFlutuante'
 import { Icon } from '../../components/ui/Icon/Icon'
 import { EMAIL_SUPORTE } from '../../config/suporte'
@@ -13,167 +18,59 @@ const EMAIL_CONTATO = EMAIL_SUPORTE
 // Na ordem em que as seções aparecem na página; o rótulo é o da própria seção.
 const LINKS_NAV = [
   { id: 'inicio', rotulo: 'Início' },
-  { id: 'perfis', rotulo: 'Perfis' },
-  { id: 'recursos', rotulo: 'Recursos' },
+  { id: 'telas', rotulo: 'Telas' },
   { id: 'como-funciona', rotulo: 'Como funciona' },
   { id: 'perguntas', rotulo: 'Dúvidas' },
   { id: 'contato', rotulo: 'Contato' },
 ]
 
-// O que o Eduka faz de verdade, no lugar de números de vitrine.
-const DESTAQUES = [
-  { titulo: 'PIX e boleto', texto: 'Pagamento confirmado sozinho' },
-  { titulo: '6 perfis de acesso', texto: 'Cada pessoa vê o que é dela' },
-  { titulo: 'Chamada e notas', texto: 'Direto no celular do professor' },
-  { titulo: 'LGPD', texto: 'Dados separados e rastreados' },
-]
-
-const ESPACOS = [
-  { legenda: 'Sala de aula', texto: 'Chamada e notas lançadas na hora, sem papel.' },
-  { legenda: 'Alunos', texto: 'Boletim, frequência e mensalidades no portal.' },
-  { legenda: 'Biblioteca', texto: 'Os espaços da escola, além da sala de aula.' },
-  { legenda: 'Professores', texto: 'Cada um só com as turmas que leciona.' },
-  { legenda: 'Turmas', texto: 'Vagas, horários e professores de cada turma.' },
-]
-
-type Perfil = {
-  nome: string
-  resumo: string
-  titulo: string
-  itens: string[]
-}
-
-const PERFIS: Perfil[] = [
+// Fotos do próprio sistema, com a escola fictícia do MockDataSeeder (1280 × 800).
+const TELAS = [
   {
-    nome: 'Direção',
-    resumo: 'A escola inteira num painel',
-    titulo: 'Decida com os números na mão',
-    itens: [
-      'Recebido no mês, o que falta receber e a inadimplência',
-      'Ocupação das turmas e desempenho dos alunos',
-      'Equipe, plano e registro de tudo o que foi feito',
-    ],
+    perfil: 'Secretaria',
+    texto: 'Matrículas e vagas de cada turma.',
+    imagem: telaSecretaria,
+    alt: 'Tela de matrículas: turmas com vagas à esquerda e os alunos da turma escolhida à direita',
   },
   {
-    nome: 'Secretaria',
-    resumo: 'Alunos, turmas e matrículas',
-    titulo: 'Matrícula sem planilha',
-    itens: [
-      'Cadastro do aluno com responsáveis e responsável financeiro',
-      'Turmas, disciplinas, horários e alocação de professores',
-      'Matrícula de vários alunos de uma vez, com controle de vagas',
-    ],
+    perfil: 'Financeiro',
+    texto: 'Mensalidades por PIX e boleto.',
+    imagem: telaFinanceiro,
+    alt: 'Tela de cobranças: lista de mensalidades com vencimento, valor e situação',
   },
   {
-    nome: 'Financeiro',
-    resumo: 'Cobranças, despesas e relatórios',
-    titulo: 'O caixa da escola em dia',
-    itens: [
-      'Cobranças por PIX e boleto, confirmadas automaticamente',
-      'Despesas por categoria e relatórios com exportação em CSV',
-      'Aviso dos alunos com risco de atrasar, com o motivo',
-    ],
+    perfil: 'Professor',
+    texto: 'Chamada e notas, também no celular.',
+    imagem: telaProfessor,
+    alt: 'Tela de chamada: alunos da turma com os botões Presente e Falta',
   },
   {
-    nome: 'Professor',
-    resumo: 'Turmas, chamada e notas',
-    titulo: 'Menos papel, mais aula',
-    itens: [
-      'Aulas da semana com a chamada a um toque',
-      'Avaliações com rascunho antes de publicar as notas',
-      'Lista de alunos e horário de cada turma',
-    ],
-  },
-  {
-    nome: 'Aluno e família',
-    resumo: 'Boletim e mensalidades',
-    titulo: 'Tudo da vida escolar no bolso',
-    itens: [
-      'Boletim com notas, frequência e alerta de faltas',
-      'Agenda de provas e tarefas',
-      'Mensalidade paga por PIX ou boleto, com comprovante',
-    ],
-  },
-]
-
-const RECURSOS = [
-  {
-    titulo: 'Cobrança que se resolve sozinha',
-    texto:
-      'A família paga por PIX ou boleto no portal do aluno. O pagamento é confirmado automaticamente, o comprovante fica pronto e o e-mail de confirmação sai na hora.',
-  },
-  {
-    titulo: 'Chamada e frequência',
-    texto: 'O professor registra a aula e as faltas; o boletim avisa quando o aluno passa de 25% de faltas.',
-  },
-  {
-    titulo: 'Notas e boletim',
-    texto: 'Avaliações por disciplina, notas em rascunho e publicação quando o professor decidir.',
-  },
-  {
-    titulo: 'Risco de atraso',
-    texto: 'O financeiro vê quem tende a atrasar e por quê, antes de a mensalidade vencer.',
-  },
-  {
-    titulo: 'Relatórios financeiros',
-    texto: 'Receitas, despesas, saldo e inadimplência por período, curso e tipo, com exportação em CSV.',
-  },
-  {
-    titulo: 'Lembretes por e-mail',
-    texto: 'Cobrança disponível, vencimento chegando e pagamento confirmado, sem ninguém precisar lembrar.',
-  },
-  {
-    titulo: 'Registro de atividades',
-    texto: 'Quem fez o quê e quando: cadastros, matrículas, notas e cobranças ficam registrados.',
+    perfil: 'Aluno e família',
+    texto: 'Boletim, frequência e pagamentos.',
+    imagem: telaAluno,
+    alt: 'Tela do boletim: notas por bimestre, frequência e situação em cada disciplina',
   },
 ]
 
 const PASSOS = [
-  {
-    titulo: 'A gente cadastra sua escola',
-    texto: 'Você manda os dados da instituição e a lista de alunos. O cadastro fica pronto em um dia.',
-  },
-  {
-    titulo: 'Cada pessoa recebe o acesso',
-    texto: 'Secretaria, financeiro, professores e alunos recebem o primeiro acesso por e-mail.',
-  },
-  {
-    titulo: 'A escola começa a usar',
-    texto: 'Treinamos a equipe e acompanhamos o primeiro mês de perto, sem custo.',
-  },
-]
-
-const GARANTIAS = [
-  { titulo: 'Dados separados', texto: 'Uma escola nunca enxerga as informações de outra.' },
-  { titulo: 'Acesso por perfil', texto: 'Cada pessoa vê só o que faz parte do trabalho dela.' },
-  { titulo: 'Tudo registrado', texto: 'Cada operação guarda quem fez, quando e o que mudou.' },
-  { titulo: 'LGPD', texto: 'Exportação dos dados a pedido e anonimização de quem saiu.' },
+  { titulo: 'Cadastro', texto: 'Você manda a lista de alunos e a gente cadastra a escola.' },
+  { titulo: 'Acesso', texto: 'Cada pessoa recebe o primeiro acesso por e-mail.' },
+  { titulo: 'Uso', texto: 'Acompanhamos o primeiro mês de perto, sem custo.' },
 ]
 
 const PERGUNTAS = [
   {
     pergunta: 'Preciso instalar alguma coisa?',
-    resposta:
-      'Não. O Eduka funciona no navegador, no computador e no celular. Cada pessoa entra com o próprio e-mail e senha.',
+    resposta: 'Não. O Eduka funciona no navegador, no computador e no celular.',
   },
   {
     pergunta: 'Como as famílias pagam as mensalidades?',
-    resposta:
-      'Pelo portal do aluno, por PIX ou boleto. Quando o pagamento cai, a cobrança muda para paga sozinha, o comprovante fica disponível e a família recebe a confirmação por e-mail.',
-  },
-  {
-    pergunta: 'Os professores conseguem fazer a chamada pelo celular?',
-    resposta:
-      'Sim. O professor vê as aulas da semana, faz a chamada, registra o conteúdo e lança as notas das avaliações, tudo pelo celular.',
+    resposta: 'Por PIX ou boleto, no portal do aluno. O pagamento é confirmado sozinho.',
   },
   {
     pergunta: 'Os dados da minha escola ficam seguros?',
     resposta:
-      'Os dados de cada escola ficam separados, cada perfil acessa só o que é dele e toda alteração fica registrada. A escola pode exportar os dados de um aluno a pedido e anonimizar quem saiu, como pede a LGPD.',
-  },
-  {
-    pergunta: 'Já tenho os alunos numa planilha. Dá para aproveitar?',
-    resposta: 'Dá. Você manda a lista e a gente cadastra a escola, as turmas e os alunos para você começar.',
+      'Sim. Os dados de cada escola ficam separados, cada pessoa vê só o que é dela e toda alteração fica registrada, como pede a LGPD.',
   },
 ]
 
@@ -213,8 +110,8 @@ function useSecaoAtiva(ids: string[]): string {
 }
 
 /**
- * Links para seções da própria página (#perfis, #contato...): rola suave até o
- * títuloe deixa o endereço com a âncora. "#inicio" volta ao topo.
+ * Links para seções da própria página (#telas, #contato...): rola suave até o
+ * título e deixa o endereço com a âncora. "#inicio" volta ao topo.
  */
 function irParaSecao(evento: MouseEvent<HTMLElement>) {
   const link = (evento.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]')
@@ -233,7 +130,6 @@ const IDS_SECOES = LINKS_NAV.map((l) => l.id)
 export function Home() {
   const secaoAtiva = useSecaoAtiva(IDS_SECOES)
   const [menuAberto, setMenuAberto] = useState(false)
-
 
   return (
     <div className={styles.page} onClick={irParaSecao}>
@@ -279,87 +175,36 @@ export function Home() {
 
       <main className={styles.coluna}>
         <section id="inicio" className={styles.secao}>
-          <p className={styles.sobretitulo}>Gestão escolar com cobrança por PIX e boleto</p>
           <h1 className={styles.titulo}>A escola inteira, num só lugar.</h1>
-          <p className={styles.texto}>
-            Matrículas, turmas, chamada, notas, mensalidades e despesas na mesma plataforma. Cada pessoa da
-            escola entra com o próprio acesso e vê só o que é do trabalho dela.
-          </p>
+          <p className={styles.texto}>Matrículas, chamada, notas e mensalidades na mesma plataforma.</p>
           <div className={styles.botoes}>
             <a href="#contato" className={styles.botao}>
               Agendar uma demonstração
             </a>
-            <Link to={paths.login} className={styles.botao}>
-              Entrar na plataforma
-            </Link>
           </div>
-          <p className={styles.nota}>Sem instalar nada · Funciona no celular · Implantação acompanhada</p>
+          <img
+            className={styles.foto}
+            src={telaDirecao}
+            alt="Tela inicial da direção: alunos matriculados, valores recebidos e a receber, e o dinheiro que entrou e saiu por mês"
+            width={1920}
+            height={1200}
+          />
         </section>
 
-        <section className={styles.destaques} aria-label="Destaques do Eduka">
-          {DESTAQUES.map((d) => (
-            <div key={d.titulo}>
-              <strong>{d.titulo}</strong>
-              <span>{d.texto}</span>
-            </div>
-          ))}
-        </section>
-
-        <section className={styles.secao} aria-labelledby="titulo-espacos">
-          <p className={styles.sobretitulo}>Para a rotina real da escola</p>
-          <h2 id="titulo-espacos">Feito para quem faz a escola acontecer</h2>
-          <p className={styles.texto}>Da sala de aula à secretaria, cada parte da escola tem o seu lugar no Eduka.</p>
-          <dl className={styles.linhas}>
-            {ESPACOS.map((espaco) => (
-              <div key={espaco.legenda}>
-                <dt>{espaco.legenda}</dt>
-                <dd>{espaco.texto}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section id="perfis" className={styles.secao} aria-labelledby="titulo-perfis">
-          <p className={styles.sobretitulo}>Para quem é</p>
-          <h2 id="titulo-perfis">Um acesso para cada pessoa da escola</h2>
-          <p className={styles.texto}>
-            Ninguém precisa aprender o sistema inteiro: cada perfil abre direto no que interessa para ele.
-          </p>
-          <ul className={`${styles.linhas} ${styles.perfis}`} aria-label="Perfis de acesso">
-            {PERFIS.map((perfil) => (
-              <li key={perfil.nome}>
-                <div>
-                  <h3>{perfil.nome}</h3>
-                  <p>{perfil.resumo}</p>
-                </div>
-                <div>
-                  <strong>{perfil.titulo}</strong>
-                  <ul>
-                    {perfil.itens.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section id="recursos" className={styles.secao} aria-labelledby="titulo-recursos">
-          <p className={styles.sobretitulo}>Recursos</p>
-          <h2 id="titulo-recursos">O que a escola ganha no dia a dia</h2>
-          <ul className={styles.itens}>
-            {RECURSOS.map((r) => (
-              <li key={r.titulo}>
-                <h3>{r.titulo}</h3>
-                <p>{r.texto}</p>
+        <section id="telas" className={styles.secao} aria-labelledby="titulo-telas">
+          <h2 id="titulo-telas">Cada pessoa vê só o que é dela</h2>
+          <ul className={styles.telas}>
+            {TELAS.map((tela) => (
+              <li key={tela.perfil}>
+                <img className={styles.foto} src={tela.imagem} alt={tela.alt} width={1280} height={800} loading="lazy" />
+                <h3>{tela.perfil}</h3>
+                <p>{tela.texto}</p>
               </li>
             ))}
           </ul>
         </section>
 
         <section id="como-funciona" className={styles.secao} aria-labelledby="titulo-passos">
-          <p className={styles.sobretitulo}>Como funciona</p>
           <h2 id="titulo-passos">Começar leva três passos</h2>
           <ol className={styles.passos}>
             {PASSOS.map((passo) => (
@@ -371,29 +216,11 @@ export function Home() {
           </ol>
         </section>
 
-        <section className={styles.secao} aria-labelledby="titulo-seguranca">
-          <p className={styles.sobretitulo}>Segurança e LGPD</p>
-          <h2 id="titulo-seguranca">Os dados de cada escola ficam protegidos</h2>
-          <p className={styles.texto}>
-            Uma escola nunca enxerga os alunos da outra, cada pessoa acessa só o que é dela e tudo o que é feito
-            no sistema fica registrado.
-          </p>
-          <ul className={styles.itens}>
-            {GARANTIAS.map((g) => (
-              <li key={g.titulo}>
-                <h3>{g.titulo}</h3>
-                <p>{g.texto}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
         <section id="perguntas" className={styles.secao} aria-labelledby="titulo-perguntas">
-          <p className={styles.sobretitulo}>Dúvidas</p>
           <h2 id="titulo-perguntas">Perguntas frequentes</h2>
           <div className={styles.perguntas}>
-            {PERGUNTAS.map((p, indice) => (
-              <details key={p.pergunta} open={indice === 0}>
+            {PERGUNTAS.map((p) => (
+              <details key={p.pergunta}>
                 <summary>
                   {p.pergunta}
                   <Icon name="chevronDown" size={18} />
@@ -406,15 +233,8 @@ export function Home() {
 
         <section id="contato" className={`${styles.secao} ${styles.contato}`} aria-labelledby="titulo-contato">
           <div>
-            <h2 id="titulo-contato">Quer ver o Eduka funcionando na sua escola?</h2>
-            <p className={styles.texto}>
-              Deixe seu contato: a gente marca 30 minutos, mostra o sistema por dentro com dados de exemplo e
-              responde suas dúvidas.
-            </p>
-            <ul>
-              <li>Demonstração sem compromisso</li>
-              <li>Implantação acompanhada no primeiro mês</li>
-            </ul>
+            <h2 id="titulo-contato">Quer ver o Eduka na sua escola?</h2>
+            <p className={styles.texto}>Deixe seu contato e a gente marca uma demonstração de 30 minutos.</p>
           </div>
           <FormularioDemonstracao />
         </section>
@@ -427,29 +247,14 @@ export function Home() {
               <img src={iconeEduka} alt="" width={28} height={28} />
               <span>eduka</span>
             </a>
-            <p>Gestão escolar e financeira para escolas que querem trabalhar com menos papel.</p>
-          </div>
-          <nav aria-label="Produto">
-            <strong>Produto</strong>
-            {LINKS_NAV.map((link) => (
-              <a key={link.id} href={`#${link.id}`}>
-                {link.rotulo}
-              </a>
-            ))}
-          </nav>
-          <div>
-            <strong>Acesso</strong>
-            <Link to={paths.login}>Entrar na plataforma</Link>
-            <a href="#contato">Agendar demonstração</a>
+            <p>© 2026 Eduka · Belo Horizonte · MG</p>
           </div>
           <div>
             <strong>Contato</strong>
             <a href={`mailto:${EMAIL_CONTATO}`}>{EMAIL_CONTATO}</a>
-            <span>Belo Horizonte · MG</span>
             <BotaoAjudaFlutuante tela="Página inicial" />
           </div>
         </div>
-        <p className={styles.legal}>© 2026 Eduka</p>
       </footer>
     </div>
   )

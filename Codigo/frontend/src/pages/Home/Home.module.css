@@ -129,12 +129,6 @@
   font-weight: 600;
 }
 
-.sobretitulo,
-.nota {
-  color: var(--color-text-muted);
-  font-size: var(--texto-sm);
-}
-
 .titulo {
   margin: 4px 0 12px;
   font-size: 36px;
@@ -155,92 +149,45 @@
   margin: 24px 0 16px;
 }
 
-/* Mesma faixa de células dos resumos do painel. */
-.destaques {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  margin-top: 32px;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
+/* Foto de uma tela do sistema. */
+.foto {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
-  background: var(--color-border);
 }
 
-.destaques > div {
-  display: flex;
-  flex-direction: column;
-  padding: 12px 16px;
-  background: var(--color-surface);
-}
-
-.destaques span {
-  color: var(--color-text-muted);
-  font-size: var(--texto-sm);
-}
-
-.linhas,
-.itens,
+.telas,
 .passos,
 .perguntas {
   margin-top: 24px;
 }
 
-.linhas,
-.itens {
+.telas,
+.passos {
+  display: grid;
+  gap: 32px;
+}
+
+.telas {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 0;
   list-style: none;
 }
 
-.linhas > * {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 8px 24px;
-  padding: 12px 0;
-  border-top: 1px solid var(--color-border);
+.telas h3 {
+  margin-top: 12px;
 }
 
-.linhas dt {
-  font-weight: 600;
-}
-
-.linhas dd {
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
-.perfis p {
-  color: var(--color-text-muted);
-}
-
-.perfis ul {
-  margin: 4px 0 0;
-  padding-left: 18px;
-  color: var(--color-text-muted);
-}
-
-.itens {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 32px;
-}
-
-.itens li {
-  padding: 16px 0;
-  border-top: 1px solid var(--color-border);
-}
-
-.itens p,
+.telas p,
 .passos p {
   color: var(--color-text-muted);
 }
 
 .passos {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   padding-left: 20px;
-}
-
-.passos li + li {
-  margin-top: 16px;
 }
 
 .perguntas details {
@@ -288,11 +235,6 @@
   border-bottom: 0;
 }
 
-.contato ul {
-  margin: 16px 0 0;
-  padding-left: 18px;
-}
-
 .contato form {
   display: flex;
   flex-direction: column;
@@ -319,7 +261,7 @@
 
 .rodapeTopo {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr;
   gap: 24px;
   padding-top: 32px;
   border-top: 1px solid var(--color-border);
@@ -340,10 +282,6 @@
 
 .rodapeTopo .marca {
   color: var(--color-text);
-}
-
-.legal {
-  margin-top: 24px;
 }
 
 @media (pointer: coarse) {
@@ -377,10 +315,6 @@
     align-self: flex-start;
   }
 
-  .destaques {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .contato,
   .rodapeTopo {
     grid-template-columns: minmax(0, 1fr);
@@ -396,9 +330,8 @@
     font-size: 28px;
   }
 
-  .destaques,
-  .itens,
-  .linhas > * {
+  .telas,
+  .passos {
     grid-template-columns: minmax(0, 1fr);
   }
 }
