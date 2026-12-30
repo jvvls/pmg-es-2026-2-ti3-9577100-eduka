@@ -4,7 +4,7 @@
 
 databases:
   # O Postgres gratuito expira 30 dias depois de criado.
-  - name: eduka-demo-db
+  - name: eduka-demo-db-w3x0
     databaseName: eduka
     user: eduka_app
     plan: free
@@ -14,7 +14,7 @@ databases:
 
 services:
   - type: web
-    name: eduka-demo-api
+    name: eduka-demo-api-w3x0
     runtime: docker
     plan: free
     region: virginia
@@ -29,23 +29,23 @@ services:
         value: -XX:MaxRAMPercentage=55 -XX:+UseSerialGC -Xss512k
       - key: DB_HOST
         fromDatabase:
-          name: eduka-demo-db
+          name: eduka-demo-db-w3x0
           property: host
       - key: DB_PORT
         fromDatabase:
-          name: eduka-demo-db
+          name: eduka-demo-db-w3x0
           property: port
       - key: POSTGRES_DB
         fromDatabase:
-          name: eduka-demo-db
+          name: eduka-demo-db-w3x0
           property: database
       - key: DB_APP_USER
         fromDatabase:
-          name: eduka-demo-db
+          name: eduka-demo-db-w3x0
           property: user
       - key: DB_APP_PASSWORD
         fromDatabase:
-          name: eduka-demo-db
+          name: eduka-demo-db-w3x0
           property: password
       - key: DB_SSLMODE
         value: prefer
@@ -57,12 +57,12 @@ services:
       - key: CORS_ALLOWED_ORIGINS
         fromService:
           type: web
-          name: eduka-demo
+          name: eduka
           envVarKey: RENDER_EXTERNAL_URL
       - key: FRONTEND_URL
         fromService:
           type: web
-          name: eduka-demo
+          name: eduka
           envVarKey: RENDER_EXTERNAL_URL
       # Sem BREVO_API_KEY nenhum e-mail sai, entao o codigo do login nao chegaria.
       - key: LOGIN_VERIFICACAO_HABILITADA
@@ -79,7 +79,7 @@ services:
         generateValue: true
 
   - type: web
-    name: eduka-demo
+    name: eduka
     runtime: static
     branch: main
     rootDir: Codigo/frontend
@@ -93,7 +93,7 @@ services:
       - key: VITE_API_URL
         fromService:
           type: web
-          name: eduka-demo-api
+          name: eduka-demo-api-w3x0
           envVarKey: RENDER_EXTERNAL_URL
     routes:
       - type: rewrite
